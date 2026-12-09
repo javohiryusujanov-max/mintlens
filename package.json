@@ -1,0 +1,29 @@
+{
+  "name": "mintlens-solana-agent",
+  "version": "0.7.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "demo": "node scripts/demo.mjs",
+    "build:demo": "node scripts/build-demo.mjs",
+    "doctor": "node scripts/doctor.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "check:tools": "node scripts/check-tools.mjs",
+    "check:live": "node scripts/live-check.mjs",
+    "check:api": "node scripts/check-api.mjs",
+    "check:events": "node scripts/check-events.mjs",
+    "research": "node scripts/agent.mjs research",
+    "inspect": "node scripts/agent.mjs inspect",
+    "compare": "node scripts/agent.mjs compare",
+    "investigate": "node scripts/investigate.mjs",
+    "incidents": "node scripts/incidents.mjs",
+    "requests": "node scripts/requests.mjs",
+    "mcp": "node scripts/mcp.mjs",
+    "build:site": "node scripts/build-site.mjs",
+    "preview:site": "node scripts/preview-site.mjs"
+  }
+}
