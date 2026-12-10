@@ -15,8 +15,18 @@ export async function buildDemo({ root = projectRoot, output = join(root, 'dist'
     .replace('<title>MintLens · Solana investigations</title>', '<title>MintLens · Recorded investigation walkthrough</title>');
   await writeFile(join(output, 'index.html'), html);
   for (const file of names) await cp(join(root, 'web', file), join(output, file));
-  const dataModules = ['core.mjs', 'keyless-rest.mjs', 'public-api.mjs'];
-  for (const file of dataModules) await cp(join(root, 'worker', file), join(output, file));
+  const dataModules = ['core.mjs', 'keyless-rest.mjs', 'public-api.mjs', 'public-forensics.mjs'];
+  for (const file of dataModules) {
+    const source = await readFile(join(root, 'worker', file), 'utf8');
+    await writeFile(join(output, file), source.replaceAll("from '../src/", "from './"));
+  }
+  // These pure evidence decoders also run in the browser. Keep a fixed allowlist;
+  // never package the local server, configured providers or investigation state.
+  const evidenceModules = ['liquidity-events.mjs', 'promotion-context.mjs', 'migration-observer.mjs', 'solana-verification.mjs'];
+  for (const file of evidenceModules) {
+    const source = await readFile(join(root, 'src', file), 'utf8');
+    await writeFile(join(output, file), source.replaceAll("from '../worker/core.mjs'", "from './core.mjs'"));
+  }
   const media = [];
   const video = join(root, 'docs', 'mintlens-demo.mp4');
   let videoStat;
@@ -33,5 +43,5 @@ export async function buildDemo({ root = projectRoot, output = join(root, 'dist'
     if (!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(id)) throw new Error('Invalid recorded case ID.');
     const file = `${id}.md`; await cp(join(root, 'demo', 'memos', file), join(output, 'memos', file)); memos.push(`/memos/${file}`);
   }
-  return { output, files: ['/', '/index.html', ...names.map(n => `/${n}`), ...dataModules.map(n => `/${n}`), '/recording.json', ...memos, ...media] };
+  return { output, files: ['/', '/index.html', ...names.map(n => `/${n}`), ...dataModules.map(n => `/${n}`), ...evidenceModules.map(n => `/${n}`), '/recording.json', ...memos, ...media] };
 }

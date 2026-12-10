@@ -15,8 +15,17 @@ These adapters require no key, wallet, signature or purchase in the demonstrated
 Shared services can throttle, restrict history or change availability. There is no paid
 fallback. `SOLANA_RPC_PROVIDER=publicnode` is the default; `solana` selects the other
 fixed host. Arbitrary endpoints and signatures are not accepted as tool arguments.
-Paid trade/account streams are not subscribed to. New backend checks run locally in
-the host-AI workflow; the public site only displays reviewed recordings of them.
+Paid trade/account streams are not subscribed to. These agent tools run locally in
+the host-AI workflow. The public explorer also supports a separate, read-only browser
+workflow: three CoinGecko reads, a fixed PublicNode `getAccountInfo` check and DEX
+Screener order records on lookup. Its optional PumpPortal window lasts ten seconds;
+only a signature received for the current mint can reach the matching RPC decoder.
+The public UI and export retain unavailable/partial states, source capture times and
+fingerprints. Public budgets are twelve CoinGecko and eight supplementary requests
+per minute per browser, with two-minute snapshot caching; these do not alter the
+local AI investigation's six-request budget. Raydium decoding and a complete boost
+history remain unsupported. Approved orders are neutral promotion context, without
+developer/payer attribution.
 
 ## Decoder scope
 

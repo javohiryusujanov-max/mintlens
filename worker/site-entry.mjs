@@ -8,7 +8,7 @@ export default {
     if (!asset || url.search) return new Response('Not found', { status: 404 });
     const headers = {
       'Content-Type': asset.type, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer',
-      'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; connect-src 'self' https://api.geckoterminal.com; frame-ancestors 'none'; form-action 'self'; base-uri 'none'; object-src 'none'",
+      'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; connect-src 'self' https://api.geckoterminal.com https://api.dexscreener.com https://solana-rpc.publicnode.com wss://pumpportal.fun; frame-ancestors 'none'; form-action 'self'; base-uri 'none'; object-src 'none'",
     };
     if (path.startsWith('/memos/')) headers['Content-Disposition'] = `attachment; filename="mintlens-recorded-${path.split('/').at(-1)}"`;
     if (!asset.base64) return new Response(request.method === 'HEAD' ? null : asset.data, { headers });

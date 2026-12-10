@@ -1,0 +1,74 @@
+import { mintAddress, sha256 } from './core.mjs';
+import { normalizePromotions } from '../src/promotion-context.mjs';
+import { captureMigrations, normalizeMigrationCapture } from '../src/migration-observer.mjs';
+import { verifyTransaction } from '../src/solana-verification.mjs';
+
+export const PUBLIC_RPC = 'https://solana-rpc.publicnode.com';
+const TOKEN_PROGRAMS = new Set(['TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA', 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb']);
+
+// Browser and Node share these bounded, fixed, read-only requests. No key,
+// alternate provider, retries, model, or sample-data fallback is available.
+async function readJson(endpoint, init, fetcher) {
+  const response = await fetcher(endpoint, { ...init, credentials: 'omit', redirect: 'error', signal: AbortSignal.timeout(15000) });
+  if (!response.ok) { await response.body?.cancel(); throw new Error(`HTTP ${response.status}`); }
+  const reader = response.body?.getReader(); if (!reader) throw new Error('Empty response');
+  const parts = []; let size = 0;
+  try {
+    for (;;) { const { value, done } = await reader.read(); if (done) break; size += value.byteLength;
+      if (size > 2 * 1024 * 1024) throw new Error('Response limit'); parts.push(value); }
+  } finally { await reader.cancel().catch(() => {}); reader.releaseLock(); }
+  const bytes = new Uint8Array(size); let offset = 0;
+  for (const part of parts) { bytes.set(part, offset); offset += part.byteLength; }
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+const validRpc = payload => payload?.jsonrpc === '2.0' && payload.id === 1 && !Object.hasOwn(payload, 'error') && Object.hasOwn(payload, 'result');
+const authority = value => { if (value === null) return 'revoked'; mintAddress(value); return 'active'; };
+
+export async function normalizeMintAccount(address, payload, source) {
+  if (!validRpc(payload)) throw new Error('Invalid RPC envelope');
+  const slot = payload.result?.context?.slot;
+  if (!Number.isSafeInteger(slot) || slot < 0 || !Object.hasOwn(payload.result, 'value')) throw new Error('Invalid RPC context');
+  const receipt = { ...source, sha256: await sha256(payload) };
+  const account = payload.result.value;
+  if (account === null) return { status: 'not_found', address, slot, source: receipt, detail: 'This RPC returned no mint account at the confirmed slot.' };
+  const parsed = account?.data?.parsed, info = parsed?.info;
+  if (!TOKEN_PROGRAMS.has(account?.owner) || account.executable !== false || parsed?.type !== 'mint') return { status: 'not_mint', address, slot, source: receipt, detail: 'The returned account is not a supported SPL token mint.' };
+  if (!info || !Number.isInteger(info.decimals) || info.decimals < 0 || info.decimals > 255 || info.isInitialized !== true
+    || typeof info.supply !== 'string' || !/^\d{1,100}$/.test(info.supply) || !Object.hasOwn(info, 'mintAuthority') || !Object.hasOwn(info, 'freezeAuthority')) throw new Error('Invalid mint account');
+  return { status: 'available', address, slot, owner: account.owner, decimals: info.decimals, supplyRaw: info.supply,
+    mintAuthority: authority(info.mintAuthority), freezeAuthority: authority(info.freezeAuthority), source: receipt,
+    detail: 'Confirmed mint-account state. This does not verify pool liquidity, migration history or token safety.' };
+}
+
+export function createPublicForensicReaders({ fetcher = (url, init) => globalThis.fetch(url, init), now = Date.now, WebSocketClass = globalThis.WebSocket } = {}) {
+  const captureTime = () => new Date(now()).toISOString();
+  const rpc = (method, params) => readJson(PUBLIC_RPC, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) }, fetcher);
+  const unavailable = source => ({ status: 'unavailable', source, detail: 'The live source could not be reached or validated. No result was substituted.' });
+  return {
+    async context(address) {
+      mintAddress(address);
+      const accountSource = { id: 'R1', name: 'Solana RPC mint account', endpoint: `${PUBLIC_RPC} · getAccountInfo (confirmed, jsonParsed)`, url: `https://explorer.solana.com/address/${address}`, capturedAt: captureTime() };
+      const orderSource = { id: 'D1', name: 'DEX Screener promotion orders', endpoint: `https://api.dexscreener.com/orders/v1/solana/${address}`, url: `https://dexscreener.com/solana/${address}`, capturedAt: captureTime() };
+      const [account, promotions] = await Promise.all([
+        (async () => { try { const p = await rpc('getAccountInfo', [address, { encoding: 'jsonParsed', commitment: 'confirmed' }]);
+          return await normalizeMintAccount(address, p, { ...accountSource, capturedAt: captureTime() }); } catch { return unavailable(accountSource); } })(),
+        (async () => { try { const payload = await readJson(orderSource.endpoint, { headers: { accept: 'application/json' } }, fetcher);
+          return await normalizePromotions(address, { payload, capturedAt: captureTime(), source: orderSource }, 'D1'); } catch { return unavailable(orderSource); } })(),
+      ]);
+      return { address, account, promotions, capturedAt: captureTime(), providerReads: 2, mode: 'live' };
+    },
+    async migrations(address) {
+      const response = await captureMigrations({ address, durationMs: 10000, WebSocketClass, now });
+      return normalizeMigrationCapture(address, response, 'M1');
+    },
+    async verifyMigration(address, record) {
+      const source = { id: 'R2', name: 'Solana RPC migration transaction', endpoint: `${PUBLIC_RPC} · getTransaction (confirmed, json, version <= 0)`, url: record.transactionUrl, capturedAt: captureTime() };
+      try {
+        const payload = await rpc('getTransaction', [record.signature, { encoding: 'json', commitment: 'confirmed', maxSupportedTransactionVersion: 0 }]);
+        if (!validRpc(payload)) throw new Error('Invalid transaction envelope');
+        return await verifyTransaction({ reference: { kind: 'migration', mint: address, signature: record.signature, ...(record.destinationPool ? { poolAddress: record.destinationPool } : {}) },
+          response: { payload, capturedAt: captureTime(), source }, sourceId: 'R2' });
+      } catch { return { ...unavailable(source), instructionVerified: false, signature: record.signature }; }
+    },
+  };
+}

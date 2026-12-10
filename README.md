@@ -44,14 +44,32 @@ source references and export the normalized snapshot. Figures come from explicit
 there is no automatic market polling. Missing fields stay unknown.
 
 The public and local explorers use the keyless GeckoTerminal public REST API for CoinGecko onchain data. The local AI tools retain their existing MCP or authenticated REST paths. A lookup
-attempts three provider reads; an individual pool check uses one. The public explorer requests data directly from the keyless API in the browser; the
+attempts three CoinGecko provider reads; an individual pool check uses one. It then
+checks the exact mint account through fixed, keyless Solana RPC and reads DEX Screener
+promotion orders (two supplementary reads). The public explorer requests data directly from the fixed APIs in the browser; the
 local explorer uses the local server. Both coalesce concurrent requests and reuse
 snapshots for up to two minutes. The in-memory throttle
-allows at most twelve provider reads per minute and three concurrent jobs per browser or local server
+allows at most twelve CoinGecko reads and eight supplementary reads per minute, and three concurrent jobs per browser or local server
 instance; this is not a global durable rate-limit guarantee. Shared upstream limits may
 make a lookup unavailable. There is no paid fallback, private Pro key or model session
 in the public deployment. These are provider facts and deterministic checks, separate
 from the host AI's investigation decisions.
+
+The explorer places **Powered by CoinGecko API** beside the market metrics. Each
+source retains a capture time and response fingerprint. RPC and DEX Screener failures
+remain explicitly unavailable; they do not replace CoinGecko metrics or become zero
+records. Failed lookups for a different mint clear the previous mint's snapshot.
+
+**Migration Evidence** and **DEX Screener Context** are visible above the pool table.
+An optional ten-second PumpPortal migration window uses only the free migration
+subscription. Matching provider reports remain unverified until a saved signature is
+checked through RPC with the pinned Pump.fun decoder. This verifies migration to
+PumpSwap only; Raydium decoding is unsupported. An empty window cannot distinguish a
+past migration from missing coverage or establish a rug. Approved DEX Screener order
+records receive the neutral **Paid promotion recorded** label. The payer and complete
+boost/advertising history remain unknown. Exports include supplementary evidence with
+its own source fingerprints; the original report integrity field still covers only the
+CoinGecko snapshot. No matching positive mainnet migration has been observed in this QA.
 
 `npm run preview:site` previews the public Worker on loopback port 4176.
 `npm run build:site` produces `.local/site-build/dist/server/index.js`, embedding only

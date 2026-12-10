@@ -22,8 +22,8 @@ export function captureMigrations({ address, durationMs = 10000, WebSocketClass 
     socket.addEventListener('open', () => { if (!done) { try { socket.send(JSON.stringify({ method: 'subscribeMigration' })); } catch { finish('connection_error'); } } });
     socket.addEventListener('message', event => {
       if (done) return;
-      const text = typeof event.data === 'string' ? event.data : ''; bytes += Buffer.byteLength(text); receivedFrames++;
-      if (receivedFrames > 250 || bytes > 512 * 1024 || Buffer.byteLength(text) > 32768) { finish('response_limit'); return; }
+      const text = typeof event.data === 'string' ? event.data : ''; const length = new TextEncoder().encode(text).byteLength; bytes += length; receivedFrames++;
+      if (receivedFrames > 250 || bytes > 512 * 1024 || length > 32768) { finish('response_limit'); return; }
       let item; try { item = JSON.parse(text); } catch { invalidFrames++; return; }
       if (item?.message === "Subscribed to 'migration' events.") { acknowledgedAt = new Date(now()).toISOString(); return; }
       if (item?.errors || item?.error) { finish('provider_error'); return; }

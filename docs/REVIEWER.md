@@ -6,6 +6,17 @@ lookups use keyless CoinGecko data and deterministic checks, not hosted AI infer
 The **Investigations** and **Incident inbox** views contain dated, read-only agent runs.
 For a new AI question, use the local workspace workflow below.
 
+The explorer also fetches a confirmed mint account from PublicNode Solana RPC and
+promotion-order context from DEX Screener. **Migration Evidence** and **DEX Screener
+Context** appear above the pool table, with expandable source receipts. Only approved
+order records receive **Paid promotion recorded**; the payer remains unknown. An
+optional ten-second PumpPortal window can save matching reports, and a selected
+signature can be checked through the pinned Pump.fun-to-PumpSwap RPC decoder.
+No report does not establish a rug or rule out earlier migration. Raydium decoding
+and full boost/advertising history are unsupported. No mainnet positive migration
+has been demonstrated. These public checks use their own bounded request budget;
+they are separate from the host AI's six-request investigation workflow.
+
 # Run and inspect MintLens
 
 Use Node.js 24 or newer. No npm dependency installation, wallet or deposit is required.

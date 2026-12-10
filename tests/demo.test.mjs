@@ -48,9 +48,11 @@ test('a failed recording load can be retried and cannot silently become live mod
 test('static build includes only approved browser assets, a curated recording and its memos', async t => {
   const root=await mkdtemp(join(tmpdir(),'mintlens-demo-build-'));t.after(()=>rm(root,{recursive:true,force:true}));
   await cp(join(projectRoot,'web'),join(root,'web'),{recursive:true}); await cp(join(projectRoot,'demo'),join(root,'demo'),{recursive:true}); await cp(join(projectRoot,'worker'),join(root,'worker'),{recursive:true});
+  await mkdir(join(root,'src'));
+  for (const name of ['liquidity-events.mjs','promotion-context.mjs','migration-observer.mjs','solana-verification.mjs']) await cp(join(projectRoot,'src',name),join(root,'src',name));
   await writeFile(join(root,'.env'),'SYNTHETIC_PRIVATE_CANARY=do-not-package'); await mkdir(join(root,'.local'));await writeFile(join(root,'.local','private.json'),'private canary');
   const built=await buildDemo({root});
-  assert.deepEqual((await readdir(built.output)).sort(),['about.html','api.js','app.js','core.mjs','explorer.js','index.html','keyless-rest.mjs','mark.svg','memos','public-api.mjs','recording.json','styles.css']);
+  assert.deepEqual((await readdir(built.output)).sort(),['about.html','api.js','app.js','core.mjs','explorer.js','index.html','keyless-rest.mjs','liquidity-events.mjs','mark.svg','memos','migration-observer.mjs','promotion-context.mjs','public-api.mjs','public-forensics.mjs','recording.json','solana-verification.mjs','styles.css']);
   assert.match(await readFile(join(built.output,'index.html'),'utf8'),/mintlens-mode" content="recorded/);
   await assert.rejects(access(join(built.output,'.env')));await assert.rejects(access(join(built.output,'.local')));
   const value=await fixture(); value.investigations[value.workspace.investigations[0].id].result.memoUrl='../../.env';

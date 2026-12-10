@@ -16,8 +16,8 @@ export function decodeBase58(value) {
   if (typeof value !== 'string' || !value.length || value.length > 2048) throw new Error('Invalid instruction encoding.');
   let integer = 0n;
   for (const c of value) { const digit = alphabet.indexOf(c); if (digit < 0) throw new Error('Invalid instruction encoding.'); integer = integer * 58n + BigInt(digit); }
-  const hex = integer ? integer.toString(16) : '';
-  return Buffer.concat([Buffer.alloc(value.match(/^1*/)[0].length), hex ? Buffer.from(hex.length % 2 ? `0${hex}` : hex, 'hex') : Buffer.alloc(0)]);
+  const tail = []; while (integer) { tail.unshift(Number(integer & 255n)); integer >>= 8n; }
+  return new Uint8Array([...new Array(value.match(/^1*/)[0].length).fill(0), ...tail]);
 }
 const key = value => { try { return mintAddress(value); } catch { return null; } };
 
@@ -85,7 +85,8 @@ export async function verifyTransaction({ reference, response, sourceId }) {
     const { instruction: ix, inner, index } = item;
     let data; try { data = decodeBase58(ix.data); } catch { continue; }
     const discriminator = reference.kind === 'migration' ? PUMP_LAYOUT.migrate : PUMP_LAYOUT.withdraw;
-    if (!data.subarray(0, 8).equals(Buffer.from(discriminator))) continue;
+    if (data.length < 8 || !discriminator.every((byte, i) => data[i] === byte)) continue;
+    const u64 = offset => new DataView(data.buffer, data.byteOffset, data.byteLength).getBigUint64(offset, true);
     const node = traceMatches ? trace[ordinal] : null;
     const executed = !inner || !!node && node.status === 'success' && node.ancestors.every(parent => parent.status === 'success')
       && Number.isInteger(ix.stackHeight) && ix.stackHeight === node.depth;
@@ -96,9 +97,9 @@ export async function verifyTransaction({ reference, response, sourceId }) {
       if (reference.poolAddress && reference.poolAddress !== accounts[9]) { report.conflicts.push('provider_destination_pool_differs'); continue; }
       report.instructions.push({ kind: 'migrate', program, poolAddress: accounts[9], mint: accounts[2], topLevelIndex: index, inner });
     } else {
-      if (data.length !== 32 || accounts.length < 15 || accounts[0] !== reference.poolAddress || accounts[3] !== reference.baseToken || accounts[4] !== reference.quoteToken || accounts[14] !== PUMP_LAYOUT.amm || data.readBigUInt64LE(8) === 0n) continue;
+      if (data.length !== 32 || accounts.length < 15 || accounts[0] !== reference.poolAddress || accounts[3] !== reference.baseToken || accounts[4] !== reference.quoteToken || accounts[14] !== PUMP_LAYOUT.amm || u64(8) === 0n) continue;
       report.instructions.push({ kind: 'withdraw', program, poolAddress: accounts[0], baseToken: accounts[3], quoteToken: accounts[4], topLevelIndex: index, inner,
-        lpTokenInputRaw: data.readBigUInt64LE(8).toString(), minimumBaseOutputRaw: data.readBigUInt64LE(16).toString(), minimumQuoteOutputRaw: data.readBigUInt64LE(24).toString() });
+        lpTokenInputRaw: u64(8).toString(), minimumBaseOutputRaw: u64(16).toString(), minimumQuoteOutputRaw: u64(24).toString() });
     }
   }
   report.instructionVerified = report.instructions.length > 0 && report.conflicts.length === 0;

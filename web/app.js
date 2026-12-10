@@ -80,7 +80,7 @@ function heading(kicker, title, subtitle, glyph = 'lens') {
   return el('div', { class: 'page-heading' }, el('div', {}, el('p', { class: 'eyebrow', text: kicker }), el('h1', { text: title }), el('p', { class: 'muted', text: subtitle })), el('div', { class: 'heading-icon' }, icon(glyph, 28)));
 }
 function footer() {
-  return el('footer', { class: 'footer' }, el('span', {}, 'Data by ', external('CoinGecko', 'https://www.coingecko.com/en/api')),
+  return el('footer', { class: 'footer' }, el('span', {}, external('Powered by CoinGecko API', 'https://www.coingecko.com/en/api')),
     el('span', { text: `Solana · ${timezone}` }), recorded ? el('a', { href: '/about.html', text: 'About MintLens' }) : null);
 }
 function shell() {
