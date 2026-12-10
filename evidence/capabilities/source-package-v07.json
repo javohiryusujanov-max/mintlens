@@ -12,6 +12,11 @@
     "modelRequests": 0,
     "privateEnvPresent": false
   },
-  "publicGitHubSource": "Complete reviewed source prepared for Git publication; public verification pending.",
-  "hostedAIInference": false
+  "publicGitHubSource": "published",
+  "hostedAIInference": false,
+  "repository": "https://github.com/javohiryusujanov-max/mintlens",
+  "verifiedImplementationCommit": "7de7dfcd3bd7283cf5b4e49b8af968b6b625e834",
+  "anonymousHTTPSCloneVerified": true,
+  "reviewedFileBytesMatched": 120,
+  "privateEnvAbsentFromAnonymousClone": true
 }

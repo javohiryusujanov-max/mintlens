@@ -11,7 +11,7 @@ layout and publishes no scoring weights. [Published judging criteria](https://su
 | Data drives decisions | Real CoinGecko responses changed which pool the host AI selected. Quantitative memo observations come from a checked fact registry and cite sources. | Provider values are not independently confirmed balances. A reported removal cannot explain every net USD change or establish fraud. |
 | Execution | Working local UI, CLI, durable queue, MCP protocol, restart/budget/identity/failure checks. A clean copy without the private key completed a fresh keyless investigation. | The actual reasoning host was this existing Codex session. Native MCP tool activation in this running chat remains unverified. |
 | Solana integration | Exact mint/pool relationships, bounded transaction checks and pinned Pump instruction decoders. | Real historical RPC returned no transaction. Positive mainnet decoding remains unverified; no signing is used. |
-| UX and demonstration | Working local agent workspace and public browser-based live token/pool explorer, with three dated AI cases and revised video. | Public source, video-platform upload and final contest submission remain pending. The video shows the earlier cases. |
+| UX and demonstration | Working local agent workspace, complete public source and public browser-based live token/pool explorer, with three dated AI cases and revised video. | Video-platform upload, required progress post and final contest submission remain pending. The video shows the earlier cases. |
 | Autonomy | Once given a goal, the host AI selects useful checks and decides when to close. Code enforces identities, allowed findings and six reads/fifteen minutes. | The browser needs a real host-client handoff. There is no standalone hosted model or unattended monitoring service. |
 
 The interface is intentionally restrained. Its job is to let a researcher inspect a
@@ -31,8 +31,8 @@ revisions, five inspected live interfaces and a dated implementation order. Evid
 receipts, MCP, RPC and risk rules already appear elsewhere. MintLens's proposed focus
 is the full liquidity-claim investigation, including comparable pool sets, useful
 AI follow-ups, dated event coverage and an inspectable memo. This is positioning,
-not a measured superiority finding. Complete source publication and an easy fresh
-agent workflow are the most immediate gaps. The new cross-check correctly preserves
+not a measured superiority finding. Complete source is now published; the reviewer
+guide describes the fresh agent workflow. The new cross-check correctly preserves
 missing historical RPC coverage; synthetic decoder success is not a positive mainnet
 demonstration. See [v0.7 sources](SOURCES.md). The review preserves the zero-spend constraint
 and deferred user studies.

@@ -15,7 +15,7 @@ the running build chat has not been observed. Continuous monitoring and hosted i
 are not implemented. See [the blueprint](BLUEPRINT.md) and
 [requirements](REQUIREMENTS.md).
 
-[Open MintLens](https://mintlens-solana-research.redlatte4.chatgpt.site). The public workspace provides live keyless token/pool lookups and three dated AI investigations. The December 9 case shows a real historical transaction check that returned no transaction. New AI investigations run in the local workspace; the public explorer does not generate an AI memo.
+[Source code](https://github.com/javohiryusujanov-max/mintlens) · [Open MintLens](https://mintlens-solana-research.redlatte4.chatgpt.site). The public workspace provides live keyless token/pool lookups and three dated AI investigations. The December 9 case shows a real historical transaction check that returned no transaction. New AI investigations run in the local workspace; the public explorer does not generate an AI memo.
 
 For a quick review, use the [reviewer guide](docs/REVIEWER.md). `npm run demo` opens a
 guided, explicitly recorded walkthrough of three real investigations without credentials
@@ -363,8 +363,8 @@ the local question queue, evidence/decision/memo views, incident review interfac
 durable browser-to-host-client handoff. Version 0.3 introduced bounded liquidity-event
 inspection and persistent incident tracking. The participant's supplied Earn handle
 is **@jeffrey-loyal-25**. The public workspace and captioned video file are published.
-Public GitHub publication, the video-platform upload, the required progress post and
-the final Earn entry remain pending. Current delivery status is in
+The complete source is published on GitHub. The video-platform upload, the required
+progress post and the final Earn entry remain pending. Current delivery status is in
 [docs/SUBMISSION.md](docs/SUBMISSION.md).
 
 Data provided by [CoinGecko](https://www.coingecko.com/en/api). MintLens is an independent

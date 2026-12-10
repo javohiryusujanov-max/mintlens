@@ -4,7 +4,7 @@ Prepared December 6, 2026. Active challenge: [Long Tail: AI Agents with CoinGeck
 
 Participant: **[@jeffrey-loyal-25](https://superteam.fun/earn/t/jeffrey-loyal-25)**, verified as the user's Earn profile. GitHub: `javohiryusujanov-max`. The user's X handle remains unverified; these are separate identities.
 
-This is the implementation map. The [requirements audit](REQUIREMENTS.md) records the full contest rules, prizes, eligibility, links and remaining form gaps. The local investigation interface and host-client agent now run, and the public workspace is published. Public source, the video-platform upload, the progress post and an accepted submission remain pending.
+This is the implementation map. The [requirements audit](REQUIREMENTS.md) records the full contest rules, prizes, eligibility, links and remaining form gaps. The local investigation interface and host-client agent now run, and the public workspace and complete source are published. The video-platform upload, the progress post and an accepted submission remain pending.
 
 Execution update, December 6: the user directed us to build step by step first. Formal user observation, measured user studies and portfolio material are deferred and optional; they are not sponsor submission requirements or prerequisites for continuing implementation. We will verify each implemented capability with real data and functional checks, and reserve stronger usefulness claims for supporting evidence.
 
@@ -17,7 +17,7 @@ not exclusive MintLens features. The proposed position is a complete liquidity-c
 investigation with comparable pools, evidence-dependent AI follow-ups, explicit
 coverage and a useful incident memo. No superiority or prize outcome is established.
 
-Remaining order: publish the complete reviewed source; make the real local AI handoff
+Remaining order: keep the real local AI handoff
 easy to reproduce; evaluate named real and synthetic cases separately; finish the
 platform video and submission. Version 0.7 implements bounded transaction checks,
 Pump instruction decoders, prospective migration observation and promotion context.
@@ -26,8 +26,9 @@ unverified. See [source scope and evidence](docs/SOURCES.md). The public explore
 fresh AI reasoning. Keep the zero-spend constraint and the December 14 submission
 target, with December 15 reserved for corrections.
 
-Chrome's normal native file picker successfully staged the reviewed README. Full
-source publication remains pending; extension security settings were not changed.
+The complete 120-file source is published at
+https://github.com/javohiryusujanov-max/mintlens. An anonymous clone matched the reviewed
+implementation commit. See [delivery status](docs/SUBMISSION.md).
 
 ## Outcome and budget
 
@@ -302,7 +303,7 @@ If access or research slips, cut optional interface/monitoring features first. K
 
 Completed: public requirements audit; verified Earn profile; official CoinGecko skill and provider MCP setup; complimentary API application, issuance and authenticated checks; private Pro REST integration and keyless selection; runnable research/inspect/compare commands; bounded on-demand investigation commands and MCP prompt/tools; persistent sessions, call/time limits and checked conclusions; a real host-AI investigation with a selected follow-up and cited memo; offline failure cases and clean-source reproduction checks.
 
-Outstanding: public repository, video-platform upload, required progress post and final project submission. Bounded watchlist polling is optional. Supported liquidity-event reads, the local incident lifecycle and the local interface are implemented and checked. The on-demand reasoning workflow is demonstrated via the existing Codex client and local commands, including pickup of a question created in the browser. MCP protocol tests pass, while native tool exposure in this running chat remains unverified. Formal user research and portfolio material are deferred.
+Outstanding: video-platform upload, required progress post and final project submission. The complete public repository is available. Bounded watchlist polling is optional. Supported liquidity-event reads, the local incident lifecycle and the local interface are implemented and checked. The on-demand reasoning workflow is demonstrated via the existing Codex client and local commands, including pickup of a question created in the browser. MCP protocol tests pass, while native tool exposure in this running chat remains unverified. Formal user research and portfolio material are deferred.
 
 The root `BLUEPRINT.md` belongs to the earlier Steve Capital challenge. This file is the active CoinGecko plan. Existing draft code must be reviewed against the new specification before reuse.
 
@@ -327,8 +328,7 @@ a fresh keyless investigation completed from a clean source copy. The reasoning 
 was the existing Codex session using CLI commands; native client activation remains
 unverified. A final clean copy passed all 64 offline checks without private configuration.
 
-**Next milestone:** publish the reviewed source to GitHub once account access is available,
-prepare the required public progress/video links, then inspect the signed-in submission form. Bounded watchlist polling remains
+**Next milestone:** prepare the required public progress/video links, then inspect the signed-in submission form. Bounded watchlist polling remains
 optional. Preserve explicit coverage and avoid calling a collector alone an unattended
 AI service. The public app is published; no contest entry has been submitted.
 

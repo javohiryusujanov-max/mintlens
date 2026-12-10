@@ -1,6 +1,6 @@
 # Submission copy and delivery status
 
-Updated December 9, 2026. This is a draft package, not an accepted entry.
+This is the current delivery package, not an accepted entry.
 
 **Title:** MintLens — evidence-grounded Solana liquidity investigations
 
@@ -47,7 +47,7 @@ were built during the hackathon period.
 | Item | State |
 | --- | --- |
 | Participant | Verified Earn profile @jeffrey-loyal-25 |
-| Public repository | Created: https://github.com/javohiryusujanov-max/mintlens — reviewed README and package.json staged through Chrome's native file picker, not committed; complete source upload still pending |
+| Public repository | Published: https://github.com/javohiryusujanov-max/mintlens — complete 120-file source, tests and reviewer assets; anonymous clone verified |
 | App/demo URL | Public: https://mintlens-solana-research.redlatte4.chatgpt.site |
 | Video, at most three minutes | Captioned 2:32 MP4 at docs/mintlens-demo.mp4; verified H.264, 900×1200; hosted file included; YouTube/Loom/X upload still pending |
 | Screenshots | Four selected current captures under docs/ui-v06 |
@@ -59,11 +59,9 @@ were built during the hackathon period.
 December 9 v0.7 update: the public demo now includes a third completed host-AI case
 with the historical RPC result explicitly marked `not_found`. All 92 offline checks
 pass in both the working project and a sanitized source copy; doctor discovers 15 tools.
-The refreshed source package has 118 reviewed files. Native desktop access was restored
-and an exact reviewed package.json upload was verified after restarting the desktop app.
-The underlying intermittent error was not established as an actual Mac lock. Changes
-in Chrome during native actions can interrupt the workflow. No source commit has been
-published. The existing video remains
+The refreshed source package has 120 reviewed files. The complete implementation
+commit is `7de7dfcd3bd7283cf5b4e49b8af968b6b625e834`; an anonymous HTTPS clone matched
+every reviewed file byte for byte. The existing video remains
 a dated walkthrough of the earlier cases, not a recording of the new transaction check.
 
 ## Video sequence
@@ -107,7 +105,7 @@ App: https://mintlens-solana-research.redlatte4.chatgpt.site
 Data: https://www.coingecko.com/en/api
 Built for the Long Tail AI Agents track. MintLens is independent of CoinGecko.
 
-Add the verified repository URL after publication. Do not insert a placeholder.
+Source: https://github.com/javohiryusujanov-max/mintlens
 
 ## Progress-post draft
 
@@ -119,13 +117,10 @@ This draft has not been posted. Publishing it requires the user's explicit instr
 
 ## Next delivery steps
 
-1. Publish the reviewed source to the participant's public GitHub repository.
-2. Upload the prepared video to YouTube, Loom or X and verify link access.
-3. Publish the reviewed progress post with the required sponsor tags.
-4. Inspect the signed-in Earn submission form, prepare every field, review all links,
+1. Upload the prepared video to YouTube, Loom or X and verify link access.
+2. Publish the reviewed progress post with the required sponsor tags.
+3. Inspect the signed-in Earn submission form, prepare every field, review all links,
    and submit the final entry.
 
-GitHub access recovered on December 9 and the public repository was created. Chrome's
-normal native file picker successfully staged the reviewed README without changing
-extension security settings. The complete source publication remains pending; staging
-a file is not a committed source release. No contest submission is claimed.
+The source publication gate is complete. Private environment files, raw provider
+responses and local runtime state are excluded. No contest submission is claimed.

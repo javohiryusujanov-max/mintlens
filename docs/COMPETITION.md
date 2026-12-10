@@ -175,7 +175,7 @@ does not by itself demonstrate agent reasoning or incident investigation.
 | AI work | Existing Codex host selected a relevant pool follow-up from real observations and closed a checked case. | Public explorer is deterministic; fresh public AI is not hosted. Native MCP activation in this chat remains unverified. |
 | Incident evidence | Dated provider removal records, bounded pages, persistent review states and optional read-only RPC/decoded Pump checks. | The real historical RPC returned no transaction. Positive mainnet decoding remains unverified. Historical event time is separate from retrieval time. |
 | Reliability | Existing offline budget/restart/identity/failure checks and saved investigation state. | A named end-to-end case suite should expose outcomes and limitations, beyond a test count. |
-| Reviewer access | Public live explorer and dated AI cases. | Public repository is empty; only README is staged. Video-platform upload and final submission are incomplete. |
+| Reviewer access | Public live explorer, dated AI cases and a complete source repository with an anonymously verified checkout. | Video-platform upload, required progress post and final submission are incomplete. |
 
 Evidence ledgers, RPC checks, scores, charts, MCP and watchlists cannot credibly be
 advertised as exclusive features. The workflow below appears less covered in the
@@ -197,7 +197,7 @@ no signing and no new paid model/API dependency. Preserve already working paths.
 
 | Order / target | Work | Concrete completion gate |
 | --- | --- | --- |
-| 1 — Dec 9 | Publish reviewed source with directories intact, then verify README reproduction. | Anonymous repo contains runnable source, blank environment example and working asset links. Clean source completes doctor and a fresh keyless case with an available existing AI host. Chrome's native picker is verified; full upload is still pending. |
+| 1 — Dec 9 target | Publish reviewed source with directories intact, then verify README reproduction. | Complete 120-file source published; anonymous checkout matched the reviewed implementation commit. Clean-source doctor and a fresh keyless case are separately recorded. See SUBMISSION.md for delivery status. |
 | 2 — Dec 10 | Make the local question-to-memo workflow the primary product story. | A reviewer enters one goal, hands it to the existing client, sees the same case ID progress, an evidence-dependent tool choice, stopping reason and cited result. Clearly label public explorer, recorded cases and local AI prerequisites. Do not claim hosted inference. |
 | 3 — Dec 11 | Add a bounded read-only chain cross-check for a selected event, if supported. | Record exact signature, transaction success/failure, slot, relevant program/account relationships, retrieval time and response fingerprint. Only claim decoded removal when supported venue semantics are actually decoded. Missing/pruned/RPC-failed data remains unknown. Charge all new attempts to the shared investigation read/time budget. |
 | 4 — Dec 12 | Build an inspectable case evaluation covering real data and adversarial fixtures. | Cases distinguish sample replacement, same-pool USD change, supported event, unavailable history, wrong mint/pool, stale data, exhausted budget and restart. Record expected versus actual finding, sources, mode, reads and failure. Real cases and synthetic tests remain separate. Fix failures rather than inflating a pass count. |
