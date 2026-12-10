@@ -1,0 +1,12 @@
+{
+  "scenes": [
+    {"image":"video-00-overview.jpg","seconds":18,"title":"Investigate a specific liquidity claim","caption":"A Solana researcher needs a checked explanation. These are dated recordings of real Codex investigations, with the original sources and decisions."},
+    {"image":"video-01-memo.jpg","seconds":26,"title":"Keep the comparison like for like","caption":"The USDC pool sample changed membership. The memo compares matching pool identities separately and leaves the withdrawal explanation unresolved."},
+    {"image":"video-02-decisions.jpg","seconds":20,"title":"The AI chooses a useful follow-up","caption":"After reading the actual comparison, Codex selected a declining matched pool. Its reason is recorded separately from checked numerical observations."},
+    {"image":"video-03-source.jpg","seconds":20,"title":"Inspect what supports the answer","caption":"A memo observation links to a source ID, endpoint, capture time and response fingerprint. Provider-reported reserves are not independently verified balances or executable depth."},
+    {"image":"video-04-history.jpg","seconds":24,"title":"Date the event and state the limits","caption":"A verified PumpSwap query returned a removal record in an explicit historical interval. Event presence does not explain the entire net liquidity change or establish fraud."},
+    {"image":"video-05-inbox.jpg","seconds":18,"title":"Keep review state separate from market state","caption":"Occurrence and retrieval have different dates. Repeated observations are deduplicated. A resolved local review would not mean that liquidity returned."},
+    {"image":"video-06-setup.jpg","seconds":16,"title":"Run the full workflow from the repository","caption":"Use Node 24+, npm run doctor and npm run dev with an existing AI client. A clean source copy without a private key completed a new live snapshot review in four reads."},
+    {"image":"video-00-overview.jpg","seconds":10,"title":"A bounded investigation with a cited memo","caption":"Exact identities. Useful follow-ups. Explicit uncertainty. The local engine is runnable; this recorded walkthrough performs no new inference or provider requests."}
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "version": "0.6.0",
+  "reviewDate": "2026-12-09",
+  "url": "https://mintlens-solana-research.redlatte4.chatgpt.site",
+  "access": "public",
+  "audienceApproval": "User explicitly approved public demo; audience preserved",
+  "hostedServer": "Reviewed assets, dated recordings, memos and byte-range video",
+  "liveData": "Direct browser keyless GeckoTerminal REST",
+  "liveLookupVerified": true,
+  "individualPoolVerified": true,
+  "sourceNavigationVerified": true,
+  "hostedAIInference": false,
+  "recordedCases": 2,
+  "recordedCaseMutations": false,
+  "privateKeyDeployed": false,
+  "video": {
+    "seconds": 152,
+    "bytes": 1853208,
+    "httpRangeStatus": 206
+  },
+  "regressionTestsPassed": 75
+}

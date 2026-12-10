@@ -1,0 +1,50 @@
+{
+  "milestone": "local-research-foundation",
+  "checkedAt": "2026-12-06T15:29:46.754Z",
+  "providerMcp": [
+    {
+      "name": "coingecko",
+      "endpoint": "https://mcp.api.coingecko.com/mcp",
+      "toolNames": [
+        "execute",
+        "search_docs"
+      ],
+      "documentationQuery": true
+    },
+    {
+      "name": "coingecko-docs",
+      "endpoint": "https://docs.coingecko.com/mcp",
+      "toolNames": [
+        "search_coingecko_api",
+        "query_docs_filesystem_coingecko_api",
+        "submit_feedback"
+      ],
+      "documentationQuery": true
+    }
+  ],
+  "liveResearch": {
+    "reportId": "be783cfd-3f38-4d77-97a2-5f091a931d52",
+    "capturedAt": "2026-12-06T15:26:31.869Z",
+    "mode": "live",
+    "availableSources": 3,
+    "expectedSources": 3,
+    "sampledPools": 20
+  },
+  "liveFollowup": {
+    "capturedAt": "2026-12-06T15:27:28.226Z",
+    "identityVerification": "passed",
+    "network": "solana",
+    "endpoint": "/onchain/networks/solana/pools/G2h61aaxmS1QYGaR25BXDh8d9NHjfnE2Yh6WYTvZGXpP"
+  },
+  "comparison": {
+    "matchedPools": 19,
+    "compositionChanged": true,
+    "causalConclusion": "unresolved"
+  },
+  "offlineTests": {
+    "passed": 18,
+    "failed": 0,
+    "fixtures": "synthetic"
+  },
+  "clientActivation": "Registered integrations; availability in this already-running Codex chat has not been verified."
+}

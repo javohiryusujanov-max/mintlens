@@ -1,0 +1,16 @@
+{
+  "checkedAt": "2026-12-06T16:31:26.409Z",
+  "authentication": "passed",
+  "apiPlanLabel": "Other",
+  "issuedAccessLabel": "Complimentary Analyst hackathon access",
+  "requestsPerMinute": 500,
+  "monthlyCredits": 500000,
+  "solanaTokenRead": "passed",
+  "endpoints": [
+    "/ping",
+    "/key",
+    "/onchain/networks/solana/tokens/{mint}"
+  ],
+  "expires": "2026-12-31",
+  "featureEntitlements": "Check each required endpoint before promising coverage."
+}

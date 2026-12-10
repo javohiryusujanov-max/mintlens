@@ -1,0 +1,1542 @@
+{
+  "version": 1,
+  "workspace": {
+    "mode": "replay",
+    "version": "0.7.0",
+    "csrfToken": null,
+    "omitted": 0,
+    "unreadable": 0,
+    "investigations": [
+      {
+        "id": "d4698f84-ed6d-48f5-ae52-edbe00c10b7e",
+        "address": "3GP5xgK7cdSeWkgmcAh4vomARuDYoWi89saU3AKZnhKm",
+        "goal": "Can the dated PumpSwap removal record from October 16, 2026 be corroborated by a Solana transaction response? Keep missing history and unresolved cause explicit.",
+        "mode": "replay",
+        "status": "completed",
+        "createdAt": "2026-12-09T06:43:47.448Z",
+        "expiresAt": "2026-12-09T06:58:47.448Z",
+        "providerReads": 6,
+        "maxProviderReads": 6,
+        "finding": "removal_events_observed"
+      },
+      {
+        "id": "3097245a-e160-46c8-9387-a9237c222b51",
+        "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "goal": "Does the change in the saved and current USDC pool sample show liquidity leaving, or is the sample composition different? Compare matching pools, choose one useful follow-up, and explain what remains unproven.",
+        "mode": "replay",
+        "status": "completed",
+        "createdAt": "2026-12-07T05:26:12.194Z",
+        "expiresAt": "2026-12-07T05:41:12.194Z",
+        "providerReads": 4,
+        "maxProviderReads": 6,
+        "finding": "sample_changed"
+      },
+      {
+        "id": "df35e80a-18b2-44bd-902c-b815ee959591",
+        "address": "3GP5xgK7cdSeWkgmcAh4vomARuDYoWi89saU3AKZnhKm",
+        "goal": "Investigate provider-reported liquidity-removal evidence for the documented PumpSwap pool on 16 October 2026. Keep historical occurrence dates explicit and distinguish event presence from claims about fraud or net liquidity change.",
+        "mode": "replay",
+        "status": "completed",
+        "createdAt": "2026-12-06T19:53:40.574Z",
+        "expiresAt": "2026-12-06T20:08:40.574Z",
+        "providerReads": 5,
+        "maxProviderReads": 6,
+        "finding": "removal_events_observed"
+      }
+    ],
+    "incidents": {
+      "mode": "replay",
+      "total": 1,
+      "incidents": [
+        {
+          "id": "141955f34e01b60de403559e08e864d1dae1d9d0486994373f73c3e1ac319157",
+          "mode": "replay",
+          "type": "provider_reported_liquidity_removal",
+          "poolAddress": "G9YxfMcZQiW7EmsU1Asxuomcm5iQrBDKpbozuTM2iwne",
+          "mint": "3GP5xgK7cdSeWkgmcAh4vomARuDYoWi89saU3AKZnhKm",
+          "txHash": "ya1EoX4PYj6vh3h5iVnqpXrs1K4tB2u1xsYadxU27kbKzGgfNihLgek1qSU68ws3o4VYsngpGFw4HNGqfbKaoVv",
+          "transactionUrl": "https://explorer.solana.com/tx/ya1EoX4PYj6vh3h5iVnqpXrs1K4tB2u1xsYadxU27kbKzGgfNihLgek1qSU68ws3o4VYsngpGFw4HNGqfbKaoVv",
+          "occurredAt": "2026-10-16T10:53:26.000Z",
+          "firstSeenAt": "2026-12-06T19:54:50.905Z",
+          "lastSeenAt": "2026-12-09T06:45:51.605Z",
+          "historicalAtFirstObservation": true,
+          "status": "open",
+          "revision": 1,
+          "events": [
+            {
+              "id": "solana_457611113_ya1EoX4PYj6vh3h5iVnqpXrs1K4tB2u1xsYadxU27kbKzGgfNihLgek1qSU68ws3o4VYsngpGFw4HNGqfbKaoVv_20_1792148006",
+              "network": "solana",
+              "poolAddress": "G9YxfMcZQiW7EmsU1Asxuomcm5iQrBDKpbozuTM2iwne",
+              "mint": "3GP5xgK7cdSeWkgmcAh4vomARuDYoWi89saU3AKZnhKm",
+              "kind": "remove",
+              "timestamp": "2026-10-16T10:53:26.000Z",
+              "txHash": "ya1EoX4PYj6vh3h5iVnqpXrs1K4tB2u1xsYadxU27kbKzGgfNihLgek1qSU68ws3o4VYsngpGFw4HNGqfbKaoVv",
+              "sender": "8wUyLahcTw85GWGxsXWNgPF7DEbMPH45zpkjJnxPYrNP",
+              "baseToken": "3GP5xgK7cdSeWkgmcAh4vomARuDYoWi89saU3AKZnhKm",
+              "quoteToken": "So11111111111111111111111111111111111111112",
+              "baseAmount": "131587980.65415",
+              "quoteAmount": "187.258906414",
+              "combinedUsd": 38593.231589756644,
+              "transactionUrl": "https://explorer.solana.com/tx/ya1EoX4PYj6vh3h5iVnqpXrs1K4tB2u1xsYadxU27kbKzGgfNihLgek1qSU68ws3o4VYsngpGFw4HNGqfbKaoVv",
+              "fingerprint": "c8cf8a67296ceb96804d746c64a304f26061c89ec84f03d74c43b76ca5197848",
+              "refs": [
+                {
+                  "sourceId": "L1P1",
+                  "pointer": "/data/0/attributes"
+                }
+              ]
+            }
+          ],
+          "watchedMints": [
+            "3GP5xgK7cdSeWkgmcAh4vomARuDYoWi89saU3AKZnhKm"
+          ],
+          "investigations": [
+            "df35e80a-18b2-44bd-902c-b815ee959591",
+            "d4698f84-ed6d-48f5-ae52-edbe00c10b7e"
+          ],
+          "conflicts": [],
+          "limitation": "Provider-reported removal, not proof of fraud or an explanation of net liquidity change. Resolution records local review only."
+        }
+      ],
+      "omitted": 0
+    },
+    "access": {
+      "backend": "recorded",
+      "reason": "dated_live_examples",
+      "liquidityEventsConfigured": false
+    },
+    "limits": {
+      "maxProviderReads": 6,
+      "maxDurationMs": 900000
+    },
+    "ai": {
+      "runtime": "recorded_host_client_run",
+      "connection": "not_applicable",
+      "unattended": false
+    },
+    "demo": {
+      "kind": "recorded",
+      "readOnly": true,
+      "recordedAt": "2026-12-09T06:52:38.361Z",
+      "stories": [
+        {
+          "id": "d4698f84-ed6d-48f5-ae52-edbe00c10b7e",
+          "title": "Check a transaction reference",
+          "description": "A dated provider removal remains observable while the selected RPC cannot return its historical transaction. Inspect why independent confirmation stays unavailable.",
+          "action": "Inspect the transaction check"
+        },
+        {
+          "id": "3097245a-e160-46c8-9387-a9237c222b51",
+          "title": "Separate a changed sample from a withdrawal claim",
+          "description": "Follow a USDC investigation that compares the same pool identities, then checks a declining pool. See why the withdrawal explanation stays unresolved.",
+          "action": "Follow the pool comparison"
+        },
+        {
+          "id": "df35e80a-18b2-44bd-902c-b815ee959591",
+          "title": "Inspect a dated removal record",
+          "description": "Review a verified PumpSwap pool, an explicit historical event window, and the boundary between a provider record and a causal explanation.",
+          "action": "Inspect the historical case"
+        }
+      ],
+      "incidentsRecordedAt": "2026-12-09T07:20:26.454Z"
+    }
+  },
+  "investigations": {
+    "3097245a-e160-46c8-9387-a9237c222b51": {
+      "id": "3097245a-e160-46c8-9387-a9237c222b51",
+      "status": "completed",
+      "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "goal": "Does the change in the saved and current USDC pool sample show liquidity leaving, or is the sample composition different? Compare matching pools, choose one useful follow-up, and explain what remains unproven.",
+      "mode": "replay",
+      "startedAt": "2026-12-07T05:26:12.194Z",
+      "expiresAt": "2026-12-07T05:41:12.194Z",
+      "providerReads": 4,
+      "maxProviderReads": 6,
+      "stopReasons": [
+        "time_limit"
+      ],
+      "pools": [
+        {
+          "address": "6fYS7zGwvUX8sPj2tjPkhkoMNESCuzMa3xMP6mZ3KsqL",
+          "name": "GRAM / USDC",
+          "dex": "raydium-clmm",
+          "liquidityUsd": 9948987130.0446,
+          "volume24hUsd": 247339.374185515,
+          "priceUsd": 1.002081525086321,
+          "createdAt": "2026-12-01T13:10:07Z",
+          "url": "https://www.geckoterminal.com/solana/pools/6fYS7zGwvUX8sPj2tjPkhkoMNESCuzMa3xMP6mZ3KsqL",
+          "evidence": "E3",
+          "pointer": "/data/4/attributes"
+        }
+      ],
+      "comparison": {
+        "previousId": "a699a1a1-a93f-4a2e-a317-ccff76021d21",
+        "currentId": "0537cbee-6bd3-4fe6-821e-0633bb82af7b",
+        "changes": [
+          {
+            "field": "priceUsd",
+            "label": "Token price",
+            "before": 0.9982072167,
+            "after": 1.0008921411,
+            "absolute": 0.0026849244000000105,
+            "changePct": 0.2689746532665005
+          },
+          {
+            "field": "top10HolderPct",
+            "label": "Top ten holder share",
+            "before": 39.233,
+            "after": 39.3824,
+            "absolute": 0.14939999999999998,
+            "changePct": 0.3808018759717584
+          }
+        ],
+        "poolChanges": [
+          {
+            "address": "6fYS7zGwvUX8sPj2tjPkhkoMNESCuzMa3xMP6mZ3KsqL",
+            "liquidityUsd": {
+              "before": 9995565641.2174,
+              "after": 9948987130.0446,
+              "absolute": -46578511.172800064,
+              "changePct": -0.465991749188564
+            },
+            "tokenPriceUsd": {
+              "before": 1.0008079626150173,
+              "after": 1.002081525086321,
+              "absolute": 0.0012735624713038352,
+              "changePct": 0.12725343111540957
+            }
+          },
+          {
+            "address": "6nZfZE76wXYCSnRwmpQs1Dvz9QqyYNEzffDRUccHKvQy",
+            "liquidityUsd": {
+              "before": 5947114381.4096,
+              "after": 5937636505.3694,
+              "absolute": -9477876.040200233,
+              "changePct": -0.15936932489187744
+            },
+            "tokenPriceUsd": {
+              "before": 1.0000615525885694,
+              "after": 0.997262963891534,
+              "absolute": -0.00279858869703542,
+              "changePct": -0.2798416447259196
+            }
+          },
+          {
+            "address": "GhrdYUMuDWe85hgtkyTZQMEMh29ZMZiX57aomT1wqLy6",
+            "liquidityUsd": {
+              "before": 4789714576.0435,
+              "after": 4821790651.0196,
+              "absolute": 32076074.976099968,
+              "changePct": 0.66968656413335
+            },
+            "tokenPriceUsd": {
+              "before": 0.9967020924039715,
+              "after": 0.9999666123583483,
+              "absolute": 0.003264519954376821,
+              "changePct": 0.3275321662567238
+            }
+          },
+          {
+            "address": "7QDQPV3rKZxVCL9H3w7bpHkSsUFssWRAYHqPpoY11BH",
+            "liquidityUsd": {
+              "before": 4422522864.7902,
+              "after": 4480763562.8379,
+              "absolute": 58240698.04769993,
+              "changePct": 1.316911180072843
+            },
+            "tokenPriceUsd": {
+              "before": 0.9986341989000631,
+              "after": 1.0000103681973163,
+              "absolute": 0.0013761692972531492,
+              "changePct": 0.13780514414276207
+            }
+          },
+          {
+            "address": "6DLdbQa3hWBFnmaLswG6c4J8TBNFwPtwQfQV4BALnuYM",
+            "liquidityUsd": {
+              "before": 3413753888.6002,
+              "after": 3414496881.158,
+              "absolute": 742992.5577998161,
+              "changePct": 0.021764678475532345
+            },
+            "tokenPriceUsd": {
+              "before": 1.0012322239551112,
+              "after": 1.0012322239551112,
+              "absolute": 0,
+              "changePct": 0
+            }
+          },
+          {
+            "address": "FJCD17aPdCPkwHqeA9XaEhGDTvHhhs4H6UnAAgmdXSDA",
+            "liquidityUsd": {
+              "before": 3224221994.4871,
+              "after": 3323505040.1611,
+              "absolute": 99283045.67399979,
+              "changePct": 3.0792869052986362
+            },
+            "tokenPriceUsd": {
+              "before": 1.0017067056454871,
+              "after": 1.000229754284478,
+              "absolute": -0.0014769513610091156,
+              "changePct": -0.14744349345823604
+            }
+          },
+          {
+            "address": "j7JnbW4cAeNbNA2tkqb3QGS6ZQrsDKmS7H3NCdsxzi8",
+            "liquidityUsd": {
+              "before": 2766632158.8696,
+              "after": 2785103841.3376,
+              "absolute": 18471682.468000412,
+              "changePct": 0.6676595010573302
+            },
+            "tokenPriceUsd": {
+              "before": 0.9982072167494748,
+              "after": 1.000892141143674,
+              "absolute": 0.0026849243941992063,
+              "changePct": 0.2689746526720469
+            }
+          },
+          {
+            "address": "4xgvoc9bQv6L5o8pJMLWMkuDen5iMCdVktwrFCgkEcv",
+            "liquidityUsd": {
+              "before": 2255961551.5514,
+              "after": 2255684069.9946,
+              "absolute": -277481.55680036545,
+              "changePct": -0.012299924021734519
+            },
+            "tokenPriceUsd": {
+              "before": 0.9988065442304292,
+              "after": 0.9980853756652968,
+              "absolute": -0.0007211685651324906,
+              "changePct": -0.07220302763315833
+            }
+          },
+          {
+            "address": "35aFe6FhR7CnbLJE5ma8c93YJ2pkrURCTYv2GvVTAack",
+            "liquidityUsd": {
+              "before": 1567700900.1346,
+              "after": 1565440984.8576,
+              "absolute": -2259915.2769999504,
+              "changePct": -0.14415474768215789
+            },
+            "tokenPriceUsd": {
+              "before": 0.9999699690479062,
+              "after": 0.9996000091955742,
+              "absolute": -0.00036995985233201356,
+              "changePct": -0.03699709629122768
+            }
+          },
+          {
+            "address": "HJF6X1ep2QGh9jXsidAJssAs6CmxxzRyqJDu1LPHxvmG",
+            "liquidityUsd": {
+              "before": 1462582543.7682,
+              "after": 1458176965.6154,
+              "absolute": -4405578.152799845,
+              "changePct": -0.3012191121500265
+            },
+            "tokenPriceUsd": {
+              "before": 0.9993742862306272,
+              "after": 1.0025230658851063,
+              "absolute": 0.003148779654479128,
+              "changePct": 0.3150751122840556
+            }
+          },
+          {
+            "address": "7A1oEJnZeVX1RSBuq5TePjsywmbniJoniwtt7jFawfVM",
+            "liquidityUsd": {
+              "before": 1335379400.3155,
+              "after": 1338504318.0027,
+              "absolute": 3124917.6872000694,
+              "changePct": 0.23400972685828228
+            },
+            "tokenPriceUsd": {
+              "before": 1.0016323322279272,
+              "after": 0.9990950711431363,
+              "absolute": -0.0025372610847909094,
+              "changePct": -0.2533126181287787
+            }
+          },
+          {
+            "address": "69NPhUMfGjpsYHhf3Yv7ZLwfD9u7HzT5abpEWJ2oZkVC",
+            "liquidityUsd": {
+              "before": 1207948005.833,
+              "after": 1202294226.1392,
+              "absolute": -5653779.6937999725,
+              "changePct": -0.46804826586067594
+            },
+            "tokenPriceUsd": {
+              "before": 0.9999699690479062,
+              "after": 1.0015759625881524,
+              "absolute": 0.0016059935402461534,
+              "changePct": 0.1606041771209645
+            }
+          },
+          {
+            "address": "4g3D7t7GvgejDwUGn61DwrtZiHuH7htZ2PPy6Jx5s8jr",
+            "liquidityUsd": {
+              "before": 789011940.0808,
+              "after": 795246798.4592,
+              "absolute": 6234858.378399968,
+              "changePct": 0.7902109032420317
+            },
+            "tokenPriceUsd": {
+              "before": 0.9975097384600641,
+              "after": 1.0002329744251441,
+              "absolute": 0.002723235965080062,
+              "changePct": 0.27300344649107283
+            }
+          },
+          {
+            "address": "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE",
+            "liquidityUsd": {
+              "before": 14346099.7695,
+              "after": 14615787.4618,
+              "absolute": 269687.6922999993,
+              "changePct": 1.879867675766196
+            },
+            "tokenPriceUsd": {
+              "before": 1.000392853884561,
+              "after": 1.0000326471677843,
+              "absolute": -0.0003602067167767231,
+              "changePct": -0.03600652637391677
+            }
+          }
+        ],
+        "sample": {
+          "previousPoolCount": 20,
+          "currentPoolCount": 20,
+          "matchedPoolCount": 14,
+          "addedPools": [
+            "9cHi8paTTGSXpXBDYmw2V9HUBrCBQuQ74MStGmhtmaE9",
+            "44UqXNMWtCJtuaxt5RyCC4i7SEz8bvWDfNzyYyS5ngnh",
+            "HHGFt2PMkYPWHmQZrkSKVvST6ZqHBsUJSpBVAxsXLykv",
+            "87nZScxSU4ZDrWBpztvv3UaUnJzNxigHzAmFgBUXm5qh",
+            "27d39pGpojuUEVaV25YNdr2uJQymWyBDy1JSy9gs6a2L",
+            "CDmE1xcKpLmjW3whanMkJH1UqLyuTJ3bZYncke6vuq4J"
+          ],
+          "removedPools": [
+            "G2h61aaxmS1QYGaR25BXDh8d9NHjfnE2Yh6WYTvZGXpP",
+            "8EA4X4qBCZQWs7iei1BkfEcRRTZizkR8YpkpqLaBLM4X",
+            "HSMUvHoMmNYVXdho1iQUZQkw5GfAqCcrxvW2jUZHAvsy",
+            "GxqrF78HK7QGq5gdEFhfDb878dakbKWDMy8eDcXaBPTt",
+            "FiHMQs3yYxL4eXXveHm94J5YFMSembKZQXfXPbk9B8jH",
+            "Dq3SzCzJDgh4HgSK2YsEF8ATqvuLJjQ4pPVRbDqpNGqQ"
+          ],
+          "compositionChanged": true,
+          "missingLiquidityCount": 0,
+          "matchedLiquidityUsd": {
+            "before": 43192455946.8706,
+            "after": 43342246762.458694,
+            "absolute": 149790815.58809662,
+            "changePct": 0.34679856077725385
+          }
+        },
+        "newFlags": [],
+        "cause": "unresolved",
+        "caution": "Only identical pools with available values are compared. Coverage is a sample. USD liquidity changes alone do not establish withdrawals; price changes affect valuation."
+      },
+      "access": {
+        "backend": "recorded",
+        "reason": "dated_live_run",
+        "liquidityEventsConfigured": false
+      },
+      "baselineCapturedAt": "2026-12-06T19:07:25.562Z",
+      "initialError": null,
+      "baselineWarning": null,
+      "facts": [
+        {
+          "id": "sample.pool_count",
+          "label": "Valid pools in the returned first-page sample",
+          "value": 20,
+          "unit": "count",
+          "refs": [
+            {
+              "sourceId": "E3",
+              "pointer": "/data"
+            }
+          ]
+        },
+        {
+          "id": "comparison.matched_pool_count",
+          "label": "Pool identities present in both samples",
+          "value": 14,
+          "unit": "count",
+          "refs": [
+            {
+              "sourceId": "B3",
+              "pointer": "/data"
+            },
+            {
+              "sourceId": "E3",
+              "pointer": "/data"
+            }
+          ]
+        },
+        {
+          "id": "comparison.added_pool_count",
+          "label": "Pool identities added to the sample",
+          "value": 6,
+          "unit": "count",
+          "refs": [
+            {
+              "sourceId": "B3",
+              "pointer": "/data"
+            },
+            {
+              "sourceId": "E3",
+              "pointer": "/data"
+            }
+          ]
+        },
+        {
+          "id": "comparison.removed_pool_count",
+          "label": "Pool identities missing from the later sample",
+          "value": 6,
+          "unit": "count",
+          "refs": [
+            {
+              "sourceId": "B3",
+              "pointer": "/data"
+            },
+            {
+              "sourceId": "E3",
+              "pointer": "/data"
+            }
+          ]
+        },
+        {
+          "id": "comparison.matched_liquidity_change_usd",
+          "label": "USD liquidity difference for matched pools with values in both captures",
+          "value": 149790815.58809662,
+          "unit": "USD",
+          "refs": [
+            {
+              "sourceId": "B3",
+              "pointer": "/data"
+            },
+            {
+              "sourceId": "E3",
+              "pointer": "/data"
+            }
+          ]
+        },
+        {
+          "id": "comparison.matched_liquidity_change_pct",
+          "label": "USD liquidity change for matched pools with values in both captures",
+          "value": 0.34679856077725385,
+          "unit": "percent",
+          "refs": [
+            {
+              "sourceId": "B3",
+              "pointer": "/data"
+            },
+            {
+              "sourceId": "E3",
+              "pointer": "/data"
+            }
+          ]
+        },
+        {
+          "id": "F1.liquidity_usd",
+          "label": "Follow-up pool 6fYS7zGwvUX8sPj2tjPkhkoMNESCuzMa3xMP6mZ3KsqL reported liquidity",
+          "value": 9948987130.0446,
+          "unit": "USD",
+          "refs": [
+            {
+              "sourceId": "F1",
+              "pointer": "/data/attributes/reserve_in_usd"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "id": "E1",
+          "name": "Token metadata and authority data",
+          "capturedAt": "2026-12-07T05:26:13.183Z",
+          "endpoint": "/onchain/networks/solana/tokens/EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v/info",
+          "url": "https://www.geckoterminal.com/solana/tokens/EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "sha256": "f5659e22faf7c6c60ba5546f0147f3f8ec91335489a9ec4079165337c2a41a81"
+        },
+        {
+          "id": "E2",
+          "name": "Token market data",
+          "capturedAt": "2026-12-07T05:26:13.034Z",
+          "endpoint": "/onchain/networks/solana/tokens/EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "url": "https://www.geckoterminal.com/solana/tokens/EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "sha256": "a7181bf94bc7c046292a305da37c95e97865bd7a36fdd8ae45934b13d93ff37a"
+        },
+        {
+          "id": "E3",
+          "name": "Top pools, first page",
+          "capturedAt": "2026-12-07T05:26:13.894Z",
+          "endpoint": "/onchain/networks/solana/tokens/EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v/pools",
+          "url": "https://www.geckoterminal.com/solana/tokens/EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "sha256": "46e03abb529cd1ff768db0e3346fc689bb4253b1a647a3137b201cfa6f5ba81c"
+        },
+        {
+          "id": "B3",
+          "name": "Top pools, first page",
+          "capturedAt": "2026-12-06T19:07:25.467Z",
+          "endpoint": "/onchain/networks/solana/tokens/EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v/pools",
+          "url": "https://www.geckoterminal.com/solana/tokens/EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "sha256": "aafa871c92ff6fdfa7f5a24aba782de7b129fc457ee9d28becda8e5fd30740dd"
+        },
+        {
+          "id": "F1",
+          "name": "Specific-pool follow-up",
+          "capturedAt": "2026-12-07T05:27:17.123Z",
+          "provider": "CoinGecko",
+          "endpoint": "/onchain/networks/solana/pools/6fYS7zGwvUX8sPj2tjPkhkoMNESCuzMa3xMP6mZ3KsqL",
+          "url": "https://www.geckoterminal.com/solana/pools/6fYS7zGwvUX8sPj2tjPkhkoMNESCuzMa3xMP6mZ3KsqL",
+          "sha256": "47cba4eccf1fe7ce630c1c1b675e9ab0e734b1ea21d13e0d70850e864040b632"
+        }
+      ],
+      "limitations": [
+        "This is a dated recording of a completed live run. No current API data or new AI decisions are produced in this walkthrough.",
+        "No usable liquidity-event or transaction evidence was collected. USD liquidity changes alone cannot establish withdrawals; price changes affect valuation.",
+        "Pool coverage is the returned first page. Reported pool liquidity is not executable trade depth.",
+        "Capture times record retrieval and do not guarantee provider freshness.",
+        "Pool membership changed between samples; additions and omissions do not prove deposits, withdrawals or migration."
+      ],
+      "followups": [
+        {
+          "sourceId": "F1",
+          "poolAddress": "6fYS7zGwvUX8sPj2tjPkhkoMNESCuzMa3xMP6mZ3KsqL",
+          "rationale": "Check the matched pool with the largest reported USD decline. Its own response can verify the relationship and current observation; new sample members must not be treated as inflows.",
+          "status": "available",
+          "at": "2026-12-07T05:27:16.483Z",
+          "sha256": "47cba4eccf1fe7ce630c1c1b675e9ab0e734b1ea21d13e0d70850e864040b632"
+        }
+      ],
+      "decisions": [
+        {
+          "kind": "goal",
+          "rationale": "Does the change in the saved and current USDC pool sample show liquidity leaving, or is the sample composition different? Compare matching pools, choose one useful follow-up, and explain what remains unproven.",
+          "at": "2026-12-07T05:26:12.194Z"
+        },
+        {
+          "kind": "pool follow-up",
+          "rationale": "Check the matched pool with the largest reported USD decline. Its own response can verify the relationship and current observation; new sample members must not be treated as inflows.",
+          "poolAddress": "6fYS7zGwvUX8sPj2tjPkhkoMNESCuzMa3xMP6mZ3KsqL",
+          "at": "2026-12-07T05:27:16.483Z"
+        },
+        {
+          "kind": "finish",
+          "rationale": "Both effects are present: sample membership differs and matching pools have a reported USD change. This does not establish that liquidity left. I checked a matched pool showing a decline rather than treating newly appearing pool identities as inflows. Its Raydium venue is outside the supported liquidity-event reader, so no event request was useful here. The snapshots cannot distinguish token movements from valuation effects, and no transaction-based explanation was established. Treat the displayed reserves as provider-reported values, not independently confirmed balances or executable trade depth.",
+          "at": "2026-12-07T05:27:34.903Z"
+        }
+      ],
+      "result": {
+        "finding": "sample_changed",
+        "factIds": [
+          "sample.pool_count",
+          "comparison.matched_pool_count",
+          "comparison.added_pool_count",
+          "comparison.removed_pool_count",
+          "comparison.matched_liquidity_change_usd",
+          "comparison.matched_liquidity_change_pct",
+          "F1.liquidity_usd"
+        ],
+        "rationale": "Both effects are present: sample membership differs and matching pools have a reported USD change. This does not establish that liquidity left. I checked a matched pool showing a decline rather than treating newly appearing pool identities as inflows. Its Raydium venue is outside the supported liquidity-event reader, so no event request was useful here. The snapshots cannot distinguish token movements from valuation effects, and no transaction-based explanation was established. Treat the displayed reserves as provider-reported values, not independently confirmed balances or executable trade depth.",
+        "cause": "unresolved",
+        "stopReasons": [],
+        "memoUrl": "/memos/3097245a-e160-46c8-9387-a9237c222b51.md"
+      },
+      "eventQueries": [],
+      "allowedFindings": [
+        "snapshot_reviewed",
+        "sample_changed",
+        "same_pool_change_observed",
+        "insufficient_evidence",
+        "removal_events_observed"
+      ],
+      "nextAction": "Read the saved memo.",
+      "originalMode": "live",
+      "recordedAt": "2026-12-07T05:27:34.903Z",
+      "poolCount": 20,
+      "omittedPools": 19
+    },
+    "df35e80a-18b2-44bd-902c-b815ee959591": {
+      "id": "df35e80a-18b2-44bd-902c-b815ee959591",
+      "status": "completed",
+      "address": "3GP5xgK7cdSeWkgmcAh4vomARuDYoWi89saU3AKZnhKm",
+      "goal": "Investigate provider-reported liquidity-removal evidence for the documented PumpSwap pool on 16 October 2026. Keep historical occurrence dates explicit and distinguish event presence from claims about fraud or net liquidity change.",
+      "mode": "replay",
+      "startedAt": "2026-12-06T19:53:40.574Z",
+      "expiresAt": "2026-12-06T20:08:40.574Z",
+      "providerReads": 5,
+      "maxProviderReads": 6,
+      "stopReasons": [
+        "time_limit"
+      ],
+      "pools": [
+        {
+          "address": "G9YxfMcZQiW7EmsU1Asxuomcm5iQrBDKpbozuTM2iwne",
+          "name": "Irene / SOL",
+          "dex": "pumpswap",
+          "liquidityUsd": 0.0000787979308679511,
+          "volume24hUsd": 0,
+          "priceUsd": 0.0001511243619,
+          "createdAt": "2026-10-16T09:33:36Z",
+          "url": "https://www.geckoterminal.com/solana/pools/G9YxfMcZQiW7EmsU1Asxuomcm5iQrBDKpbozuTM2iwne",
+          "evidence": "E3",
+          "pointer": "/data/1/attributes"
+        }
+      ],
+      "comparison": null,
+      "access": {
+        "backend": "recorded",
+        "reason": "dated_live_run",
+        "liquidityEventsConfigured": false
+      },
+      "baselineCapturedAt": null,
+      "initialError": null,
+      "baselineWarning": null,
+      "facts": [
+        {
+          "id": "sample.pool_count",
+          "label": "Valid pools in the returned first-page sample",
+          "value": 3,
+          "unit": "count",
+          "refs": [
+            {
+              "sourceId": "E3",
+              "pointer": "/data"
+            }
+          ]
+        },
+        {
+          "id": "L1.removal_count",
+          "label": "Provider-reported removals in returned records for pool G9YxfMcZQiW7EmsU1Asxuomcm5iQrBDKpbozuTM2iwne and the requested interval",
+          "value": 1,
+          "unit": "count",
+          "refs": [
+            {
+              "sourceId": "L1P1",
+              "pointer": "/data"
+            }
+          ]
+        },
+        {
+          "id": "L1.addition_count",
+          "label": "Provider-reported additions in returned records for the requested interval",
+          "value": 0,
+          "unit": "count",
+          "refs": [
+            {
+              "sourceId": "L1P1",
+              "pointer": "/data"
+            }
+          ]
+        },
+        {
+          "id": "L1.combined_removal_usd",
+          "label": "Reported combined value of both tokens in returned removal events",
+          "value": 38593.231589756644,
+          "unit": "USD",
+          "refs": [
+            {
+              "sourceId": "L1P1",
+              "pointer": "/data"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "id": "E1",
+          "name": "Token metadata and authority data",
+          "capturedAt": "2026-12-06T19:53:41.403Z",
+          "endpoint": "/onchain/networks/solana/tokens/3GP5xgK7cdSeWkgmcAh4vomARuDYoWi89saU3AKZnhKm/info",
+          "url": "https://www.geckoterminal.com/solana/tokens/3GP5xgK7cdSeWkgmcAh4vomARuDYoWi89saU3AKZnhKm",
+          "sha256": "b630ec753264ab29ba6a372277159746003ad6308a5c02f95d5ddd401d7570ce"
+        },
+        {
+          "id": "E2",
+          "name": "Token market data",
+          "capturedAt": "2026-12-06T19:53:41.574Z",
+          "endpoint": "/onchain/networks/solana/tokens/3GP5xgK7cdSeWkgmcAh4vomARuDYoWi89saU3AKZnhKm",
+          "url": "https://www.geckoterminal.com/solana/tokens/3GP5xgK7cdSeWkgmcAh4vomARuDYoWi89saU3AKZnhKm",
+          "sha256": "047070915ad23e2bdbad3d3b372b369f3778ce3b4b8a9ac539367cd1afa9ab89"
+        },
+        {
+          "id": "E3",
+          "name": "Top pools, first page",
+          "capturedAt": "2026-12-06T19:53:41.397Z",
+          "endpoint": "/onchain/networks/solana/tokens/3GP5xgK7cdSeWkgmcAh4vomARuDYoWi89saU3AKZnhKm/pools",
+          "url": "https://www.geckoterminal.com/solana/tokens/3GP5xgK7cdSeWkgmcAh4vomARuDYoWi89saU3AKZnhKm",
+          "sha256": "fc2f01389d00edffa11e6464dc6a7b2fafd0d3f2e1a6bad67ae23a7f7de416b9"
+        },
+        {
+          "id": "F1",
+          "name": "Specific-pool follow-up",
+          "capturedAt": "2026-12-06T19:54:25.066Z",
+          "provider": "CoinGecko",
+          "endpoint": "/onchain/networks/solana/pools/G9YxfMcZQiW7EmsU1Asxuomcm5iQrBDKpbozuTM2iwne",
+          "url": "https://www.geckoterminal.com/solana/pools/G9YxfMcZQiW7EmsU1Asxuomcm5iQrBDKpbozuTM2iwne",
+          "sha256": "e934c805ed011cf2827c039b4485873f38ad36c2ee09e205d92d915775f48d7e"
+        },
+        {
+          "id": "L1P1",
+          "name": "Liquidity events by pool address",
+          "capturedAt": "2026-12-06T19:54:50.899Z",
+          "endpoint": "/onchain/networks/solana/pools/G9YxfMcZQiW7EmsU1Asxuomcm5iQrBDKpbozuTM2iwne/liquidity_events",
+          "url": "https://www.geckoterminal.com/solana/pools/G9YxfMcZQiW7EmsU1Asxuomcm5iQrBDKpbozuTM2iwne",
+          "sha256": "2091bcf2ba8ec7885591c5f35ca644fddd25de39adae6ea89c279464138e9d27"
+        }
+      ],
+      "limitations": [
+        "This is a dated recording of a completed live run. No current API data or new AI decisions are produced in this walkthrough.",
+        "Liquidity-event records are provider-reported; transaction links have not been independently verified onchain. Removal events alone do not quantify the cause of a net USD liquidity change or prove fraud.",
+        "Pool coverage is the returned first page. Reported pool liquidity is not executable trade depth.",
+        "Capture times record retrieval and do not guarantee provider freshness.",
+        "No comparable earlier baseline was available. A snapshot cannot establish a change."
+      ],
+      "followups": [
+        {
+          "sourceId": "F1",
+          "poolAddress": "G9YxfMcZQiW7EmsU1Asxuomcm5iQrBDKpbozuTM2iwne",
+          "rationale": "Verify the exact PumpSwap pool and both token relationships before querying the historical removal interval. Other returned Meteora venues must be handled by their specific DEX identifiers.",
+          "status": "available",
+          "at": "2026-12-06T19:54:24.337Z",
+          "sha256": "e934c805ed011cf2827c039b4485873f38ad36c2ee09e205d92d915775f48d7e"
+        }
+      ],
+      "decisions": [
+        {
+          "kind": "goal",
+          "rationale": "Investigate provider-reported liquidity-removal evidence for the documented PumpSwap pool on 16 October 2026. Keep historical occurrence dates explicit and distinguish event presence from claims about fraud or net liquidity change.",
+          "at": "2026-12-06T19:53:40.574Z"
+        },
+        {
+          "kind": "pool follow-up",
+          "rationale": "Verify the exact PumpSwap pool and both token relationships before querying the historical removal interval. Other returned Meteora venues must be handled by their specific DEX identifiers.",
+          "poolAddress": "G9YxfMcZQiW7EmsU1Asxuomcm5iQrBDKpbozuTM2iwne",
+          "at": "2026-12-06T19:54:24.337Z"
+        },
+        {
+          "kind": "liquidity-event check",
+          "rationale": "Query the explicit historical day from the verified provider reference. Keep October occurrence dates separate from retrieval time, deduplicate event identities and record local review incidents only from validated removal records.",
+          "poolAddress": "G9YxfMcZQiW7EmsU1Asxuomcm5iQrBDKpbozuTM2iwne",
+          "at": "2026-12-06T19:54:50.219Z"
+        },
+        {
+          "kind": "finish",
+          "rationale": "The verified PumpSwap endpoint returned a removal record inside the explicitly requested historical October interval. Both token identifiers match the pool and pagination ended. This supports a provider-reported historical removal finding and a local review incident. It does not independently confirm the transaction onchain, establish fraud or explain the entire net liquidity movement.",
+          "at": "2026-12-06T19:55:42.230Z"
+        }
+      ],
+      "result": {
+        "finding": "removal_events_observed",
+        "factIds": [
+          "sample.pool_count",
+          "L1.removal_count",
+          "L1.addition_count",
+          "L1.combined_removal_usd"
+        ],
+        "rationale": "The verified PumpSwap endpoint returned a removal record inside the explicitly requested historical October interval. Both token identifiers match the pool and pagination ended. This supports a provider-reported historical removal finding and a local review incident. It does not independently confirm the transaction onchain, establish fraud or explain the entire net liquidity movement.",
+        "cause": "unresolved",
+        "stopReasons": [],
+        "memoUrl": "/memos/df35e80a-18b2-44bd-902c-b815ee959591.md"
+      },
+      "eventQueries": [
+        {
+          "id": "L1",
+          "poolAddress": "G9YxfMcZQiW7EmsU1Asxuomcm5iQrBDKpbozuTM2iwne",
+          "window": {
+            "since": "2026-10-16T00:00:00.000Z",
+            "until": "2026-10-17T00:00:00.000Z"
+          },
+          "historical": true,
+          "rationale": "Query the explicit historical day from the verified provider reference. Keep October occurrence dates separate from retrieval time, deduplicate event identities and record local review incidents only from validated removal records.",
+          "status": "available",
+          "report": {
+            "address": "3GP5xgK7cdSeWkgmcAh4vomARuDYoWi89saU3AKZnhKm",
+            "poolAddress": "G9YxfMcZQiW7EmsU1Asxuomcm5iQrBDKpbozuTM2iwne",
+            "dex": "pumpswap",
+            "status": "available",
+            "window": {
+              "since": "2026-10-16T00:00:00.000Z",
+              "until": "2026-10-17T00:00:00.000Z"
+            },
+            "events": [
+              {
+                "id": "solana_457611113_ya1EoX4PYj6vh3h5iVnqpXrs1K4tB2u1xsYadxU27kbKzGgfNihLgek1qSU68ws3o4VYsngpGFw4HNGqfbKaoVv_20_1792148006",
+                "network": "solana",
+                "poolAddress": "G9YxfMcZQiW7EmsU1Asxuomcm5iQrBDKpbozuTM2iwne",
+                "mint": "3GP5xgK7cdSeWkgmcAh4vomARuDYoWi89saU3AKZnhKm",
+                "kind": "remove",
+                "timestamp": "2026-10-16T10:53:26.000Z",
+                "txHash": "ya1EoX4PYj6vh3h5iVnqpXrs1K4tB2u1xsYadxU27kbKzGgfNihLgek1qSU68ws3o4VYsngpGFw4HNGqfbKaoVv",
+                "sender": "8wUyLahcTw85GWGxsXWNgPF7DEbMPH45zpkjJnxPYrNP",
+                "baseToken": "3GP5xgK7cdSeWkgmcAh4vomARuDYoWi89saU3AKZnhKm",
+                "quoteToken": "So11111111111111111111111111111111111111112",
+                "baseAmount": "131587980.65415",
+                "quoteAmount": "187.258906414",
+                "combinedUsd": 38593.231589756644,
+                "transactionUrl": "https://explorer.solana.com/tx/ya1EoX4PYj6vh3h5iVnqpXrs1K4tB2u1xsYadxU27kbKzGgfNihLgek1qSU68ws3o4VYsngpGFw4HNGqfbKaoVv",
+                "fingerprint": "c8cf8a67296ceb96804d746c64a304f26061c89ec84f03d74c43b76ca5197848",
+                "refs": [
+                  {
+                    "sourceId": "L1P1",
+                    "pointer": "/data/0/attributes"
+                  }
+                ]
+              }
+            ],
+            "sources": [
+              {
+                "id": "L1P1",
+                "name": "Liquidity events by pool address",
+                "capturedAt": "2026-12-06T19:54:50.899Z",
+                "endpoint": "/onchain/networks/solana/pools/G9YxfMcZQiW7EmsU1Asxuomcm5iQrBDKpbozuTM2iwne/liquidity_events",
+                "url": "https://www.geckoterminal.com/solana/pools/G9YxfMcZQiW7EmsU1Asxuomcm5iQrBDKpbozuTM2iwne",
+                "sha256": "2091bcf2ba8ec7885591c5f35ca644fddd25de39adae6ea89c279464138e9d27"
+              }
+            ],
+            "conflicts": [],
+            "summary": {
+              "additions": 0,
+              "removals": 1,
+              "combinedRemovalUsd": 38593.231589756644
+            },
+            "coverage": {
+              "pages": 1,
+              "complete": true,
+              "paginationComplete": true,
+              "invalidRecords": 0,
+              "conflicts": 0,
+              "duplicates": 0,
+              "outsideWindow": 0,
+              "failure": null,
+              "providerHistory": "Documented from May 2026; completeness describes returned provider pages, not every onchain event."
+            },
+            "omittedEvents": 0
+          },
+          "incidents": {
+            "created": [
+              "141955f34e01b60de403559e08e864d1dae1d9d0486994373f73c3e1ac319157"
+            ],
+            "updated": [],
+            "duplicates": 0,
+            "conflicts": 0
+          }
+        }
+      ],
+      "allowedFindings": [
+        "snapshot_reviewed",
+        "sample_changed",
+        "same_pool_change_observed",
+        "insufficient_evidence",
+        "removal_events_observed"
+      ],
+      "nextAction": "Read the saved memo.",
+      "originalMode": "live",
+      "recordedAt": "2026-12-06T19:55:42.230Z",
+      "poolCount": 3,
+      "omittedPools": 2
+    },
+    "d4698f84-ed6d-48f5-ae52-edbe00c10b7e": {
+      "id": "d4698f84-ed6d-48f5-ae52-edbe00c10b7e",
+      "status": "completed",
+      "address": "3GP5xgK7cdSeWkgmcAh4vomARuDYoWi89saU3AKZnhKm",
+      "goal": "Can the dated PumpSwap removal record from October 16, 2026 be corroborated by a Solana transaction response? Keep missing history and unresolved cause explicit.",
+      "mode": "replay",
+      "startedAt": "2026-12-09T06:43:47.448Z",
+      "expiresAt": "2026-12-09T06:58:47.448Z",
+      "providerReads": 6,
+      "maxProviderReads": 6,
+      "stopReasons": [
+        "call_limit"
+      ],
+      "pools": [
+        {
+          "address": "2pWrPpRDnKcG5Hd7VtPeWQ1X7VuDsAZx9DUWo92vE2Yf",
+          "name": "Irene / SOL",
+          "dex": "meteora-damm-v2",
+          "liquidityUsd": 0.0379,
+          "volume24hUsd": 0,
+          "priceUsd": 0.000001030994571,
+          "createdAt": "2026-10-16T09:33:20Z",
+          "url": "https://www.geckoterminal.com/solana/pools/2pWrPpRDnKcG5Hd7VtPeWQ1X7VuDsAZx9DUWo92vE2Yf",
+          "evidence": "E3",
+          "pointer": "/data/0/attributes"
+        },
+        {
+          "address": "G9YxfMcZQiW7EmsU1Asxuomcm5iQrBDKpbozuTM2iwne",
+          "name": "Irene / SOL",
+          "dex": "pumpswap",
+          "liquidityUsd": 0.0000787979308679511,
+          "volume24hUsd": 0,
+          "priceUsd": 0.0001511243619,
+          "createdAt": "2026-10-16T09:33:36Z",
+          "url": "https://www.geckoterminal.com/solana/pools/G9YxfMcZQiW7EmsU1Asxuomcm5iQrBDKpbozuTM2iwne",
+          "evidence": "E3",
+          "pointer": "/data/1/attributes"
+        },
+        {
+          "address": "HGSh8fgWQeHcHaJUJYBA8f5ohL3ew1sLePHeNH9ME3ED",
+          "name": "Irene / SOL",
+          "dex": "meteora-dbc",
+          "liquidityUsd": 0,
+          "volume24hUsd": 0,
+          "priceUsd": 2.663906157e-10,
+          "createdAt": "2026-10-16T09:33:20Z",
+          "url": "https://www.geckoterminal.com/solana/pools/HGSh8fgWQeHcHaJUJYBA8f5ohL3ew1sLePHeNH9ME3ED",
+          "evidence": "E3",
+          "pointer": "/data/2/attributes"
+        }
+      ],
+      "comparison": {
+        "previousId": "f40e0d93-2bb0-420d-8a8c-15e3e71214ef",
+        "currentId": "344bae57-3712-4642-84d9-07aa3ec2680b",
+        "changes": [],
+        "poolChanges": [
+          {
+            "address": "2pWrPpRDnKcG5Hd7VtPeWQ1X7VuDsAZx9DUWo92vE2Yf",
+            "liquidityUsd": {
+              "before": 0.0379,
+              "after": 0.0379,
+              "absolute": 0,
+              "changePct": 0
+            },
+            "tokenPriceUsd": {
+              "before": 0.000001030994571,
+              "after": 0.000001030994571,
+              "absolute": 0,
+              "changePct": 0
+            }
+          },
+          {
+            "address": "G9YxfMcZQiW7EmsU1Asxuomcm5iQrBDKpbozuTM2iwne",
+            "liquidityUsd": {
+              "before": 0.0000787979308679511,
+              "after": 0.0000787979308679511,
+              "absolute": 0,
+              "changePct": 0
+            },
+            "tokenPriceUsd": {
+              "before": 0.0001511243619,
+              "after": 0.0001511243619,
+              "absolute": 0,
+              "changePct": 0
+            }
+          },
+          {
+            "address": "HGSh8fgWQeHcHaJUJYBA8f5ohL3ew1sLePHeNH9ME3ED",
+            "liquidityUsd": {
+              "before": 0,
+              "after": 0,
+              "absolute": 0,
+              "changePct": null
+            },
+            "tokenPriceUsd": {
+              "before": 2.663906157e-10,
+              "after": 2.663906157e-10,
+              "absolute": 0,
+              "changePct": 0
+            }
+          }
+        ],
+        "sample": {
+          "previousPoolCount": 3,
+          "currentPoolCount": 3,
+          "matchedPoolCount": 3,
+          "addedPools": [],
+          "removedPools": [],
+          "compositionChanged": false,
+          "missingLiquidityCount": 0,
+          "matchedLiquidityUsd": {
+            "before": 0.037978797930867954,
+            "after": 0.037978797930867954,
+            "absolute": 0,
+            "changePct": 0
+          }
+        },
+        "newFlags": [],
+        "cause": "unresolved",
+        "caution": "Only identical pools with available values are compared. Coverage is a sample. USD liquidity changes alone do not establish withdrawals; price changes affect valuation."
+      },
+      "access": {
+        "backend": "recorded",
+        "reason": "dated_live_run",
+        "liquidityEventsConfigured": false,
+        "transactionRpcProvider": "publicnode",
+        "migrationStreamConfigured": false,
+        "promotionContextConfigured": false
+      },
+      "baselineCapturedAt": "2026-12-06T19:53:41.574Z",
+      "initialError": null,
+      "baselineWarning": null,
+      "facts": [
+        {
+          "id": "sample.pool_count",
+          "label": "Valid pools in the returned first-page sample",
+          "value": 3,
+          "unit": "count",
+          "refs": [
+            {
+              "sourceId": "E3",
+              "pointer": "/data"
+            }
+          ]
+        },
+        {
+          "id": "pool.2pWrPpRDnKcG5Hd7VtPeWQ1X7VuDsAZx9DUWo92vE2Yf.liquidity_usd",
+          "label": "Pool 2pWrPpRDnKcG5Hd7VtPeWQ1X7VuDsAZx9DUWo92vE2Yf reported liquidity",
+          "value": 0.0379,
+          "unit": "USD",
+          "refs": [
+            {
+              "sourceId": "E3",
+              "pointer": "/data/0/attributes/reserve_in_usd"
+            }
+          ]
+        },
+        {
+          "id": "pool.G9YxfMcZQiW7EmsU1Asxuomcm5iQrBDKpbozuTM2iwne.liquidity_usd",
+          "label": "Pool G9YxfMcZQiW7EmsU1Asxuomcm5iQrBDKpbozuTM2iwne reported liquidity",
+          "value": 0.0000787979308679511,
+          "unit": "USD",
+          "refs": [
+            {
+              "sourceId": "E3",
+              "pointer": "/data/1/attributes/reserve_in_usd"
+            }
+          ]
+        },
+        {
+          "id": "pool.HGSh8fgWQeHcHaJUJYBA8f5ohL3ew1sLePHeNH9ME3ED.liquidity_usd",
+          "label": "Pool HGSh8fgWQeHcHaJUJYBA8f5ohL3ew1sLePHeNH9ME3ED reported liquidity",
+          "value": 0,
+          "unit": "USD",
+          "refs": [
+            {
+              "sourceId": "E3",
+              "pointer": "/data/2/attributes/reserve_in_usd"
+            }
+          ]
+        },
+        {
+          "id": "comparison.matched_pool_count",
+          "label": "Pool identities present in both samples",
+          "value": 3,
+          "unit": "count",
+          "refs": [
+            {
+              "sourceId": "B3",
+              "pointer": "/data"
+            },
+            {
+              "sourceId": "E3",
+              "pointer": "/data"
+            }
+          ]
+        },
+        {
+          "id": "comparison.added_pool_count",
+          "label": "Pool identities added to the sample",
+          "value": 0,
+          "unit": "count",
+          "refs": [
+            {
+              "sourceId": "B3",
+              "pointer": "/data"
+            },
+            {
+              "sourceId": "E3",
+              "pointer": "/data"
+            }
+          ]
+        },
+        {
+          "id": "comparison.removed_pool_count",
+          "label": "Pool identities missing from the later sample",
+          "value": 0,
+          "unit": "count",
+          "refs": [
+            {
+              "sourceId": "B3",
+              "pointer": "/data"
+            },
+            {
+              "sourceId": "E3",
+              "pointer": "/data"
+            }
+          ]
+        },
+        {
+          "id": "comparison.missing_liquidity_count",
+          "label": "Matched pools without complete liquidity values",
+          "value": 0,
+          "unit": "count",
+          "refs": [
+            {
+              "sourceId": "B3",
+              "pointer": "/data"
+            },
+            {
+              "sourceId": "E3",
+              "pointer": "/data"
+            }
+          ]
+        },
+        {
+          "id": "comparison.matched_liquidity_change_usd",
+          "label": "USD liquidity difference for matched pools with values in both captures",
+          "value": 0,
+          "unit": "USD",
+          "refs": [
+            {
+              "sourceId": "B3",
+              "pointer": "/data"
+            },
+            {
+              "sourceId": "E3",
+              "pointer": "/data"
+            }
+          ]
+        },
+        {
+          "id": "comparison.matched_liquidity_change_pct",
+          "label": "USD liquidity change for matched pools with values in both captures",
+          "value": 0,
+          "unit": "percent",
+          "refs": [
+            {
+              "sourceId": "B3",
+              "pointer": "/data"
+            },
+            {
+              "sourceId": "E3",
+              "pointer": "/data"
+            }
+          ]
+        },
+        {
+          "id": "F1.liquidity_usd",
+          "label": "Follow-up pool G9YxfMcZQiW7EmsU1Asxuomcm5iQrBDKpbozuTM2iwne reported liquidity",
+          "value": 0.0000787979308679511,
+          "unit": "USD",
+          "refs": [
+            {
+              "sourceId": "F1",
+              "pointer": "/data/attributes/reserve_in_usd"
+            }
+          ]
+        },
+        {
+          "id": "F1.token_price_usd",
+          "label": "Investigated token price in the follow-up pool",
+          "value": 0.0001511243619,
+          "unit": "USD",
+          "refs": [
+            {
+              "sourceId": "F1",
+              "pointer": "/data/attributes/base_token_price_usd"
+            }
+          ]
+        },
+        {
+          "id": "F1.volume_24h_usd",
+          "label": "Follow-up pool reported trailing daily volume",
+          "value": 0,
+          "unit": "USD",
+          "refs": [
+            {
+              "sourceId": "F1",
+              "pointer": "/data/attributes/volume_usd/h24"
+            }
+          ]
+        },
+        {
+          "id": "L1.removal_count",
+          "label": "Provider-reported removals in returned records for pool G9YxfMcZQiW7EmsU1Asxuomcm5iQrBDKpbozuTM2iwne and the requested interval",
+          "value": 1,
+          "unit": "count",
+          "refs": [
+            {
+              "sourceId": "L1P1",
+              "pointer": "/data"
+            }
+          ]
+        },
+        {
+          "id": "L1.addition_count",
+          "label": "Provider-reported additions in returned records for the requested interval",
+          "value": 0,
+          "unit": "count",
+          "refs": [
+            {
+              "sourceId": "L1P1",
+              "pointer": "/data"
+            }
+          ]
+        },
+        {
+          "id": "L1.combined_removal_usd",
+          "label": "Reported combined value of both tokens in returned removal events",
+          "value": 38593.231589756644,
+          "unit": "USD",
+          "refs": [
+            {
+              "sourceId": "L1P1",
+              "pointer": "/data"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "id": "E1",
+          "name": "Token metadata and authority data",
+          "capturedAt": "2026-12-09T06:43:48.811Z",
+          "endpoint": "/onchain/networks/solana/tokens/3GP5xgK7cdSeWkgmcAh4vomARuDYoWi89saU3AKZnhKm/info",
+          "url": "https://www.geckoterminal.com/solana/tokens/3GP5xgK7cdSeWkgmcAh4vomARuDYoWi89saU3AKZnhKm",
+          "sha256": "e457be576bc3bf83c415f31cd17272b51c9c050872fd0605ac8e73ba046ebba4"
+        },
+        {
+          "id": "E2",
+          "name": "Token market data",
+          "capturedAt": "2026-12-09T06:43:48.718Z",
+          "endpoint": "/onchain/networks/solana/tokens/3GP5xgK7cdSeWkgmcAh4vomARuDYoWi89saU3AKZnhKm",
+          "url": "https://www.geckoterminal.com/solana/tokens/3GP5xgK7cdSeWkgmcAh4vomARuDYoWi89saU3AKZnhKm",
+          "sha256": "047070915ad23e2bdbad3d3b372b369f3778ce3b4b8a9ac539367cd1afa9ab89"
+        },
+        {
+          "id": "E3",
+          "name": "Top pools, first page",
+          "capturedAt": "2026-12-09T06:43:48.811Z",
+          "endpoint": "/onchain/networks/solana/tokens/3GP5xgK7cdSeWkgmcAh4vomARuDYoWi89saU3AKZnhKm/pools",
+          "url": "https://www.geckoterminal.com/solana/tokens/3GP5xgK7cdSeWkgmcAh4vomARuDYoWi89saU3AKZnhKm",
+          "sha256": "fc2f01389d00edffa11e6464dc6a7b2fafd0d3f2e1a6bad67ae23a7f7de416b9"
+        },
+        {
+          "id": "B3",
+          "name": "Top pools, first page",
+          "capturedAt": "2026-12-06T19:53:41.397Z",
+          "endpoint": "/onchain/networks/solana/tokens/3GP5xgK7cdSeWkgmcAh4vomARuDYoWi89saU3AKZnhKm/pools",
+          "url": "https://www.geckoterminal.com/solana/tokens/3GP5xgK7cdSeWkgmcAh4vomARuDYoWi89saU3AKZnhKm",
+          "sha256": "fc2f01389d00edffa11e6464dc6a7b2fafd0d3f2e1a6bad67ae23a7f7de416b9"
+        },
+        {
+          "id": "F1",
+          "name": "Specific-pool follow-up",
+          "capturedAt": "2026-12-09T06:44:40.624Z",
+          "provider": "CoinGecko",
+          "endpoint": "/onchain/networks/solana/pools/G9YxfMcZQiW7EmsU1Asxuomcm5iQrBDKpbozuTM2iwne",
+          "url": "https://www.geckoterminal.com/solana/pools/G9YxfMcZQiW7EmsU1Asxuomcm5iQrBDKpbozuTM2iwne",
+          "sha256": "e934c805ed011cf2827c039b4485873f38ad36c2ee09e205d92d915775f48d7e"
+        },
+        {
+          "id": "L1P1",
+          "name": "Liquidity events by pool address",
+          "capturedAt": "2026-12-09T06:45:51.599Z",
+          "endpoint": "/onchain/networks/solana/pools/G9YxfMcZQiW7EmsU1Asxuomcm5iQrBDKpbozuTM2iwne/liquidity_events",
+          "url": "https://www.geckoterminal.com/solana/pools/G9YxfMcZQiW7EmsU1Asxuomcm5iQrBDKpbozuTM2iwne",
+          "sha256": "2091bcf2ba8ec7885591c5f35ca644fddd25de39adae6ea89c279464138e9d27"
+        },
+        {
+          "id": "R1",
+          "name": "Solana transaction RPC",
+          "provider": "publicnode",
+          "endpoint": "https://solana-rpc.publicnode.com · getTransaction (confirmed, json, transaction version <= 0)",
+          "url": "https://explorer.solana.com/tx/ya1EoX4PYj6vh3h5iVnqpXrs1K4tB2u1xsYadxU27kbKzGgfNihLgek1qSU68ws3o4VYsngpGFw4HNGqfbKaoVv",
+          "capturedAt": "2026-12-09T06:46:17.832Z",
+          "sha256": "e372bed6a7f51d6e2e6c1112346e333ac770cd47c10dd5909656d9a66590165c"
+        }
+      ],
+      "limitations": [
+        "Liquidity-event records are provider-reported; transaction links have not been independently verified onchain. Removal events alone do not quantify the cause of a net USD liquidity change or prove fraud.",
+        "Pool coverage is the returned first page. Reported pool liquidity is not executable trade depth.",
+        "Capture times record retrieval and do not guarantee provider freshness.",
+        "R1: this RPC returned no transaction; limited history or availability cannot be interpreted as proof that the reference never occurred."
+      ],
+      "followups": [
+        {
+          "sourceId": "F1",
+          "poolAddress": "G9YxfMcZQiW7EmsU1Asxuomcm5iQrBDKpbozuTM2iwne",
+          "rationale": "The dated reference concerns this returned PumpSwap pool. Check its exact mint and pool relationship before requesting the historical event records.",
+          "status": "available",
+          "at": "2026-12-09T06:44:39.578Z",
+          "sha256": "e934c805ed011cf2827c039b4485873f38ad36c2ee09e205d92d915775f48d7e"
+        }
+      ],
+      "decisions": [
+        {
+          "kind": "goal",
+          "rationale": "Can the dated PumpSwap removal record from October 16, 2026 be corroborated by a Solana transaction response? Keep missing history and unresolved cause explicit.",
+          "at": "2026-12-09T06:43:47.448Z"
+        },
+        {
+          "kind": "pool follow-up",
+          "rationale": "The dated reference concerns this returned PumpSwap pool. Check its exact mint and pool relationship before requesting the historical event records.",
+          "poolAddress": "G9YxfMcZQiW7EmsU1Asxuomcm5iQrBDKpbozuTM2iwne",
+          "at": "2026-12-09T06:44:39.578Z"
+        },
+        {
+          "kind": "liquidity-event check",
+          "rationale": "The pool relationship is checked. Read one event page for the explicit historical interval, leaving one request for an independent RPC check.",
+          "poolAddress": "G9YxfMcZQiW7EmsU1Asxuomcm5iQrBDKpbozuTM2iwne",
+          "at": "2026-12-09T06:45:50.871Z"
+        },
+        {
+          "kind": "transaction verification",
+          "rationale": "CoinGecko returned a dated removal record. Check its exact transaction signature and retain missing RPC history as unknown rather than treating the provider reference as independent confirmation.",
+          "at": "2026-12-09T06:46:17.339Z"
+        },
+        {
+          "kind": "finish",
+          "rationale": "CoinGecko returned a dated removal record for the separately checked PumpSwap pool. The selected RPC returned no transaction at this check, so independent operation confirmation remains unavailable. The provider record does not establish fraud or explain the full net USD liquidity change.",
+          "at": "2026-12-09T06:52:38.361Z"
+        }
+      ],
+      "result": {
+        "finding": "removal_events_observed",
+        "factIds": [
+          "L1.removal_count"
+        ],
+        "rationale": "CoinGecko returned a dated removal record for the separately checked PumpSwap pool. The selected RPC returned no transaction at this check, so independent operation confirmation remains unavailable. The provider record does not establish fraud or explain the full net USD liquidity change.",
+        "cause": "unresolved",
+        "stopReasons": [
+          "call_limit"
+        ],
+        "memoUrl": "/memos/d4698f84-ed6d-48f5-ae52-edbe00c10b7e.md"
+      },
+      "eventQueries": [
+        {
+          "id": "L1",
+          "poolAddress": "G9YxfMcZQiW7EmsU1Asxuomcm5iQrBDKpbozuTM2iwne",
+          "window": {
+            "since": "2026-10-16T00:00:00.000Z",
+            "until": "2026-10-17T00:00:00.000Z"
+          },
+          "historical": true,
+          "rationale": "The pool relationship is checked. Read one event page for the explicit historical interval, leaving one request for an independent RPC check.",
+          "status": "available",
+          "report": {
+            "address": "3GP5xgK7cdSeWkgmcAh4vomARuDYoWi89saU3AKZnhKm",
+            "poolAddress": "G9YxfMcZQiW7EmsU1Asxuomcm5iQrBDKpbozuTM2iwne",
+            "dex": "pumpswap",
+            "status": "available",
+            "window": {
+              "since": "2026-10-16T00:00:00.000Z",
+              "until": "2026-10-17T00:00:00.000Z"
+            },
+            "events": [
+              {
+                "id": "solana_457611113_ya1EoX4PYj6vh3h5iVnqpXrs1K4tB2u1xsYadxU27kbKzGgfNihLgek1qSU68ws3o4VYsngpGFw4HNGqfbKaoVv_20_1792148006",
+                "network": "solana",
+                "poolAddress": "G9YxfMcZQiW7EmsU1Asxuomcm5iQrBDKpbozuTM2iwne",
+                "mint": "3GP5xgK7cdSeWkgmcAh4vomARuDYoWi89saU3AKZnhKm",
+                "kind": "remove",
+                "timestamp": "2026-10-16T10:53:26.000Z",
+                "slot": 457611113,
+                "txHash": "ya1EoX4PYj6vh3h5iVnqpXrs1K4tB2u1xsYadxU27kbKzGgfNihLgek1qSU68ws3o4VYsngpGFw4HNGqfbKaoVv",
+                "sender": "8wUyLahcTw85GWGxsXWNgPF7DEbMPH45zpkjJnxPYrNP",
+                "baseToken": "3GP5xgK7cdSeWkgmcAh4vomARuDYoWi89saU3AKZnhKm",
+                "quoteToken": "So11111111111111111111111111111111111111112",
+                "baseAmount": "131587980.65415",
+                "quoteAmount": "187.258906414",
+                "combinedUsd": 38593.231589756644,
+                "transactionUrl": "https://explorer.solana.com/tx/ya1EoX4PYj6vh3h5iVnqpXrs1K4tB2u1xsYadxU27kbKzGgfNihLgek1qSU68ws3o4VYsngpGFw4HNGqfbKaoVv",
+                "fingerprint": "c8cf8a67296ceb96804d746c64a304f26061c89ec84f03d74c43b76ca5197848",
+                "refs": [
+                  {
+                    "sourceId": "L1P1",
+                    "pointer": "/data/0/attributes"
+                  }
+                ]
+              }
+            ],
+            "sources": [
+              {
+                "id": "L1P1",
+                "name": "Liquidity events by pool address",
+                "capturedAt": "2026-12-09T06:45:51.599Z",
+                "endpoint": "/onchain/networks/solana/pools/G9YxfMcZQiW7EmsU1Asxuomcm5iQrBDKpbozuTM2iwne/liquidity_events",
+                "url": "https://www.geckoterminal.com/solana/pools/G9YxfMcZQiW7EmsU1Asxuomcm5iQrBDKpbozuTM2iwne",
+                "sha256": "2091bcf2ba8ec7885591c5f35ca644fddd25de39adae6ea89c279464138e9d27"
+              }
+            ],
+            "conflicts": [],
+            "summary": {
+              "additions": 0,
+              "removals": 1,
+              "combinedRemovalUsd": 38593.231589756644
+            },
+            "coverage": {
+              "pages": 1,
+              "complete": true,
+              "paginationComplete": true,
+              "invalidRecords": 0,
+              "conflicts": 0,
+              "duplicates": 0,
+              "outsideWindow": 0,
+              "failure": null,
+              "providerHistory": "Documented from May 2026; completeness describes returned provider pages, not every onchain event."
+            },
+            "omittedEvents": 0
+          },
+          "incidents": {
+            "created": [],
+            "updated": [],
+            "duplicates": 1,
+            "conflicts": 0
+          }
+        }
+      ],
+      "transactionChecks": [
+        {
+          "id": "R1",
+          "kind": "transaction verification",
+          "referenceSourceId": "L1",
+          "recordId": "solana_457611113_ya1EoX4PYj6vh3h5iVnqpXrs1K4tB2u1xsYadxU27kbKzGgfNihLgek1qSU68ws3o4VYsngpGFw4HNGqfbKaoVv_20_1792148006",
+          "signature": "ya1EoX4PYj6vh3h5iVnqpXrs1K4tB2u1xsYadxU27kbKzGgfNihLgek1qSU68ws3o4VYsngpGFw4HNGqfbKaoVv",
+          "rationale": "CoinGecko returned a dated removal record. Check its exact transaction signature and retain missing RPC history as unknown rather than treating the provider reference as independent confirmation.",
+          "status": "not_found",
+          "at": "2026-12-09T06:46:17.339Z",
+          "report": {
+            "status": "not_found",
+            "kind": "removal",
+            "signature": "ya1EoX4PYj6vh3h5iVnqpXrs1K4tB2u1xsYadxU27kbKzGgfNihLgek1qSU68ws3o4VYsngpGFw4HNGqfbKaoVv",
+            "source": {
+              "id": "R1",
+              "name": "Solana transaction RPC",
+              "provider": "publicnode",
+              "endpoint": "https://solana-rpc.publicnode.com · getTransaction (confirmed, json, transaction version <= 0)",
+              "url": "https://explorer.solana.com/tx/ya1EoX4PYj6vh3h5iVnqpXrs1K4tB2u1xsYadxU27kbKzGgfNihLgek1qSU68ws3o4VYsngpGFw4HNGqfbKaoVv",
+              "capturedAt": "2026-12-09T06:46:17.832Z",
+              "sha256": "e372bed6a7f51d6e2e6c1112346e333ac770cd47c10dd5909656d9a66590165c"
+            },
+            "slot": null,
+            "blockTime": null,
+            "instructions": [],
+            "conflicts": [],
+            "transactionSucceeded": null,
+            "instructionVerified": false,
+            "scope": "RPC corroboration and decoded instructions do not establish fraud, full net liquidity change, actual token outputs or executable depth.",
+            "detail": "This RPC returned no transaction. Pruning, indexing or availability may limit history; absence is not proof that the transaction never occurred."
+          }
+        }
+      ],
+      "migrationObservations": [],
+      "promotionChecks": [],
+      "allowedFindings": [
+        "snapshot_reviewed",
+        "sample_changed",
+        "same_pool_change_observed",
+        "insufficient_evidence",
+        "removal_events_observed",
+        "withdraw_instruction_observed",
+        "migration_instruction_observed"
+      ],
+      "nextAction": "Read the saved memo.",
+      "originalMode": "live",
+      "recordedAt": "2026-12-09T06:52:38.361Z",
+      "poolCount": 3,
+      "omittedPools": 0
+    }
+  }
+}

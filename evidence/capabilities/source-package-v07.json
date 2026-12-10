@@ -1,0 +1,17 @@
+{
+  "version": "0.7.0",
+  "reviewDate": "2026-12-09",
+  "sourceFiles": 120,
+  "privateRuntimeExcluded": true,
+  "privateKeyAbsent": true,
+  "offlineTestsPassed": 92,
+  "cleanSourceDoctor": {
+    "ok": true,
+    "toolsDiscovered": 15,
+    "providerRequests": 0,
+    "modelRequests": 0,
+    "privateEnvPresent": false
+  },
+  "publicGitHubSource": "Complete reviewed source prepared for Git publication; public verification pending.",
+  "hostedAIInference": false
+}

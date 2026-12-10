@@ -1,0 +1,67 @@
+Use case: infographic-diagram.
+Create a polished, highly legible blueprint image for the user planning the next steps of their MintLens Solana AI agent project. This is a project roadmap, not an app screenshot. Use English only.
+
+Style: clean engineering blueprint, deep navy paper, very faint cyan grid, crisp white typography, cyan connectors, restrained green completed status and amber optional status. Flat vector-like infographic with generous spacing, simple line icons, no 3D, no photographs, no extra logos or watermark. Large landscape 4:3 composition. Text accuracy and readability matter more than decoration.
+
+Layout: title at top, then a green completed-work band, then six large numbered cards in a clear 2-column, 3-row reading order. Route arrows must connect 1 to 2 to 3 to 4 to 5 to 6 with unambiguous arrowheads, routed through gutters without crossing any text. Emphasize card 1 as NEXT. Mark card 3 OPTIONAL. Cards 1-3 are our product choices, not sponsor eligibility rules. Mark cards 5 and 6 REQUIRED FOR SUBMISSION. Bottom: a prominent deadline strip and one smaller post-submission note.
+
+Render the following text verbatim and only once in its specified section. Do not add features, completed checkmarks to pending work, fabricated completion percentages, or extra dates.
+
+TITLE:
+"MINTLENS"
+"BLUEPRINT: FROM WORKING CORE TO SUBMISSION"
+
+COMPLETED BAND:
+"DONE"
+"API + AI tools • On-demand AI investigation"
+"Liquidity-event evidence • Incident inbox • 52 checks passed"
+
+CARD 1:
+"1  BUILD THE INTERFACE"
+"NEXT • PRODUCT FEATURE"
+"Mint + question input"
+"Evidence, memos and incident inbox"
+
+CARD 2:
+"2  CONNECT UI TO REAL AI"
+"VERIFY THE BRIDGE"
+"Use the existing Codex / MCP client"
+"Prove: goal → follow-up → cited memo"
+
+CARD 3:
+"3  BOUNDED WATCHLIST"
+"OPTIONAL PRODUCT FEATURE"
+"Small watchlist, limited polling"
+"Retries, deduplication and stop controls"
+
+CARD 4:
+"4  VERIFY END TO END"
+"RELEASE CHECK"
+"Live, missing-data and restart cases"
+"Clean setup; private API key"
+
+CARD 5:
+"5  PACKAGE THE ENTRY"
+"REQUIRED FOR SUBMISSION"
+"Public GitHub + README + .env.example"
+"2–4 screenshots • video ≤ 3 minutes"
+"X tags: @coingecko_api  @superteam"
+
+CARD 6:
+"6  SUBMIT + VERIFY"
+"REQUIRED FOR SUBMISSION"
+"Target: 14 Dec 2026"
+"Check public links and save the receipt"
+
+DEADLINE STRIP:
+"HARD DEADLINE: 15 DEC 2026 • 23:59 UTC"
+"16 Dec • 04:59 Tashkent"
+
+POST-SUBMISSION NOTE:
+"After submission: verify keyless fallback."
+"Complimentary API access ends 31 Dec; event features need valid access."
+
+SMALL FOOTER:
+"Read-only research • No deposits • Existing AI client"
+
+Ensure every card is large, with clear hierarchy and readable text. No technical architecture is marked complete beyond the completed band. The UI-to-AI bridge and continuous polling are pending work.

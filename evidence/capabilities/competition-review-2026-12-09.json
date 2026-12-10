@@ -1,0 +1,160 @@
+{
+  "reviewDate": "2026-12-09",
+  "timezone": "Asia/Tashkent",
+  "purpose": "competitor implementation review and MintLens implementation priorities",
+  "repositories": [
+    {
+      "repository": "https://github.com/YousufAziz1/WhaleMirror",
+      "revision": "4b53cb7ac815c9cfa7a7b85ad0326ba2d071224a",
+      "reviewedFilesOrSections": [
+        "README.md",
+        "src/lib/agentEngine.ts",
+        "src/lib/coingecko.ts",
+        "src/app/api/investigate/route.ts",
+        "src/app/api/actions/mirror/route.ts"
+      ],
+      "inspection": "selected source sections; downloaded code not executed"
+    },
+    {
+      "repository": "https://github.com/OnTechnologyCo/solguard-mcp",
+      "revision": "a329e2b1b9d53e9f8d96d5605f0248737f81df50",
+      "reviewedFilesOrSections": [
+        "README.md",
+        "SUBMISSION_READY.md",
+        "src/evidence.js",
+        "src/scout-daemon.js",
+        "src/solana.js",
+        "src/actions.js"
+      ],
+      "inspection": "selected source sections; downloaded code not executed"
+    },
+    {
+      "repository": "https://github.com/cocvn157/solguard-mcp-agent",
+      "revision": "dcd8d0dbb8f9454417664461f08727816f534e84",
+      "reviewedFilesOrSections": [
+        "README.md",
+        "SUPERTEAM_SUBMISSION.md",
+        "src/mcp/handlers.ts",
+        "src/mcp/server.ts",
+        "src/engine/policyGate.ts",
+        "src/engine/hashLedger.ts",
+        "src/services/solanaRpc.ts",
+        "src/cli.ts"
+      ],
+      "inspection": "selected source sections; downloaded code not executed"
+    },
+    {
+      "repository": "https://github.com/CrypJoHub/tailscout",
+      "revision": "82225164ae9925d856eb3198e8534ae54ced1593",
+      "reviewedFilesOrSections": [
+        "README.md",
+        "src/ask.js",
+        "src/explain.js",
+        "src/agent.js",
+        "src/guardian.js",
+        "src/clusters.js"
+      ],
+      "inspection": "selected source sections; downloaded code not executed"
+    },
+    {
+      "repository": "https://github.com/adamlawcce-source/longtail-radar",
+      "revision": "f9eb1a7a8f85cf055ea4dec2650b5052e9ca353f",
+      "reviewedFilesOrSections": [
+        "README.md",
+        "SUBMISSION.md",
+        "lib/agent.js",
+        "lib/coingecko.js",
+        "app/api/alerts/route.js"
+      ],
+      "inspection": "selected source sections; downloaded code not executed"
+    },
+    {
+      "repository": "https://github.com/emonizeryan/longtail-radar",
+      "revision": "f5d7a3b63741b6d41a725487f09222a2afce7c3e",
+      "reviewedFilesOrSections": [
+        "README.md",
+        "coingecko.py",
+        "radar.py",
+        "scoring.py"
+      ],
+      "inspection": "selected source sections; downloaded code not executed"
+    },
+    {
+      "repository": "https://github.com/ZhangHaozhi001/longtail-radar",
+      "revision": "7a4c775fdcc3466650b9b9c5d22c488ecbcc0904",
+      "reviewedFilesOrSections": [
+        "README.md",
+        "src/radar.mjs",
+        "src/drift.mjs"
+      ],
+      "inspection": "selected source sections; downloaded code not executed"
+    },
+    {
+      "repository": "https://github.com/leoohya/konekta-mobile",
+      "revision": "2d3c18e629123497b6d14e8738cdae6aa02d6360",
+      "reviewedFilesOrSections": [
+        "README.md",
+        "src/lib/coingecko.ts",
+        "src/lib/pay.ts",
+        ".github/workflows/build-apk.yml"
+      ],
+      "inspection": "selected source sections; downloaded code not executed"
+    },
+    {
+      "repository": "https://github.com/Shiroganeeygy/tailscope",
+      "revision": "35714cfe2843b7526af1069bb51bc3146dbd3baf",
+      "reviewedFilesOrSections": [
+        "README.md",
+        "lib.js",
+        "package.json"
+      ],
+      "inspection": "selected source sections; downloaded code not executed"
+    }
+  ],
+  "browserChecks": [
+    {
+      "url": "https://whale-mirror-rose.vercel.app",
+      "observed": "default investigation completed; four-step trace and receipts opened; no wallet connection, swap, or Action POST"
+    },
+    {
+      "url": "https://tailscout-tau.vercel.app",
+      "observed": "feed populated and one score disclosure opened; cluster analysis not exercised"
+    },
+    {
+      "url": "https://cocvn157.github.io/solguard-mcp-agent/",
+      "observed": "default evaluation and mainnet-slot display populated; no execution or ledger commit"
+    },
+    {
+      "url": "https://longtail-radar-ashen.vercel.app",
+      "observed": "market scan and anomaly cards populated; wallet path not exercised"
+    },
+    {
+      "url": "https://shiroganeeygy.github.io/tailscope/",
+      "observed": "radar and index populated; compare/chart/export paths not exercised"
+    },
+    {
+      "url": "https://github.com/leoohya/konekta-mobile/releases/tag/v0.2.0",
+      "observed": "release page available and describes CI emulator evidence; APK not installed, CI not independently reproduced"
+    }
+  ],
+  "unverified": [
+    "individual Earn submission cards, accepted status and submission dates",
+    "competitor video completion except availability of links in inspected sources",
+    "identity between a deployed build and the pinned public revision",
+    "competitor uptime, test outcomes, profitability and comparative task performance"
+  ],
+  "competitorCodeExecuted": false,
+  "competitorDependenciesInstalled": false,
+  "walletConnected": false,
+  "transactionSigned": false,
+  "newSpending": 0,
+  "chromeUpload": {
+    "method": "normal native file picker",
+    "specificFileStaged": "README.md",
+    "fullSourcePublished": false,
+    "extensionSecuritySettingsChanged": false
+  },
+  "mintlensRuntimeChangedByReview": false,
+  "testsRunForThisDocsChange": false,
+  "report": "docs/COMPETITION.md"
+}

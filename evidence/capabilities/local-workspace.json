@@ -1,0 +1,65 @@
+{
+  "version": "0.4.0",
+  "checked_on": "2026-12-07",
+  "scope": "Local browser interface sharing durable questions, investigations, memos and incident reviews with the host AI client through CLI or MCP tools.",
+  "live_browser_case": {
+    "id": "3097245a-e160-46c8-9387-a9237c222b51",
+    "created_in_browser": true,
+    "queued_provider_reads": 0,
+    "queued_timer_started": false,
+    "reasoning_runtime": "Existing Codex session",
+    "demonstrated_tool_route": "Local CLI",
+    "native_mcp_activation_observed": false,
+    "selected_follow_up": "A matched pool with the largest reported USD decline, chosen after reading the actual initial comparison.",
+    "provider_reads_total": 4,
+    "provider_reads_after_repeated_pickup": 4,
+    "finding": "sample_changed",
+    "cause": "unresolved",
+    "browser_memo_observed": true,
+    "browser_memo_download_observed": true,
+    "pool_event_coverage": "Selected Raydium venue unsupported by the configured liquidity-event reader; no event request was made for it."
+  },
+  "functional_browser_checks": [
+    "Required mint/question validation and focus",
+    "Exact saved case prompt copied to clipboard",
+    "Question to host decisions to checked memo",
+    "Source-reference navigation and source capture details",
+    "Question search and completed-case filtering",
+    "Historical incident occurrence versus retrieval dates",
+    "Historical event badge and explicit event windows in the memo view",
+    "Review-note validation and cancel without changing the real incident",
+    "AI connection page distinguishes configuration from a verified MCP connection",
+    "No horizontal document overflow at 375, 768, 1024 and 1440 CSS pixels",
+    "No browser error or warning logs observed"
+  ],
+  "offline_checks": {
+    "tests_passed": 60,
+    "tests_failed": 0,
+    "includes": ["Queue restart and repeated pickup", "Competing pickups", "HTTP integration", "Origin/token/hostname checks", "Private-file route rejection", "Incident review revision conflicts", "Existing evidence integrity and budget tests"]
+  },
+  "clean_source_check": {
+    "private_env_excluded": true,
+    "actual_key_absent_from_source_candidates": true,
+    "private_key_file_permissions": "0600",
+    "tests_passed_without_env": 60,
+    "mcp_tools_discovered": 12,
+    "ui_http_status": 200,
+    "initial_backend_without_key": "keyless_mcp",
+    "initial_queue_and_incident_inbox_empty": true
+  },
+  "screenshots": [
+    "docs/screenshots/01-workspace.jpg",
+    "docs/screenshots/02-cited-memo.jpg",
+    "docs/screenshots/03-incident-inbox.jpg",
+    "docs/screenshots/04-mobile-workspace.jpg"
+  ],
+  "limits": [
+    "The local interface does not supply model inference or unattended reasoning.",
+    "Refreshing reads saved state only; it does not poll market data.",
+    "The native MCP protocol is tested; its tools have not been observed in the current build chat.",
+    "The incident used for review UI checks remains open at revision 1.",
+    "Provider records and explorer references are not independent transaction verification.",
+    "Broader user usefulness has not been established by formal user observation.",
+    "Public repository, demo video and final contest submission remain outstanding."
+  ]
+}

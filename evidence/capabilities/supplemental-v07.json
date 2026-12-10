@@ -1,0 +1,105 @@
+{
+  "version": "0.7.0",
+  "reviewDate": "2026-12-09",
+  "scope": "Optional evidence selected by the host AI within the same six-request/fifteen-minute investigation budget.",
+  "offline": {
+    "testsPassed": 92,
+    "testsFailed": 0,
+    "providerRequests": 0,
+    "positiveDecoderFixtures": "Synthetic PumpSwap withdraw and Pump.fun migrate",
+    "failuresCovered": [
+      "missing history",
+      "transaction failure",
+      "identity and slot conflicts",
+      "truncated CPI logs",
+      "ancestor rollback",
+      "address-table keys",
+      "response size limits",
+      "interrupted reservation",
+      "local API origin protections"
+    ]
+  },
+  "doctor": {
+    "ok": true,
+    "toolsDiscovered": 15,
+    "providerRequests": 0,
+    "modelRequests": 0,
+    "nativeClientActivation": "unverified"
+  },
+  "liveComponents": {
+    "checkedAt": "2026-12-09T06:42:06.853Z",
+    "rpc": {
+      "provider": "publicnode",
+      "status": "not_found",
+      "instructionVerified": false
+    },
+    "migration": {
+      "seconds": 5,
+      "acknowledged": true,
+      "matchingReportsReceived": 0,
+      "stopReason": "window_ended"
+    },
+    "promotions": {
+      "status": "available",
+      "ordersReturned": 0,
+      "invalidRecords": 0
+    }
+  },
+  "realHostAICase": {
+    "id": "d4698f84-ed6d-48f5-ae52-edbe00c10b7e",
+    "completedAt": "2026-12-09T06:52:38.361Z",
+    "reasoningRuntime": "Existing Codex session via local CLI",
+    "providerRequests": 6,
+    "sequence": [
+      "initial token info",
+      "initial token market",
+      "initial token pools",
+      "chosen PumpSwap pool",
+      "one historical event page",
+      "selected event transaction RPC"
+    ],
+    "eventWindow": [
+      "2026-10-16T00:00:00Z",
+      "2026-10-17T00:00:00Z"
+    ],
+    "providerRemovalRecords": 1,
+    "rpcStatus": "not_found",
+    "instructionVerified": false,
+    "finding": "removal_events_observed",
+    "cause": "unresolved",
+    "incidentReview": {
+      "status": "open",
+      "revision": 1
+    },
+    "recordedPublicCase": true
+  },
+  "localBrowser": {
+    "sourceReferenceFocusVerified": true,
+    "missingHistoryExplanationVisible": true,
+    "privatePayloadVisible": false,
+    "mobile": {
+      "width": 375,
+      "documentScrollWidth": 360,
+      "horizontalOverflow": false
+    },
+    "temporaryViewportReset": true
+  },
+  "remainingVerification": [
+    "Positive mainnet supported-instruction decoding",
+    "A matching mint report during an acknowledged live migration window"
+  ],
+  "spending": {
+    "newSpend": 0,
+    "walletRequired": false,
+    "paidModelAdded": false
+  },
+  "publicHosting": {
+    "newBackendChecksHosted": false,
+    "hostModelSessionDeployed": false,
+    "privateCredentialsDeployed": false,
+    "deployment": "succeeded",
+    "versionId": "appgprj_6b1570368c488191af4405b73a2ffe88~appgver_24c4de51885c8191973232c83e980ff5",
+    "deploymentId": "appgdep_6b1914566be8819187433ef2016036a3",
+    "url": "https://mintlens-solana-research.redlatte4.chatgpt.site"
+  }
+}

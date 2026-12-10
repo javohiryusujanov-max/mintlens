@@ -1,0 +1,36 @@
+{
+  "version": "0.2.0",
+  "checkedAt": "2026-12-06T19:18:57.949Z",
+  "reasoningHost": "Existing Codex client using the local CLI",
+  "liveInvestigation": {
+    "id": "222166bf-1e6b-4660-8967-ad39a2a15fa7",
+    "mode": "live",
+    "backend": "pro_rest",
+    "status": "completed",
+    "providerReads": 4,
+    "maxProviderReads": 6,
+    "finding": "sample_changed",
+    "cause": "unresolved",
+    "selectedFacts": 8,
+    "successfulFollowups": 1,
+    "memo": "outputs/investigation-222166bf-1e6b-4660-8967-ad39a2a15fa7.md"
+  },
+  "offlineTests": {
+    "passed": 35,
+    "failed": 0,
+    "fixtureMode": "synthetic",
+    "missingEvidenceStop": "passed"
+  },
+  "cleanSource": {
+    "passed": true,
+    "testsPassed": 35,
+    "sourceFilesChecked": 35,
+    "privateEnvironmentExcluded": true,
+    "credentialScan": "passed",
+    "mcpToolCount": 7,
+    "mcpPromptCount": 1,
+    "nodeVersion": "v24.19.0"
+  },
+  "nativeMcpExposure": "Not observed in the current chat; CLI route and stdio protocol are verified.",
+  "continuousMonitoring": "Not implemented in this milestone."
+}

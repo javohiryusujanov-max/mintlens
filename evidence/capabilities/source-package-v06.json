@@ -1,0 +1,16 @@
+{
+  "version": "0.6.0",
+  "reviewDate": "2026-12-09",
+  "sourceFiles": 106,
+  "archivePrivateRuntimeExcluded": true,
+  "privateKeyAbsent": true,
+  "offlineTestsPassed": 75,
+  "cleanSourceDoctor": {
+    "passed": true,
+    "providerReads": 0,
+    "modelCalls": 0,
+    "toolsDiscovered": 12
+  },
+  "publicInterfaceVerified": true,
+  "hostedAIInference": false
+}

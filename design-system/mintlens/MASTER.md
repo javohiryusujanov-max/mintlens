@@ -1,0 +1,33 @@
+# MintLens interface
+
+Revised December 8, 2026 after the user's request for a clean working interface.
+The main product is a bounded Solana liquidity investigation agent, not an onboarding
+page. The public site also provides real, read-only token/pool lookups. Saved AI cases
+are dated recordings; a new AI investigation uses the local workspace and host client.
+A deterministic snapshot must never be described as an AI conclusion.
+
+Use a compact charcoal sidebar, pale cool workspace, white evidence panels, restrained
+green actions, subtle borders and system sans-serif type. Retain the MintLens mark.
+The UI/UX search verified minimal Swiss grid/layout guidance. Its generic sales-page,
+portfolio and futuristic type recommendations do not fit a working research console;
+we do not apply those. This is a task-first application, with no decorative market charts.
+
+Navigation: Token explorer, Investigations, Incident inbox. Settings & help sits at the
+bottom. The explorer begins with an exact-mint input. Results have four source-linked
+metrics, sortable/filterable pools, individual pool checks, deterministic checks and
+sources. Exports preserve the actual capture. Investigations show questions, progress,
+cited findings, source evidence and recorded AI decisions. Setup belongs in expandable
+help sections. Remove repeated instructional banners and marketing sections.
+
+Tokens live in web/styles.css: charcoal #142A31, text #152D35, muted #566B73,
+background #F6F8F8, primary #0B6E54. Base text 16px, controls and labels 14px,
+secondary capture metadata 12–13px. Numeric figures use tabular alignment. Controls
+have 44px targets, visible focus and text status. Support reduced motion. Tables may
+scroll in their own containers; the document must fit 375, 768, 1024 and 1440px widths.
+No external font, icon or image dependency. Render all untrusted metadata as text.
+
+Honesty is part of the layout: source retrieval dates, recorded case labels, unknown
+values, pool sample coverage, unresolved causality and CoinGecko attribution remain
+visible where needed. No invented live activity, safety verdicts, trading claims or
+promises of unattended AI. The public explorer reads keyless GeckoTerminal REST directly in the browser;
+no Pro key, private local state or model session is deployed.

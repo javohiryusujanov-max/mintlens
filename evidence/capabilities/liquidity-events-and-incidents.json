@@ -1,0 +1,49 @@
+{
+  "version": "0.3.0",
+  "checkedAt": "2026-12-06T20:02:13.598Z",
+  "liveVenueChecks": [
+    {
+      "dex": "pumpswap",
+      "pool": "G9YxfMcZQiW7EmsU1Asxuomcm5iQrBDKpbozuTM2iwne",
+      "queriedAt": "2026-12-06T19:26:36.731Z",
+      "normalizedHistoricalRemovals": 1,
+      "paginationComplete": true
+    },
+    {
+      "dex": "meteora-damm-v2",
+      "pool": "2pWrPpRDnKcG5Hd7VtPeWQ1X7VuDsAZx9DUWo92vE2Yf",
+      "queriedAt": "2026-12-06T19:57:18.168Z",
+      "normalizedHistoricalRemovals": 1,
+      "paginationComplete": true
+    }
+  ],
+  "liveInvestigation": {
+    "id": "df35e80a-18b2-44bd-902c-b815ee959591",
+    "mode": "live",
+    "providerReads": 5,
+    "finding": "removal_events_observed",
+    "cause": "unresolved",
+    "historical": true,
+    "memo": "outputs/investigation-df35e80a-18b2-44bd-902c-b815ee959591.md"
+  },
+  "deduplication": {
+    "repeatedQueryAddedReads": 0,
+    "repeatedIngestCreated": 0,
+    "repeatedIngestDuplicates": 1,
+    "incidentStatus": "open"
+  },
+  "checks": {
+    "offlineTests": 52,
+    "cleanSourceTests": 52,
+    "credentialScan": "passed",
+    "privateFilesExcluded": true,
+    "sourceFilesScanned": 45,
+    "mcpToolCount": 10,
+    "emptyCleanIncidentInbox": true
+  },
+  "limits": [
+    "Provider-reported event records, not independent transaction verification.",
+    "Historical October interval; no newly occurring incident is claimed.",
+    "On-demand host-client workflow; continuous polling is not implemented."
+  ]
+}

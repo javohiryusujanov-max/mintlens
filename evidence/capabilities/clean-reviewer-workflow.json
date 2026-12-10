@@ -1,0 +1,20 @@
+{
+  "version": "0.5.0",
+  "checkedAt": "2026-12-07T06:04:06.625Z",
+  "setup": "Fresh source copy without private .env, baselines, saved investigations or incident state",
+  "host": "Existing Codex session supplied the decisions through local CLI commands in the clean copy",
+  "dataBackend": "keyless_mcp",
+  "privateApiKeyPresent": false,
+  "doctorPassed": true,
+  "caseId": "deed5e60-621d-4291-ae0c-6c45fff5b602",
+  "providerReads": 4,
+  "availableSources": 4,
+  "selectedFollowup": "The sampled pool with the highest reported trailing daily volume, selected after reading the returned observations",
+  "followupStatus": "available",
+  "finding": "snapshot_reviewed",
+  "cause": "unresolved",
+  "earlierBaselineAvailable": false,
+  "memoSaved": true,
+  "nativeMcpClientActivation": "Not established by this CLI demonstration",
+  "unattendedRuntime": false
+}

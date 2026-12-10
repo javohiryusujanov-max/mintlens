@@ -1,0 +1,70 @@
+{
+  "version": "0.6.0",
+  "reviewDate": "2026-12-09",
+  "purpose": "Task-first MintLens workspace with live keyless token/pool lookup and separate dated agent cases",
+  "sizes": [
+    {
+      "scrollWidth": 1425,
+      "width": 1440
+    },
+    {
+      "scrollWidth": 360,
+      "width": 375
+    },
+    {
+      "scrollWidth": 753,
+      "width": 768
+    },
+    {
+      "scrollWidth": 1009,
+      "width": 1024
+    }
+  ],
+  "lookupVerified": true,
+  "poolCheckVerified": true,
+  "filterSortVerified": true,
+  "sourceNavigationVerified": true,
+  "exportActionFeedbackVerified": true,
+  "exportFileCapture": "browser download-event automation timed out; no file-path verification",
+  "recordedIncidentReadOnly": true,
+  "localFormValidation": true,
+  "regressionTests": {
+    "passed": 75,
+    "failed": 0,
+    "providerCalls": 0
+  },
+  "liveLookup": {
+    "route": "/api/research",
+    "mode": "live",
+    "provider": "CoinGecko onchain data via GeckoTerminal public REST",
+    "sourcesAvailable": 3,
+    "poolsReturned": 20,
+    "aiGenerated": false,
+    "execution": "browser"
+  },
+  "privateKeyDeployed": false,
+  "hostedAIInference": false,
+  "video": {
+    "seconds": 152,
+    "width": 900,
+    "height": 1200,
+    "bytes": 1853208,
+    "sha256": "f7fecb68b46cc73ab1fd85629b6bc5ef39e41dad5363a4aa80c6ce3b7b91f6c0",
+    "caseDate": "2026-12-07",
+    "interfaceCaptureDate": "2026-12-08"
+  },
+  "deployment": "succeeded",
+  "publicBrowser": {
+    "coverage": "3 / 3 sources",
+    "endpoint": "/api/v2/networks/solana/tokens/EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v/pools",
+    "error": "",
+    "sourceFocused": "explorer-source-E3",
+    "token": "USD Coin",
+    "url": "https://mintlens-solana-research.redlatte4.chatgpt.site/",
+    "lookupVerified": true,
+    "poolCheckVerified": true,
+    "transport": "keyless_geckoterminal_rest_in_browser",
+    "aiInference": false
+  },
+  "hostingTransportNote": "Hosted outbound data reads failed during verification. The final hosted server serves reviewed files and video only. Public data reads run directly in the browser; local HTTP reads retain server-side origin checks."
+}
