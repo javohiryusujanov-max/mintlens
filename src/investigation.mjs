@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { CoinGeckoClient, compareReports, mintAddress, poolObservation, research, sha256 } from '../worker/core.mjs';
 import { atomicJson, readBaseline, saveResearch } from './store.mjs';
 import { evidenceRegistry, FINDINGS, investigationMarkdown, limitations } from './investigation-evidence.mjs';
-import { EVENT_VENUES, liquidityWindow, normalizeLiquidityEvents } from './liquidity-events.mjs';
+import { EVENT_VENUES, liquidityWindow, normalizeLiquidityEvents, transactionSignature } from './liquidity-events.mjs';
 import { createIncidentStore } from './incidents.mjs';
 import { withFileLock } from './file-lock.mjs';
 import { verifyTransaction } from './solana-verification.mjs';
@@ -205,18 +205,22 @@ export function createInvestigator({ root = projectRoot, researcher = research,
     },
     async verifyReference({ id, sourceId, recordId, rationale }) {
       validId(id); rationale = text(rationale, 'Transaction-check reason');
-      if (typeof sourceId !== 'string' || !/^[LM][1-9][0-9]{0,2}$/.test(sourceId) || typeof recordId !== 'string' || !recordId.length || recordId.length > 320) throw new Error('Select an existing liquidity or migration record.');
+      if (typeof sourceId !== 'string' || !/^[FLM][1-9][0-9]{0,2}$/.test(sourceId) || typeof recordId !== 'string' || !recordId.length || recordId.length > 320) throw new Error('Select an existing checked pool, liquidity or migration source.');
       return locked(id, async state => {
         state.transactionChecks ??= [];
         if (state.transactionChecks.some(entry => entry.referenceSourceId === sourceId && entry.recordId === recordId)) return view(state);
         let reference;
         const query = (state.eventQueries ?? []).find(query => query.id === sourceId);
-        const event = query?.report?.events.find(event => event.id === recordId && event.kind === 'remove');
+        const event = query?.report?.events.find(event => event.id === recordId && (event.kind === 'remove' || event.kind === 'add' && query.report.dex === 'pumpswap'));
         if (event) {
           const raw = query.pages?.flatMap(page => page.payload.data).find(item => item.id === recordId)?.attributes;
-          reference = { kind: 'removal', signature: event.txHash, mint: state.address, poolAddress: event.poolAddress,
+          reference = { kind: event.kind === 'add' ? 'migration' : 'removal', signature: event.txHash, mint: state.address, poolAddress: event.poolAddress,
             dex: query.report.dex, baseToken: event.baseToken, quoteToken: event.quoteToken, timestamp: event.timestamp,
             ...(event.slot !== undefined || raw?.block_number !== undefined ? { slot: event.slot ?? raw.block_number } : {}) };
+        } else if (sourceId.startsWith('F')) {
+          const pool = state.followups.find(item => item.sourceId === sourceId && item.status === 'available');
+          if (!pool || pool.observation.facts.dex !== 'pumpswap' || !transactionSignature(recordId)) throw new Error('A submitted migration signature requires a checked PumpSwap pool and valid 64-byte base58 signature.');
+          reference = { kind: 'migration', signature: recordId, mint: state.address, poolAddress: pool.poolAddress };
         } else {
           const capture = (state.migrationObservations ?? []).find(entry => entry.id === sourceId);
           const record = capture?.report?.records.find(record => record.id === recordId);
@@ -225,7 +229,7 @@ export function createInvestigator({ root = projectRoot, researcher = research,
         if (!reference) throw new Error('The selected record is not available in this investigation.');
         if (!transactionReader) throw new Error('Transaction RPC is not configured in this runtime.');
         const entry = { id: `R${state.transactionChecks.length + 1}`, kind: 'transaction verification', referenceSourceId: sourceId, recordId, signature: reference.signature,
-          rationale, status: 'pending', at: new Date(now()).toISOString() };
+          rationale, referenceProvenance: sourceId.startsWith('F') ? 'submitted_signature_for_checked_pool' : 'saved_provider_record', status: 'pending', at: new Date(now()).toISOString() };
         return supplemental(state, state.transactionChecks, entry, () => transactionReader(reference.signature),
           response => verifyTransaction({ reference, response, sourceId: entry.id }));
       });

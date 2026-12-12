@@ -10,7 +10,7 @@ const server = createServer(async (incoming, outgoing) => {
   try {
     const chunks = []; let size = 0;
     for await (const chunk of incoming) { size += chunk.length; if (size > 2048) { outgoing.writeHead(413); outgoing.end('Request too large'); return; } chunks.push(chunk); }
-    const response = await worker.fetch(new Request(`http://127.0.0.1:${port}${incoming.url}`, { method: incoming.method, headers: incoming.headers, ...(!['GET', 'HEAD'].includes(incoming.method) ? { body: Buffer.concat(chunks) } : {}) }));
+    const response = await worker.fetch(new Request(`http://127.0.0.1:${port}${incoming.url}`, { method: incoming.method, headers: incoming.headers, ...(!['GET', 'HEAD'].includes(incoming.method) ? { body: Buffer.concat(chunks) } : {}) }), process.env);
     outgoing.writeHead(response.status, Object.fromEntries(response.headers)); outgoing.end(Buffer.from(await response.arrayBuffer()));
   } catch { outgoing.writeHead(500); outgoing.end('The preview could not complete the request.'); }
 });

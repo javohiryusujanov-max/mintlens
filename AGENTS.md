@@ -25,6 +25,14 @@ For a research goal:
    A provider-reported removal is not independent transaction confirmation or a fraud verdict.
 5. Choose supplementary evidence only when the question needs it. `verify_transaction_reference`
    / `investigate verify` checks an actual saved L1 event or M1 migration signature.
+   A saved PumpSwap addition can supply a historical migration candidate; only a
+   matching successful Pump.fun migrate instruction establishes that operation. A
+   normal liquidity deposit, an empty event page or pool presence does not prove migration.
+   If a historical signature was explicitly supplied or already recorded in a primary
+   source, use the successful checked-pool F1 reference with that signature as recordId.
+   Explain its provenance; it is a submitted candidate, not a CoinGecko event or
+   PumpPortal report. RPC must match this mint and checked destination. This costs one
+   of the same six requests; do not search outside an exhausted case's budget.
    `observe_migrations` / `investigate migrations` captures one acknowledged, prospective
    PumpPortal migration window for this mint, for 3–15 seconds; it cannot find past migrations.
    `inspect_promotion_context` / `investigate promotions` returns DEX Screener order context;

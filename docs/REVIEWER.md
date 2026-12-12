@@ -12,9 +12,11 @@ Context** appear above the pool table, with expandable source receipts. Only app
 order records receive **Paid promotion recorded**; the payer remains unknown. An
 optional ten-second PumpPortal window can save matching reports, and a selected
 signature can be checked through the pinned Pump.fun-to-PumpSwap RPC decoder.
-No report does not establish a rug or rule out earlier migration. Raydium decoding
-and full boost/advertising history are unsupported. No mainnet positive migration
-has been demonstrated. These public checks use their own bounded request budget;
+No report does not establish a rug or rule out earlier migration. The explorer provides
+a **Migration example** preset and historical-reference form, with a real mainnet
+positive receipt at slot 479701124. Current boost snapshots and Raydium AMM v4 pool
+account checks are available separately; neither promises complete historical coverage
+or proof of a Raydium migration's origin. These public checks use their own bounded request budget;
 they are separate from the host AI's six-request investigation workflow.
 
 # Run and inspect MintLens
@@ -117,5 +119,5 @@ commands. Private responses, keys and local reports stay outside version control
 
 The optional transaction, migration and promotion checks share the six-request budget;
 they are selected for the question, not called automatically. See [source scope and
-commands](SOURCES.md). Positive mainnet decoding remains unverified; do not treat the
-synthetic positive decoder fixtures as a live demonstration.
+commands](SOURCES.md). A positive mainnet migration is now documented in the dated
+receipt linked there. Synthetic decoder fixtures remain separate from that real proof.

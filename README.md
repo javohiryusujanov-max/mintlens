@@ -15,7 +15,7 @@ the running build chat has not been observed. Continuous monitoring and hosted i
 are not implemented. See [the blueprint](BLUEPRINT.md) and
 [requirements](REQUIREMENTS.md).
 
-[Source code](https://github.com/javohiryusujanov-max/mintlens) · [Open MintLens](https://mintlens-solana-research.redlatte4.chatgpt.site). The public workspace provides live keyless token/pool lookups and three dated AI investigations. The December 9 case shows a real historical transaction check that returned no transaction. New AI investigations run in the local workspace; the public explorer does not generate an AI memo.
+[Source code](https://github.com/javohiryusujanov-max/mintlens) · [Open MintLens](https://mintlens-solana-research.redlatte4.chatgpt.site). The public workspace provides live server-proxied token/pool lookups and three dated AI investigations. The December 9 case shows a real historical transaction check that returned no transaction. New AI investigations run in the local workspace; the public explorer does not generate an AI memo.
 
 For a quick review, use the [reviewer guide](docs/REVIEWER.md). `npm run demo` opens a
 guided, explicitly recorded walkthrough of three real investigations without credentials
@@ -43,17 +43,23 @@ market data and coverage. Filter or sort the pool sample, check a specific pool,
 source references and export the normalized snapshot. Figures come from explicit reads;
 there is no automatic market polling. Missing fields stay unknown.
 
-The public and local explorers use the keyless GeckoTerminal public REST API for CoinGecko onchain data. The local AI tools retain their existing MCP or authenticated REST paths. A lookup
-attempts three CoinGecko provider reads; an individual pool check uses one. It then
-checks the exact mint account through fixed, keyless Solana RPC and reads DEX Screener
-promotion orders (two supplementary reads). The public explorer requests data directly from the fixed APIs in the browser; the
-local explorer uses the local server. Both coalesce concurrent requests and reuse
-snapshots for up to two minutes. The in-memory throttle
-allows at most twelve CoinGecko reads and eight supplementary reads per minute, and three concurrent jobs per browser or local server
-instance; this is not a global durable rate-limit guarantee. Shared upstream limits may
-make a lookup unavailable. There is no paid fallback, private Pro key or model session
-in the public deployment. These are provider facts and deterministic checks, separate
-from the host AI's investigation decisions.
+The hosted explorer uses a same-origin server API with the existing complimentary
+CoinGecko Pro key stored only as a hosting secret. Without that configuration the
+server uses fixed public GeckoTerminal endpoints. The local AI tools retain their
+existing MCP or authenticated REST paths. A lookup attempts three logical CoinGecko
+reads, followed by fixed Solana RPC and DEX Screener context reads. An individual
+pool check uses one logical read. Upstream requests retry at most once with bounded
+backoff, so retries can double actual attempts.
+
+Concurrent requests coalesce. Fresh snapshots last two minutes; on an upstream
+failure a successful same-mint snapshot can be retained up to one hour, explicitly
+labeled with its original timestamp. This bounded in-memory cache is per server
+instance and does not survive cold starts. The throttle allows twelve market and
+eight supplementary logical reads per minute per instance, with three concurrent
+jobs; it is not a global durable quota. No sample values replace failed sources.
+Wrapped SOL loads automatically on the first hosted explorer visit. The public
+explorer has no model session; host AI investigations remain a separate workflow.
+See [fetch diagnostics and Vercel deployment](docs/URGENT-FETCH-AUDIT.md).
 
 The explorer places **Powered by CoinGecko API** beside the market metrics. Each
 source retains a capture time and response fingerprint. RPC and DEX Screener failures
@@ -64,12 +70,27 @@ records. Failed lookups for a different mint clear the previous mint's snapshot.
 An optional ten-second PumpPortal migration window uses only the free migration
 subscription. Matching provider reports remain unverified until a saved signature is
 checked through RPC with the pinned Pump.fun decoder. This verifies migration to
-PumpSwap only; Raydium decoding is unsupported. An empty window cannot distinguish a
+PumpSwap. A historical transaction signature can also be submitted without waiting
+for a future stream report; it remains unverified until the exact mint and successful
+migration instruction match. The **Migration example** preset supplies a real reference
+verified on December 10, and always performs fresh requests when checked. An empty window cannot distinguish a
 past migration from missing coverage or establish a rug. Approved DEX Screener order
 records receive the neutral **Paid promotion recorded** label. The payer and complete
-boost/advertising history remain unknown. Exports include supplementary evidence with
+boost/advertising history remain unknown. **Check current boosts** separately reads the
+token-pairs endpoint, validates base-token identity and reports current boost units
+without summing duplicate pool values. Missing and conflicting counts remain unknown.
+**Check a Raydium pool account** verifies the owner, initialized 752-byte AMM v4 layout
+and exact mint relationship for a returned pool. This does not establish its liquidity
+origin; CPMM and CLMM layouts are outside this check. Exports include supplementary evidence with
 its own source fingerprints; the original report integrity field still covers only the
-CoinGecko snapshot. No matching positive mainnet migration has been observed in this QA.
+CoinGecko snapshot. A positive mainnet Pump.fun → PumpSwap migration is now verified
+at slot 479701124, with its destination independently corroborated by CoinGecko.
+See [the dated evidence](evidence/capabilities/verified-mainnet-migration.json).
+The decoder also verifies the official `migrate_v2` layout, with a separate
+[real mainnet v2 receipt](evidence/capabilities/verified-mainnet-migration-v2.json).
+The curated preset uses that reviewed v2 reference; it never supplies a precomputed
+live verdict. The local AI completed a cited historical migration case within six
+provider requests, preserving an empty CoinGecko event page as missing event coverage.
 
 `npm run preview:site` previews the public Worker on loopback port 4176.
 `npm run build:site` produces `.local/site-build/dist/server/index.js`, embedding only
@@ -333,8 +354,10 @@ Offline tests cover positive decoded operations and adversarial failures. In the
 December 9 historical case, the RPC returned `null`: the provider removal remains a
 dated observation and independent operation confirmation stays unavailable. A separate
 five-second live stream acknowledged the subscription but returned no matching reports;
-a live promotion lookup returned an empty valid result. A positive mainnet decoded
-operation has **not** yet been demonstrated. See [sources and limits](docs/SOURCES.md).
+a live promotion lookup returned an empty valid result. Those were the December 9
+limits. The December 10 follow-up now demonstrates a matching mainnet migrate
+instruction and CoinGecko destination pool, while a received live PumpPortal migration
+report remains unobserved. See [sources and limits](docs/SOURCES.md).
 
 ## Interpretation and limits
 

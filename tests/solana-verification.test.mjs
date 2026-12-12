@@ -52,3 +52,14 @@ test('versioned address-table keys are resolved and malformed indexes do not inv
   r.transaction.message.instructions[0].accounts[0] = 9999;
   assert.equal((await check(response)).instructionVerified, false);
 });
+
+test('migrate_v2 uses its own pinned account indexes and never promotes a wrong mint, destination or unproven CPI', async () => {
+  const response = transactionFixture({kind:'migration_v2'});
+  const result=await check(response,'migration'); assert.equal(result.instructionVerified,true); assert.equal(result.instructions[0].kind,'migrate_v2'); assert.equal(result.instructions[0].poolAddress,POOL_A);
+  assert.equal((await check(response,'migration',{mint:OTHER_MINT})).instructionVerified,false);
+  const wrong=response.payload.result.transaction.message.instructions[0]; wrong.accounts[9]=wrong.accounts[3];
+  assert.equal((await check(response,'migration')).instructionVerified,false);
+  assert.equal((await check(transactionFixture({kind:'migration_v2',inner:true}),'migration')).instructionVerified,false);
+  const short=transactionFixture({kind:'migration_v2'});short.payload.result.transaction.message.instructions[0].accounts.pop();
+  assert.equal((await check(short,'migration')).instructionVerified,false);
+});

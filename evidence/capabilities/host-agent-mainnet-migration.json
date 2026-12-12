@@ -1,0 +1,192 @@
+{
+  "mode": "live",
+  "id": "5038e732-bf85-4198-b25b-cd1b897de7a6",
+  "status": "completed",
+  "goal": "Determine whether CoinGecko liquidity evidence for this token supports a completed Pump.fun migration to PumpSwap, and independently decode a matching saved transaction if available. Do not infer migration from a liquidity snapshot.",
+  "startedAt": "2026-12-10T06:55:20.582Z",
+  "providerRequests": 6,
+  "maximumProviderRequests": 6,
+  "result": {
+    "finding": "migration_instruction_observed",
+    "cause": "unresolved",
+    "factIds": [
+      "R1.slot",
+      "R1.matching_instruction_count"
+    ],
+    "rationale": "The saved primary-source candidate was explicitly submitted against the checked destination pool. Fresh RPC returned a successful transaction with a matching Pump.fun migrate instruction, this exact mint and the checked PumpSwap destination. The empty CoinGecko event page does not establish historical absence. This confirms the migration operation, without establishing token safety, LP burning, current liquidity retention or the cause of every later liquidity change. The shared request budget is exhausted; close with the available source evidence."
+  },
+  "checkedFacts": [
+    {
+      "id": "R1.slot",
+      "label": "Slot reported by the transaction RPC",
+      "value": 479701124,
+      "unit": "slot",
+      "refs": [
+        {
+          "sourceId": "R1",
+          "pointer": "/result/slot"
+        }
+      ]
+    },
+    {
+      "id": "R1.matching_instruction_count",
+      "label": "Matching committed migration instructions decoded with the pinned IDL",
+      "value": 1,
+      "unit": "count",
+      "refs": [
+        {
+          "sourceId": "R1",
+          "pointer": "/result/transaction/message/instructions"
+        },
+        {
+          "sourceId": "R1",
+          "pointer": "/result/meta"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "E1",
+      "name": "Token metadata and authority data",
+      "capturedAt": "2026-12-10T06:55:21.672Z",
+      "endpoint": "/onchain/networks/solana/tokens/2E1DgiUrScj78WEtumJxLDZ5jpqBiFvBA9srUHaHpump/info",
+      "url": "https://www.geckoterminal.com/solana/tokens/2E1DgiUrScj78WEtumJxLDZ5jpqBiFvBA9srUHaHpump",
+      "sha256": "f21573a809c7900fcd57de9896e35ae03cc79197bdfa9ea6f379f5a22b6ad08f"
+    },
+    {
+      "id": "E2",
+      "name": "Token market data",
+      "capturedAt": "2026-12-10T06:55:21.617Z",
+      "endpoint": "/onchain/networks/solana/tokens/2E1DgiUrScj78WEtumJxLDZ5jpqBiFvBA9srUHaHpump",
+      "url": "https://www.geckoterminal.com/solana/tokens/2E1DgiUrScj78WEtumJxLDZ5jpqBiFvBA9srUHaHpump",
+      "sha256": "d4d36ea599eaba08a3594899357580d3694b2a7548274a0b035204041bec76f0"
+    },
+    {
+      "id": "E3",
+      "name": "Top pools, first page",
+      "capturedAt": "2026-12-10T06:55:21.585Z",
+      "endpoint": "/onchain/networks/solana/tokens/2E1DgiUrScj78WEtumJxLDZ5jpqBiFvBA9srUHaHpump/pools",
+      "url": "https://www.geckoterminal.com/solana/tokens/2E1DgiUrScj78WEtumJxLDZ5jpqBiFvBA9srUHaHpump",
+      "sha256": "60616228c577b64bf9bfa8ea45cab76bf5b2b5c4b40cd09eaed0fdeaff461185"
+    },
+    {
+      "id": "F1",
+      "name": "Specific-pool follow-up",
+      "capturedAt": "2026-12-10T06:57:02.494Z",
+      "provider": "CoinGecko",
+      "endpoint": "/onchain/networks/solana/pools/CrPnhEGfivRwV6fWxYEmTy4Bx14kVoLxTVJasv1Uaiir",
+      "url": "https://www.geckoterminal.com/solana/pools/CrPnhEGfivRwV6fWxYEmTy4Bx14kVoLxTVJasv1Uaiir",
+      "sha256": "64bc6e1b52625a167bb35affb9ad40343ff4492a8622a0e3986445bc3affa7b0"
+    },
+    {
+      "id": "L1P1",
+      "name": "Liquidity events by pool address",
+      "capturedAt": "2026-12-10T06:57:32.069Z",
+      "endpoint": "/onchain/networks/solana/pools/CrPnhEGfivRwV6fWxYEmTy4Bx14kVoLxTVJasv1Uaiir/liquidity_events",
+      "url": "https://www.geckoterminal.com/solana/pools/CrPnhEGfivRwV6fWxYEmTy4Bx14kVoLxTVJasv1Uaiir",
+      "sha256": "c45ee966f365c7408bf3f70279fdae6ff373f33cce55a9f73bb2b0555b3eb521"
+    },
+    {
+      "id": "R1",
+      "name": "Solana transaction RPC",
+      "provider": "publicnode",
+      "endpoint": "https://solana-rpc.publicnode.com · getTransaction (confirmed, json, transaction version <= 0)",
+      "url": "https://explorer.solana.com/tx/LQ7aFU7BRrZDno15WU5xepLV2wr1mHEfpmBKta77CAey4cMXMFBcjgeL64g7zuwxCZUjGDEMJbGYNsiBA1uaqMK",
+      "capturedAt": "2026-12-10T06:59:56.336Z",
+      "sha256": "aca0eb9a3587c7a2d7794245a343acc37a92028a007aa898d757c00431f61b18"
+    }
+  ],
+  "decisions": [
+    {
+      "kind": "goal",
+      "rationale": "Determine whether CoinGecko liquidity evidence for this token supports a completed Pump.fun migration to PumpSwap, and independently decode a matching saved transaction if available. Do not infer migration from a liquidity snapshot.",
+      "at": "2026-12-10T06:55:20.582Z"
+    },
+    {
+      "kind": "pool follow-up",
+      "rationale": "The initial CoinGecko sample contains this exact PumpSwap pool and an older bonding-curve pool. Verify the destination identity before looking for addition evidence that could distinguish migration from a missing-liquidity claim.",
+      "poolAddress": "CrPnhEGfivRwV6fWxYEmTy4Bx14kVoLxTVJasv1Uaiir",
+      "at": "2026-12-10T06:57:01.721Z"
+    },
+    {
+      "kind": "liquidity-event check",
+      "rationale": "The checked pool was created at 06:36:54 UTC. Inspect one event page in an explicit creation-time window, preserving one request for independent RPC decoding. A reported addition alone will not be treated as a migration.",
+      "poolAddress": "CrPnhEGfivRwV6fWxYEmTy4Bx14kVoLxTVJasv1Uaiir",
+      "at": "2026-12-10T06:57:31.311Z"
+    },
+    {
+      "kind": "transaction verification",
+      "rationale": "The CoinGecko creation-time event page was valid but empty. Use the public historical signature already captured in the separate mainnet capability receipt as a submitted candidate, not a CoinGecko event or PumpPortal report. Independently require the pinned migrate instruction, this mint, this checked destination and transaction success in the final shared RPC request.",
+      "at": "2026-12-10T06:59:55.525Z"
+    },
+    {
+      "kind": "finish",
+      "rationale": "The saved primary-source candidate was explicitly submitted against the checked destination pool. Fresh RPC returned a successful transaction with a matching Pump.fun migrate instruction, this exact mint and the checked PumpSwap destination. The empty CoinGecko event page does not establish historical absence. This confirms the migration operation, without establishing token safety, LP burning, current liquidity retention or the cause of every later liquidity change. The shared request budget is exhausted; close with the available source evidence.",
+      "at": "2026-12-10T07:00:31.443Z"
+    }
+  ],
+  "transactionChecks": [
+    {
+      "sourceId": "F1",
+      "recordId": "LQ7aFU7BRrZDno15WU5xepLV2wr1mHEfpmBKta77CAey4cMXMFBcjgeL64g7zuwxCZUjGDEMJbGYNsiBA1uaqMK",
+      "referenceProvenance": "submitted_signature_for_checked_pool",
+      "status": "instruction_observed",
+      "report": {
+        "status": "instruction_observed",
+        "kind": "migration",
+        "signature": "LQ7aFU7BRrZDno15WU5xepLV2wr1mHEfpmBKta77CAey4cMXMFBcjgeL64g7zuwxCZUjGDEMJbGYNsiBA1uaqMK",
+        "source": {
+          "id": "R1",
+          "name": "Solana transaction RPC",
+          "provider": "publicnode",
+          "endpoint": "https://solana-rpc.publicnode.com · getTransaction (confirmed, json, transaction version <= 0)",
+          "url": "https://explorer.solana.com/tx/LQ7aFU7BRrZDno15WU5xepLV2wr1mHEfpmBKta77CAey4cMXMFBcjgeL64g7zuwxCZUjGDEMJbGYNsiBA1uaqMK",
+          "capturedAt": "2026-12-10T06:59:56.336Z",
+          "sha256": "aca0eb9a3587c7a2d7794245a343acc37a92028a007aa898d757c00431f61b18"
+        },
+        "slot": 479701124,
+        "blockTime": "2026-12-10T06:36:54.000Z",
+        "instructions": [
+          {
+            "kind": "migrate",
+            "program": "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P",
+            "poolAddress": "CrPnhEGfivRwV6fWxYEmTy4Bx14kVoLxTVJasv1Uaiir",
+            "mint": "2E1DgiUrScj78WEtumJxLDZ5jpqBiFvBA9srUHaHpump",
+            "topLevelIndex": 2,
+            "inner": false
+          }
+        ],
+        "conflicts": [],
+        "transactionSucceeded": true,
+        "instructionVerified": true,
+        "scope": "RPC corroboration and decoded instructions do not establish fraud, full net liquidity change, actual token outputs or executable depth.",
+        "decoder": {
+          "revision": "e244b35ba70864c029411e81ed1bbd4dee4d2926",
+          "idlSha256": "a6c28543705f154d55215f6b12ecebdd1208bde6b68ea3b0dd30021b522a09c7",
+          "url": "https://github.com/pump-fun/pump-public-docs/blob/e244b35ba70864c029411e81ed1bbd4dee4d2926/idl/pump.json"
+        },
+        "detail": "Successful transaction contains a matching operation decoded using the pinned official IDL. Minimum output arguments are not actual received quantities."
+      }
+    }
+  ],
+  "eventCoverage": [
+    {
+      "id": "L1",
+      "status": "available",
+      "returnedEvents": 0,
+      "window": {
+        "since": "2026-12-10T06:30:00.000Z",
+        "until": "2026-12-10T06:40:00.000Z"
+      }
+    }
+  ],
+  "limits": [
+    "Selected successful onchain operations were decoded with a pinned official IDL. Instruction minimum-output arguments are not actual received quantities; fraud and the cause of the full net USD liquidity change remain unresolved.",
+    "Pool coverage is the returned first page. Reported pool liquidity is not executable trade depth.",
+    "Capture times record retrieval and do not guarantee provider freshness.",
+    "No comparable earlier baseline was available. A snapshot cannot establish a change."
+  ],
+  "rawProviderPayloadsIncluded": false,
+  "hostReasoning": "The existing Codex session chose follow-ups, checked evidence and supplied the conclusion. No hosted model API or unattended reasoning is claimed."
+}

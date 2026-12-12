@@ -25,7 +25,7 @@ async function main() {
     catch { throw new Error('The conclusion draft could not be read as JSON.'); }
     if (!draft || typeof draft !== 'object' || Array.isArray(draft) || Object.keys(draft).some(key => !['finding', 'factIds', 'rationale'].includes(key))) throw new Error('Draft must contain only finding, factIds and rationale.');
     result = await investigator.finish({ id: first, ...draft });
-  } else throw new Error('Usage: investigate start <mint|usdc|sol> <question>; get <id>; follow <id> <pool> <reason>; events <id> <pool> <reason> [since until [maxPages]]; verify <id> <L1|M1> <recordId> <reason>; migrations <id> <reason> [seconds]; promotions <id> <reason>; finish <id> <draft.json>');
+  } else throw new Error('Usage: investigate start <mint|usdc|sol> <question>; get <id>; follow <id> <pool> <reason>; events <id> <pool> <reason> [since until [maxPages]]; verify <id> <F1|L1|M1> <recordId> <reason>; migrations <id> <reason> [seconds]; promotions <id> <reason>; finish <id> <draft.json>');
   console.log(JSON.stringify(result, null, 2));
 }
 main().catch(error => { console.error(`MintLens: ${error.message}`); process.exitCode = 1; });

@@ -1,7 +1,13 @@
 // SITE_ASSETS is generated from the browser allowlist, never from local state.
+import { createServerApi } from './server-api.mjs';
+let api, apiKey;
 export default {
-  async fetch(request) {
+  async fetch(request, env = {}) {
     const url = new URL(request.url);
+    if (url.pathname.startsWith('/api/')) {
+      if (!api || apiKey !== env.COINGECKO_PRO_API_KEY) { api = createServerApi(env); apiKey = env.COINGECKO_PRO_API_KEY; }
+      return await api(request) ?? new Response('Not found', { status: 404 });
+    }
     if (!['GET', 'HEAD'].includes(request.method)) return new Response('Method not allowed', { status: 405 });
     const path = url.pathname === '/' ? '/index.html' : url.pathname === '/about' ? '/about.html' : url.pathname;
     const asset = SITE_ASSETS[path];

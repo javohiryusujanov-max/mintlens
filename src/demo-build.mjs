@@ -22,7 +22,7 @@ export async function buildDemo({ root = projectRoot, output = join(root, 'dist'
   }
   // These pure evidence decoders also run in the browser. Keep a fixed allowlist;
   // never package the local server, configured providers or investigation state.
-  const evidenceModules = ['liquidity-events.mjs', 'promotion-context.mjs', 'migration-observer.mjs', 'solana-verification.mjs'];
+  const evidenceModules = ['liquidity-events.mjs', 'promotion-context.mjs', 'migration-observer.mjs', 'solana-verification.mjs', 'raydium-verification.mjs'];
   for (const file of evidenceModules) {
     const source = await readFile(join(root, 'src', file), 'utf8');
     await writeFile(join(output, file), source.replaceAll("from '../worker/core.mjs'", "from './core.mjs'"));

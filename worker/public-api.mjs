@@ -1,6 +1,7 @@
 import { mintAddress } from './core.mjs';
 import { researchPublic, inspectPublicPool } from './keyless-rest.mjs';
 import { createPublicForensicReaders } from './public-forensics.mjs';
+import { transactionSignature } from '../src/liquidity-events.mjs';
 
 // The public workspace uses fixed keyless onchain REST reads. It has no access to
 // local state, the private Pro key, an AI session, arbitrary tools, or a wallet.
@@ -14,10 +15,15 @@ export function createPublicResearchApi({ researcher = researchPublic, inspector
     if (extra) extraReads += cost; else reads += cost; return true;
   };
   const trim = map => { while (map.size > 50) map.delete(map.keys().next().value); };
-  const envelope = (report, hit) => ({ report, cache: { hit, maxAgeSeconds: 120 }, providerReads: hit ? 0 : 3, aiGenerated: false });
+  const envelope = (report, hit, reason = null) => ({ report, cache: { hit, maxAgeSeconds: 120, stale: !!reason, reason, capturedAt: report.completedAt }, providerReads: hit ? 0 : 3, aiGenerated: false });
+  const fallback = (address, reason) => {
+    const entry = reports.get(address);
+    if (!entry || now() - entry.at > 3600000) return null;
+    return envelope(entry.report, true, reason);
+  };
   return async function publicApi(request) {
     const url = new URL(request.url);
-    const supplementary = ['/api/context', '/api/migrations', '/api/migration-transaction'].includes(url.pathname);
+    const supplementary = ['/api/context', '/api/migrations', '/api/migration-transaction', '/api/migration-reference', '/api/boosts', '/api/raydium-pool', '/api/raydium-pool-reference'].includes(url.pathname);
     if (!['/api/research', '/api/pool'].includes(url.pathname) && !supplementary) return null;
     if (request.method !== 'POST') return json({ error: 'Use POST for an explicit lookup.' }, 405, { Allow: 'POST' });
     // Browser-only calls are in-process, with their document origin supplied by
@@ -31,21 +37,24 @@ export function createPublicResearchApi({ researcher = researchPublic, inspector
       try { while (true) { const { value, done } = await reader.read(); if (done) break; size += value.byteLength; if (size > 2048) throw new Error(); text += new TextDecoder().decode(value); } }
       finally { await reader.cancel().catch(() => {}); reader.releaseLock(); }
       args = JSON.parse(text);
-      const keys = url.pathname === '/api/research' ? ['address'] : url.pathname === '/api/pool' ? ['address', 'poolAddress', 'reportId']
-        : url.pathname === '/api/migration-transaction' ? ['address', 'reportId', 'signature'] : ['address', 'reportId'];
+      const keys = url.pathname === '/api/research' ? ['address'] : ['/api/pool', '/api/raydium-pool', '/api/raydium-pool-reference'].includes(url.pathname) ? ['address', 'poolAddress', 'reportId']
+        : ['/api/migration-transaction', '/api/migration-reference'].includes(url.pathname) ? ['address', 'reportId', 'signature'] : ['address', 'reportId'];
       if (!args || Array.isArray(args) || Object.keys(args).length !== keys.length || keys.some(k => typeof args[k] !== 'string')) throw new Error();
       mintAddress(args.address); if (args.poolAddress) mintAddress(args.poolAddress);
     } catch { return json({ error: 'Enter a complete Solana mint address. Only the requested lookup fields are accepted.' }, 400); }
+    if (args.signature !== undefined && !transactionSignature(args.signature)) return json({ error: 'Enter a valid Solana transaction signature encoded as 64-byte base58.' }, 400);
     if (supplementary) {
       const entry = reports.get(args.address);
       if (!entry || entry.report.id !== args.reportId || now() - entry.at > 600000) return json({ error: 'Inspect this mint again before checking its supplementary evidence.' }, 409);
-      const isContext = url.pathname === '/api/context', isWindow = url.pathname === '/api/migrations';
+      const isContext = url.pathname === '/api/context', isWindow = url.pathname === '/api/migrations', isReference = url.pathname === '/api/migration-reference', isBoosts = url.pathname === '/api/boosts', isRaydium = ['/api/raydium-pool', '/api/raydium-pool-reference'].includes(url.pathname);
+      if (url.pathname === '/api/raydium-pool' && !entry.report.facts.pools.some(pool => pool.address === args.poolAddress && pool.dex === 'raydium')) return json({ error: 'Select a Raydium AMM v4 pool from this mint’s returned CoinGecko sample.' }, 409);
       const map = isContext ? contexts : isWindow ? migrations : verifications;
-      const key = `${url.pathname}:${args.reportId}${args.signature ? ':' + args.signature : ''}`;
+      const key = `${url.pathname}:${args.reportId}${args.signature ? ':' + args.signature : ''}${args.poolAddress ? ':' + args.poolAddress : ''}`;
       const cached = map.get(key);
       if (cached && now() - cached.at < (isWindow ? 600000 : 120000)) return json({ result: cached.result, cached: true, providerReads: 0 });
       let record;
-      if (!isContext && !isWindow) {
+      if (isReference) record = { signature: args.signature, transactionUrl: `https://explorer.solana.com/tx/${args.signature}`, provenance: 'submitted_reference' };
+      else if (url.pathname === '/api/migration-transaction') {
         record = migrations.get(`/api/migrations:${args.reportId}`)?.result.records?.find(row => row.signature === args.signature);
         if (!record) return json({ error: 'Select a migration report received for this mint in the current observation window.' }, 409);
       }
@@ -58,7 +67,10 @@ export function createPublicResearchApi({ researcher = researchPublic, inspector
       if (!take(cost, true)) return json({ error: 'The supplementary-source limit is busy. Try again in a minute. The CoinGecko snapshot remains available.' }, 429, { 'Retry-After': '60' });
       if (isWindow) streamActive = true;
       const job = (async () => {
-        const result = await (isContext ? forensicReaders.context(args.address) : isWindow ? forensicReaders.migrations(args.address) : forensicReaders.verifyMigration(args.address, record));
+        const result = await (isContext ? forensicReaders.context(args.address) : isWindow ? forensicReaders.migrations(args.address)
+          : isBoosts ? forensicReaders.boosts(args.address) : isRaydium ? forensicReaders.raydiumPool(args.address, args.poolAddress) : forensicReaders.verifyMigration(args.address, record));
+        if (isReference) result.referenceProvenance = 'submitted_reference';
+        if (url.pathname === '/api/raydium-pool-reference') result.poolProvenance = 'submitted_pool_reference';
         map.set(key, { at: now(), result }); trim(map); return result;
       })();
       pending.set(key, job);
@@ -76,14 +88,21 @@ export function createPublicResearchApi({ researcher = researchPublic, inspector
     const cached = isResearch ? reports.get(args.address) : pools.get(key);
     if (cached && now() - cached.at < 120000) return json(isResearch ? envelope(cached.report, true) : { observation: cached.observation, cached: true, providerReads: 0 });
     if (pending.has(key)) {
-      try { const result = await pending.get(key); return json(isResearch ? envelope(result.report, true) : { ...result, cached: true, providerReads: 0 }); }
+      try { const result = await pending.get(key); return json(isResearch ? { ...result, cache: { ...result.cache, hit: true }, providerReads: 0 } : { ...result, cached: true, providerReads: 0 }); }
       catch { return json({ error: 'CoinGecko could not return usable evidence for this lookup. Try again after a short pause.' }, 503); }
     }
-    if (!take(isResearch ? 3 : 1)) return json({ error: 'The shared lookup limit is busy. Try again in a minute; saved investigations remain available.' }, 429, { 'Retry-After': '60' });
+    if (!take(isResearch ? 3 : 1)) {
+      const saved = isResearch && fallback(args.address, 'rate_limit');
+      return saved ? json(saved) : json({ error: 'The shared lookup limit is busy. No verified snapshot is cached for this mint. Try again in a minute.', code: 'rate_limit' }, 429, { 'Retry-After': '60' });
+    }
     const job = (async () => {
       if (isResearch) {
         const original = await researcher(args.address);
-        if (original.mode !== 'live' || original.facts.address !== args.address || original.coverage.available === 0) throw new Error('unavailable');
+        const rateLimited = original.sources?.some(source => source.httpStatus === 429);
+        if (rateLimited) { const saved = fallback(args.address, 'rate_limit'); if (saved) return saved; }
+        if (original.mode !== 'live' || original.facts.address !== args.address || original.coverage.available === 0) {
+          const error = new Error('unavailable'); error.status = rateLimited ? 429 : 503; error.upstream = original.sources?.map(({ id, httpStatus }) => ({ id, httpStatus })); throw error;
+        }
         // Source fingerprints and normalized facts are public; raw provider payloads are not.
         const report = { ...original, sources: original.sources.map(({ payload, ...source }) => source) };
         reports.set(args.address, { report, at: now() }); trim(reports);
@@ -97,7 +116,9 @@ export function createPublicResearchApi({ researcher = researchPublic, inspector
     pending.set(key, job);
     try { return json(await job); }
     catch (error) {
-      return json({ error: 'CoinGecko could not return usable evidence for this lookup. Check the mint or try again after a short pause.', code: error.message === 'unavailable' ? 'sources_unavailable' : error.name === 'TypeError' ? 'transport_unavailable' : 'source_validation' }, 503);
+      const saved = isResearch && fallback(args.address, error.status === 429 ? 'rate_limit' : 'upstream_unavailable');
+      if (saved) return json(saved);
+      return json({ error: 'CoinGecko is temporarily unavailable. No verified snapshot is cached for this mint; try again shortly.', upstream: error.upstream, code: error.status === 429 ? 'rate_limit' : error.message === 'unavailable' ? 'sources_unavailable' : error.name === 'TypeError' ? 'transport_unavailable' : 'source_validation' }, error.status === 429 ? 429 : 503);
     }
     finally { pending.delete(key); }
   };

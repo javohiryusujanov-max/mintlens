@@ -2,6 +2,7 @@ import { mintAddress, sha256 } from './core.mjs';
 import { normalizePromotions } from '../src/promotion-context.mjs';
 import { captureMigrations, normalizeMigrationCapture } from '../src/migration-observer.mjs';
 import { verifyTransaction } from '../src/solana-verification.mjs';
+import { verifyRaydiumPool } from '../src/raydium-verification.mjs';
 
 export const PUBLIC_RPC = 'https://solana-rpc.publicnode.com';
 const TOKEN_PROGRAMS = new Set(['TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA', 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb']);
@@ -23,6 +24,34 @@ async function readJson(endpoint, init, fetcher) {
 }
 const validRpc = payload => payload?.jsonrpc === '2.0' && payload.id === 1 && !Object.hasOwn(payload, 'error') && Object.hasOwn(payload, 'result');
 const authority = value => { if (value === null) return 'revoked'; mintAddress(value); return 'active'; };
+
+export async function normalizeActiveBoosts(address, payload, source) {
+  mintAddress(address);
+  if (!Array.isArray(payload) || payload.length > 1000) throw new Error('Invalid boost snapshot.');
+  const counts = [], seen = new Map(); let invalidRecords = 0, matchingPools = 0;
+  for (const row of payload) {
+    if (row?.chainId !== 'solana' || typeof row.pairAddress !== 'string') { invalidRecords++; continue; }
+    try { mintAddress(row.pairAddress); } catch { invalidRecords++; continue; }
+    // Pair boosts belong to its base token. Quote-token membership cannot be
+    // used to attribute another token's promotion to this mint.
+    if (row.baseToken?.address !== address) continue;
+    const active = row.boosts?.active;
+    if (seen.has(row.pairAddress)) {
+      const previous = seen.get(row.pairAddress);
+      if (Number.isSafeInteger(active) && active >= 0 && Number.isSafeInteger(previous) && previous >= 0 && active !== previous) { counts.push(active); invalidRecords++; }
+      continue;
+    }
+    seen.set(row.pairAddress, active); matchingPools++;
+    if (active === undefined) continue;
+    if (!Number.isSafeInteger(active) || active < 0) { invalidRecords++; continue; }
+    counts.push(active);
+  }
+  const unique = [...new Set(counts)];
+  return { address, status: invalidRecords ? 'partial' : 'available', matchingPools, observedCounts: unique,
+    activeBoostUnits: unique.length === 1 ? unique[0] : null, disagreement: unique.length > 1,
+    historicalCompleteness: 'not_established', source: { ...source, sha256: await sha256(payload) },
+    scope: 'Current provider-reported boost units, not a count of purchases, payer identities or complete past history. Counts repeated across pools are not added. Missing boost fields remain unknown.' };
+}
 
 export async function normalizeMintAccount(address, payload, source) {
   if (!validRpc(payload)) throw new Error('Invalid RPC envelope');
@@ -60,6 +89,19 @@ export function createPublicForensicReaders({ fetcher = (url, init) => globalThi
     async migrations(address) {
       const response = await captureMigrations({ address, durationMs: 10000, WebSocketClass, now });
       return normalizeMigrationCapture(address, response, 'M1');
+    },
+    async boosts(address) {
+      mintAddress(address);
+      const source = { id: 'B1', name: 'DEX Screener current boost snapshot', endpoint: `https://api.dexscreener.com/token-pairs/v1/solana/${address}`, url: `https://dexscreener.com/solana/${address}`, capturedAt: captureTime() };
+      try { const payload = await readJson(source.endpoint, { headers: { accept: 'application/json' } }, fetcher); return await normalizeActiveBoosts(address, payload, { ...source, capturedAt: captureTime() }); }
+      catch { return { ...unavailable(source), historicalCompleteness: 'not_established' }; }
+    },
+    async raydiumPool(address, poolAddress) {
+      mintAddress(address); mintAddress(poolAddress);
+      const source = { id: 'R3', name: 'Solana RPC Raydium pool account', endpoint: `${PUBLIC_RPC} · getAccountInfo (confirmed, base64)`, url: `https://explorer.solana.com/address/${poolAddress}`, capturedAt: captureTime() };
+      try { const payload = await rpc('getAccountInfo', [poolAddress, { encoding: 'base64', commitment: 'confirmed' }]);
+        return await verifyRaydiumPool({ address, poolAddress, response: { payload, capturedAt: captureTime(), source } }); }
+      catch { return { ...unavailable(source), migrationVerified: false }; }
     },
     async verifyMigration(address, record) {
       const source = { id: 'R2', name: 'Solana RPC migration transaction', endpoint: `${PUBLIC_RPC} · getTransaction (confirmed, json, version <= 0)`, url: record.transactionUrl, capturedAt: captureTime() };

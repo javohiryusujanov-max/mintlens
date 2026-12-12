@@ -2,6 +2,7 @@ import { readFile, writeFile, mkdir, rm } from 'node:fs/promises';
 import { join, resolve, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDemo } from './demo-build.mjs';
+import { build } from 'esbuild';
 const projectRoot = fileURLToPath(new URL('..', import.meta.url));
 
 export async function buildSite({ root = projectRoot } = {}) {
@@ -18,6 +19,7 @@ export async function buildSite({ root = projectRoot } = {}) {
   const output = resolve(root, '.local', 'site-build');
   await rm(output, { recursive: true, force: true }); await mkdir(join(output, 'dist', 'server'), { recursive: true });
   const module = `const SITE_ASSETS = ${JSON.stringify(assets)};\n${entry}`;
-  await writeFile(join(output, 'dist', 'server', 'index.js'), module);
-  return { output, worker: join(output, 'dist', 'server', 'index.js'), bytes: Buffer.byteLength(module), assetCount: Object.keys(assets).length };
+  const worker = join(output, 'dist', 'server', 'index.js');
+  await build({ stdin: { contents: module, resolveDir: join(root, 'worker'), sourcefile: 'site-entry.mjs' }, bundle: true, platform: 'browser', format: 'esm', target: 'es2022', outfile: worker });
+  return { output, worker, bytes: (await readFile(worker)).length, assetCount: Object.keys(assets).length };
 }

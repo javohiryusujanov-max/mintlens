@@ -11,7 +11,7 @@ test('public Worker packages the browser allowlist, preserves recordings and nev
   const root = await mkdtemp(join(tmpdir(),'mintlens-public-build-')); t.after(()=>rm(root,{recursive:true,force:true}));
   for (const name of ['web','worker','demo']) await cp(join(project,name),join(root,name),{recursive:true});
   await mkdir(join(root,'src'));
-  for (const name of ['liquidity-events.mjs','promotion-context.mjs','migration-observer.mjs','solana-verification.mjs']) await cp(join(project,'src',name),join(root,'src',name));
+  for (const name of ['liquidity-events.mjs','promotion-context.mjs','migration-observer.mjs','solana-verification.mjs','raydium-verification.mjs']) await cp(join(project,'src',name),join(root,'src',name));
   await writeFile(join(root,'.env'),'PRIVATE_BUILD_CANARY=never-include-this'); await mkdir(join(root,'.local')); await writeFile(join(root,'.local','raw.json'),'RAW_BUILD_CANARY');
   await mkdir(join(root,'docs')); await writeFile(join(root,'docs','mintlens-demo.mp4'),Buffer.from('0123456789'));
   const built = await buildSite({root});
@@ -23,7 +23,7 @@ test('public Worker packages the browser allowlist, preserves recordings and nev
   assert.match(home.headers.get('Content-Security-Policy'),/https:\/\/api.dexscreener.com https:\/\/solana-rpc.publicnode.com wss:\/\/pumpportal.fun/);
   // Every relative import in the public data graph must resolve to an allowed
   // asset. This catches Node-only or missing transitive browser dependencies.
-  for (const name of ['public-api.mjs','public-forensics.mjs','promotion-context.mjs','migration-observer.mjs','solana-verification.mjs','liquidity-events.mjs']) {
+  for (const name of ['public-api.mjs','public-forensics.mjs','promotion-context.mjs','migration-observer.mjs','solana-verification.mjs','liquidity-events.mjs','raydium-verification.mjs']) {
     const asset = await worker.fetch(new Request(`https://mintlens.test/${name}`)); assert.equal(asset.status,200);
     const text = await asset.text(); assert.doesNotMatch(text,/\bBuffer\b|from ['"]node:/);
     for (const [, path] of text.matchAll(/from ['"]([^'"]+)['"]/g)) assert.equal((await worker.fetch(new Request(new URL(path, `https://mintlens.test/${name}`)))).status,200);

@@ -31,3 +31,9 @@ values, pool sample coverage, unresolved causality and CoinGecko attribution rem
 visible where needed. No invented live activity, safety verdicts, trading claims or
 promises of unattended AI. The public explorer reads keyless GeckoTerminal REST directly in the browser;
 no Pro key, private local state or model session is deployed.
+
+December 12 UI implementation: the explorer now uses a token summary, evidence-coverage
+strip, real returned-pool liquidity bars, a decoded migration trail, token controls,
+promotion context and an expandable source-receipt index. Detailed provider checks
+remain in an expandable tools panel. No risk score, synthetic price history, slippage
+ladder or LP-burn percentage is shown. Missing RPC history remains explicitly unverified.

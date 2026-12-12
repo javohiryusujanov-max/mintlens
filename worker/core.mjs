@@ -264,7 +264,7 @@ export async function research(address, options = {}) {
   const sources = await Promise.all(['info', 'market', 'pools'].map(async (key, index) => ({ id: `E${index + 1}`,
     name: { info: 'Token metadata and authority data', market: 'Token market data', pools: 'Top pools, first page' }[key],
     status: raw[key]?.status === 'ok' && raw[key]?.payload?.data != null ? 'available' : 'unavailable',
-    observedAt: raw[key]?.observedAt ?? completedAt, endpoint: paths[key], provider: 'CoinGecko', url: facts.url,
+    observedAt: raw[key]?.observedAt ?? completedAt, httpStatus: raw[key]?.httpStatus ?? null, endpoint: paths[key], provider: 'CoinGecko', url: facts.url,
     sha256: raw[key]?.payload ? await sha256(raw[key].payload) : null, payload: raw[key]?.payload ?? null })));
   for (const source of sources) {
     const age = Date.parse(completedAt) - (utc(source.observedAt) ?? -Infinity);

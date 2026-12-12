@@ -25,5 +25,8 @@
     "mcp": "node scripts/mcp.mjs",
     "build:site": "node scripts/build-site.mjs",
     "preview:site": "node scripts/preview-site.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
   }
 }

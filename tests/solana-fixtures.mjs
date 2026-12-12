@@ -10,13 +10,13 @@ export function base58(bytes) {
   for (const b of bytes) { if (b) break; result = '1' + result; } return result;
 }
 export function transactionFixture({ kind = 'removal', inner = false, logs = null } = {}) {
-  const migration = kind === 'migration';
+  const migration = kind === 'migration' || kind === 'migration_v2', v2 = kind === 'migration_v2';
   const keys = [POOL_A, OTHER_MINT, OTHER_MINT, MINT, OTHER_MINT, OTHER_MINT, OTHER_MINT, OTHER_MINT, OTHER_MINT, OTHER_MINT, OTHER_MINT, OTHER_MINT, OTHER_MINT, OTHER_MINT, PUMP_LAYOUT.amm];
   let data = Buffer.alloc(32); Buffer.from(PUMP_LAYOUT.withdraw).copy(data); data.writeBigUInt64LE(10n, 8); data.writeBigUInt64LE(5n, 16);
   if (migration) {
     keys.length = 0;
-    keys.push(...Array(25).fill(OTHER_MINT)); keys[2] = MINT; keys[8] = PUMP_LAYOUT.amm; keys[9] = POOL_A; keys[23] = PUMP_LAYOUT.bonding;
-    data = Buffer.from(PUMP_LAYOUT.migrate);
+    keys.push(...Array(v2 ? 27 : 25).fill(OTHER_MINT)); keys[2] = MINT; keys[v2 ? 9 : 8] = PUMP_LAYOUT.amm; keys[v2 ? 10 : 9] = POOL_A; keys[v2 ? 26 : 23] = PUMP_LAYOUT.bonding;
+    data = Buffer.from(v2 ? PUMP_LAYOUT.migrateV2 : PUMP_LAYOUT.migrate);
   }
   const program = migration ? PUMP_LAYOUT.bonding : PUMP_LAYOUT.amm;
   const programIdIndex = keys.indexOf(program);

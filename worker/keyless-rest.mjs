@@ -3,14 +3,25 @@ import { research, mintAddress, poolObservation } from './core.mjs';
 // Fixed public onchain reads. The local AI tools retain their MCP/Pro transports.
 // Browser requests never select a host, arbitrary path, code, key or SDK operation.
 export class KeylessOnchainClient {
-  constructor(fetcher = (url, init) => globalThis.fetch(url, init)) { this.fetcher = fetcher; }
+  constructor(fetcher = (url, init) => globalThis.fetch(url, init), { sleep = ms => new Promise(resolve => setTimeout(resolve, ms)) } = {}) { this.fetcher = fetcher; this.sleep = sleep; }
+  requestSpec(path) { return { url: new URL(`https://api.geckoterminal.com/api/v2${path}`), headers: { accept: 'application/json' } }; }
   async get(path) {
     if (!/^\/networks\/solana\/(?:tokens\/[1-9A-HJ-NP-Za-km-z]{32,44}(?:\/info|\/pools)?|pools\/[1-9A-HJ-NP-Za-km-z]{32,44})$/.test(path)) throw new Error('Unsupported public data route.');
-    const url = new URL(`https://api.geckoterminal.com/api/v2${path}`);
+    const { url, headers } = this.requestSpec(path);
     if (path.endsWith('/pools')) url.search = 'include=base_token,quote_token,dex&page=1';
     else if (path.includes('/pools/')) url.search = 'include=base_token,quote_token,dex';
-    const response = await this.fetcher(url.href, { redirect: 'error', signal: AbortSignal.timeout(20000), headers: { accept: 'application/json' } });
-    if (!response.ok) { await response.body?.cancel(); throw new Error(`Public onchain source returned HTTP ${response.status}.`); }
+    let response;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try { response = await this.fetcher(url.href, { redirect: 'error', signal: AbortSignal.timeout(10000), headers }); }
+      catch (error) { if (attempt === 1) throw error; await this.sleep(600); continue; }
+      if (![429, 502, 503, 504].includes(response.status) || attempt === 1) break;
+      const retry = response.headers.get('retry-after');
+      const delay = retry === null ? 600 : /^\d+$/.test(retry) ? Number(retry) * 1000 : Math.max(0, Date.parse(retry) - Date.now());
+      // Never retry earlier than Retry-After; long cooldowns return to the cache.
+      if (!Number.isFinite(delay) || delay > 1500) break;
+      await response.body?.cancel(); await this.sleep(Math.max(600, delay));
+    }
+    if (!response.ok) { await response.body?.cancel(); const error = new Error(`Onchain source returned HTTP ${response.status}.`); error.status = response.status; throw error; }
     const reader = response.body?.getReader(); if (!reader) throw new Error('Empty onchain response.');
     const chunks = []; let size = 0;
     try { while (true) { const { value, done } = await reader.read(); if (done) break; size += value.byteLength; if (size > 2000000) throw new Error('Onchain response exceeded size limit.'); chunks.push(value); } }
@@ -21,8 +32,8 @@ export class KeylessOnchainClient {
   async collect(address) {
     mintAddress(address); const raw = {};
     await Promise.all([['info', `/networks/solana/tokens/${address}/info`], ['market', `/networks/solana/tokens/${address}`], ['pools', `/networks/solana/tokens/${address}/pools`]].map(async ([key, path]) => {
-      try { raw[key] = { status: 'ok', payload: await this.get(path), observedAt: new Date().toISOString() }; }
-      catch { raw[key] = { status: 'unavailable', observedAt: new Date().toISOString() }; }
+      try { raw[key] = { status: 'ok', httpStatus: 200, payload: await this.get(path), observedAt: new Date().toISOString() }; }
+      catch (error) { raw[key] = { status: 'unavailable', httpStatus: error.status ?? null, observedAt: new Date().toISOString() }; }
     }));
     return raw;
   }

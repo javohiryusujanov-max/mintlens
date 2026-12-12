@@ -8,6 +8,7 @@ export const PUMP_LAYOUT = Object.freeze({
   bonding: '6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P',
   withdraw: [183, 18, 70, 156, 148, 109, 161, 34],
   migrate: [155, 234, 231, 146, 236, 158, 162, 30],
+  migrateV2: [187, 203, 18, 31, 206, 237, 254, 41],
   ammIdlSha256: 'b7d8c57a4d9c4dd0109a9ab893052352333252d4eedced10ac091d4d66cab89b',
   bondingIdlSha256: 'a6c28543705f154d55215f6b12ecebdd1208bde6b68ea3b0dd30021b522a09c7',
 });
@@ -84,7 +85,8 @@ export async function verifyTransaction({ reference, response, sourceId }) {
   for (const [ordinal, item] of target.entries()) {
     const { instruction: ix, inner, index } = item;
     let data; try { data = decodeBase58(ix.data); } catch { continue; }
-    const discriminator = reference.kind === 'migration' ? PUMP_LAYOUT.migrate : PUMP_LAYOUT.withdraw;
+    const isV2 = reference.kind === 'migration' && PUMP_LAYOUT.migrateV2.every((byte, i) => data[i] === byte);
+    const discriminator = reference.kind === 'migration' ? isV2 ? PUMP_LAYOUT.migrateV2 : PUMP_LAYOUT.migrate : PUMP_LAYOUT.withdraw;
     if (data.length < 8 || !discriminator.every((byte, i) => data[i] === byte)) continue;
     const u64 = offset => new DataView(data.buffer, data.byteOffset, data.byteLength).getBigUint64(offset, true);
     const node = traceMatches ? trace[ordinal] : null;
@@ -93,9 +95,11 @@ export async function verifyTransaction({ reference, response, sourceId }) {
     if (!executed || !Array.isArray(ix.accounts) || ix.accounts.some(index => !at(index))) continue;
     const accounts = ix.accounts.map(at);
     if (reference.kind === 'migration') {
-      if (data.length !== 8 || accounts.length < 25 || accounts[2] !== reference.mint || accounts[8] !== PUMP_LAYOUT.amm || accounts[23] !== PUMP_LAYOUT.bonding || !key(accounts[9]) || accounts[9] === reference.mint) continue;
-      if (reference.poolAddress && reference.poolAddress !== accounts[9]) { report.conflicts.push('provider_destination_pool_differs'); continue; }
-      report.instructions.push({ kind: 'migrate', program, poolAddress: accounts[9], mint: accounts[2], topLevelIndex: index, inner });
+      const ammIndex = isV2 ? 9 : 8, poolIndex = isV2 ? 10 : 9, selfIndex = isV2 ? 26 : 23;
+      if (data.length !== 8 || accounts.length < (isV2 ? 27 : 25) || accounts[2] !== reference.mint || accounts[ammIndex] !== PUMP_LAYOUT.amm
+        || accounts[selfIndex] !== PUMP_LAYOUT.bonding || !key(accounts[poolIndex]) || accounts[poolIndex] === reference.mint || isV2 && accounts[3] === reference.mint) continue;
+      if (reference.poolAddress && reference.poolAddress !== accounts[poolIndex]) { report.conflicts.push('provider_destination_pool_differs'); continue; }
+      report.instructions.push({ kind: isV2 ? 'migrate_v2' : 'migrate', program, poolAddress: accounts[poolIndex], mint: accounts[2], ...(isV2 ? { quoteMint: accounts[3] } : {}), topLevelIndex: index, inner });
     } else {
       if (data.length !== 32 || accounts.length < 15 || accounts[0] !== reference.poolAddress || accounts[3] !== reference.baseToken || accounts[4] !== reference.quoteToken || accounts[14] !== PUMP_LAYOUT.amm || u64(8) === 0n) continue;
       report.instructions.push({ kind: 'withdraw', program, poolAddress: accounts[0], baseToken: accounts[3], quoteToken: accounts[4], topLevelIndex: index, inner,

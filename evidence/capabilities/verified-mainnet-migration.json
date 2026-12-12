@@ -1,0 +1,49 @@
+{
+  "mode": "live",
+  "validatedAt": "2026-12-10T06:37:51.787Z",
+  "mint": "2E1DgiUrScj78WEtumJxLDZ5jpqBiFvBA9srUHaHpump",
+  "destinationPool": "CrPnhEGfivRwV6fWxYEmTy4Bx14kVoLxTVJasv1Uaiir",
+  "signature": "LQ7aFU7BRrZDno15WU5xepLV2wr1mHEfpmBKta77CAey4cMXMFBcjgeL64g7zuwxCZUjGDEMJbGYNsiBA1uaqMK",
+  "chainTime": "2026-12-10T06:36:54.000Z",
+  "slot": 479701124,
+  "transactionSucceeded": true,
+  "instructionVerified": true,
+  "matchingInstructions": [
+    {
+      "kind": "migrate",
+      "program": "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P",
+      "poolAddress": "CrPnhEGfivRwV6fWxYEmTy4Bx14kVoLxTVJasv1Uaiir",
+      "mint": "2E1DgiUrScj78WEtumJxLDZ5jpqBiFvBA9srUHaHpump",
+      "topLevelIndex": 2,
+      "inner": false
+    }
+  ],
+  "decoder": {
+    "revision": "e244b35ba70864c029411e81ed1bbd4dee4d2926",
+    "idlSha256": "a6c28543705f154d55215f6b12ecebdd1208bde6b68ea3b0dd30021b522a09c7",
+    "url": "https://github.com/pump-fun/pump-public-docs/blob/e244b35ba70864c029411e81ed1bbd4dee4d2926/idl/pump.json"
+  },
+  "rpcSource": {
+    "id": "R1",
+    "name": "Solana transaction RPC",
+    "provider": "publicnode",
+    "endpoint": "https://solana-rpc.publicnode.com · getTransaction (confirmed, json, transaction version <= 0)",
+    "url": "https://explorer.solana.com/tx/LQ7aFU7BRrZDno15WU5xepLV2wr1mHEfpmBKta77CAey4cMXMFBcjgeL64g7zuwxCZUjGDEMJbGYNsiBA1uaqMK",
+    "capturedAt": "2026-12-10T06:37:51.776Z",
+    "sha256": "aca0eb9a3587c7a2d7794245a343acc37a92028a007aa898d757c00431f61b18"
+  },
+  "coingecko": {
+    "mint": "2E1DgiUrScj78WEtumJxLDZ5jpqBiFvBA9srUHaHpump",
+    "poolAddress": "CrPnhEGfivRwV6fWxYEmTy4Bx14kVoLxTVJasv1Uaiir",
+    "dex": "pumpswap",
+    "capturedAt": "2026-12-10T06:38:38.908Z",
+    "source": {
+      "provider": "CoinGecko",
+      "endpoint": "/api/v2/networks/solana/pools/CrPnhEGfivRwV6fWxYEmTy4Bx14kVoLxTVJasv1Uaiir",
+      "url": "https://www.geckoterminal.com/solana/pools/CrPnhEGfivRwV6fWxYEmTy4Bx14kVoLxTVJasv1Uaiir",
+      "transport": "GeckoTerminal public REST"
+    }
+  },
+  "pumpPortalReportObserved": false,
+  "scope": "A successful mint-matching Pump.fun migrate instruction and a CoinGecko-confirmed PumpSwap destination. This does not establish safety, full net liquidity change, or a received PumpPortal report."
+}

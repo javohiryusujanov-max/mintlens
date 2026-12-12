@@ -1,0 +1,50 @@
+{
+  "mode": "live",
+  "validatedAt": "2026-12-10T07:05:26.810Z",
+  "mint": "7TQ4mGWd5LBcAFCE38iDdyXSubPxZt5Kcjb1U66Apump",
+  "destinationPool": "GGWAPbbYhT7fe5EvNimmUiAHMjtFWr79uu9UCECxS7wQ",
+  "signature": "3hY5JQ7Yq4zQqLYYmLRmX7uSDnjfLawBevBJumTR4fv5Nf8TiVCVCLfkN5ctcnZ9wgkv5wXyrrjuvmdy4xYQu9SF",
+  "slot": 479699536,
+  "chainTime": "2026-12-10T06:31:12.000Z",
+  "transactionSucceeded": true,
+  "instructionVerified": true,
+  "matchingInstructions": [
+    {
+      "kind": "migrate_v2",
+      "program": "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P",
+      "poolAddress": "GGWAPbbYhT7fe5EvNimmUiAHMjtFWr79uu9UCECxS7wQ",
+      "mint": "7TQ4mGWd5LBcAFCE38iDdyXSubPxZt5Kcjb1U66Apump",
+      "quoteMint": "So11111111111111111111111111111111111111112",
+      "topLevelIndex": 2,
+      "inner": false
+    }
+  ],
+  "decoder": {
+    "revision": "e244b35ba70864c029411e81ed1bbd4dee4d2926",
+    "idlSha256": "a6c28543705f154d55215f6b12ecebdd1208bde6b68ea3b0dd30021b522a09c7",
+    "url": "https://github.com/pump-fun/pump-public-docs/blob/e244b35ba70864c029411e81ed1bbd4dee4d2926/idl/pump.json"
+  },
+  "rpcSource": {
+    "id": "R1",
+    "name": "Solana transaction RPC",
+    "provider": "publicnode",
+    "endpoint": "https://solana-rpc.publicnode.com · getTransaction (confirmed, json, transaction version <= 0)",
+    "url": "https://explorer.solana.com/tx/3hY5JQ7Yq4zQqLYYmLRmX7uSDnjfLawBevBJumTR4fv5Nf8TiVCVCLfkN5ctcnZ9wgkv5wXyrrjuvmdy4xYQu9SF",
+    "capturedAt": "2026-12-10T07:05:25.347Z",
+    "sha256": "60d1eb7eba0bac7616ede42d1bd7dd5a03ccca9c72231fe6160f73fc61d3e9b0"
+  },
+  "coingecko": {
+    "address": "7TQ4mGWd5LBcAFCE38iDdyXSubPxZt5Kcjb1U66Apump",
+    "poolAddress": "GGWAPbbYhT7fe5EvNimmUiAHMjtFWr79uu9UCECxS7wQ",
+    "dex": "pumpswap",
+    "capturedAt": "2026-12-10T07:05:26.809Z",
+    "source": {
+      "provider": "CoinGecko",
+      "endpoint": "/api/v2/networks/solana/pools/GGWAPbbYhT7fe5EvNimmUiAHMjtFWr79uu9UCECxS7wQ",
+      "url": "https://www.geckoterminal.com/solana/pools/GGWAPbbYhT7fe5EvNimmUiAHMjtFWr79uu9UCECxS7wQ",
+      "transport": "GeckoTerminal public REST"
+    }
+  },
+  "pumpPortalReportObserved": false,
+  "scope": "A mint-matching mainnet migrate_v2 operation decoded from the pinned official Pump IDL, with the destination corroborated by CoinGecko. Not a safety, fraud or full-liquidity-retention verdict."
+}

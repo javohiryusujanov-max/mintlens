@@ -73,7 +73,7 @@ let pageRequest = 0;
 let toastTimer;
 function toast(text) { $('#toast').textContent = text; $('#toast').hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { $('#toast').hidden = true; }, 4500); }
 const api = createWorkspaceApi({ recorded, getToken: () => state.csrfToken });
-const explorer = createExplorer({ el, icon, button, pill, short, currency, date, external, copyText, toast, footer, isActive: () => state.route === 'explorer' }, { live: hosted || !recorded, browserData: hosted });
+const explorer = createExplorer({ el, icon, button, pill, short, currency, date, external, copyText, toast, footer, isActive: () => state.route === 'explorer' }, { live: hosted || !recorded, autoLoad: hosted });
 function notice(title, text, style = '') { return el('div', { class: `notice ${style}` }, el('strong', { text: title }), el('p', { text })); }
 function empty(title, text, action) { return el('div', { class: 'empty' }, icon('lens', 28), el('h3', { text: title }), el('p', { text }), action); }
 function heading(kicker, title, subtitle, glyph = 'lens') {

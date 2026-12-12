@@ -24,8 +24,63 @@ The public UI and export retain unavailable/partial states, source capture times
 fingerprints. Public budgets are twelve CoinGecko and eight supplementary requests
 per minute per browser, with two-minute snapshot caching; these do not alter the
 local AI investigation's six-request budget. Raydium decoding and a complete boost
-history remain unsupported. Approved orders are neutral promotion context, without
+history remain unsupported in the original December 10 explorer release. The follow-up
+below adds explicit historical references, current boosts and Raydium AMM v4 pool checks.
+Approved orders are neutral promotion context, without
 developer/payer attribution.
+
+## December 10 follow-up: live evidence and historical references
+
+A successful mainnet Pump.fun → PumpSwap migration has now been decoded and its exact
+mint/pool relationship corroborated by CoinGecko. The transaction is
+`LQ7aFU7BRrZDno15WU5xepLV2wr1mHEfpmBKta77CAey4cMXMFBcjgeL64g7zuwxCZUjGDEMJbGYNsiBA1uaqMK`,
+slot **479701124**, chain time **2026-12-10T06:36:54Z**. The reviewed, bounded receipt is
+[`verified-mainnet-migration.json`](../evidence/capabilities/verified-mainnet-migration.json).
+Raw responses remain private. A separate three-minute PumpPortal test acknowledged the
+subscription but received no report; this receipt is RPC evidence, not a fabricated
+PumpPortal match.
+
+The public UI accepts a historical transaction signature for its current inspected
+mint, validates the 64-byte base58 identity before I/O and checks it against the same
+pinned decoder. Submitted references have explicit provenance and never become saved
+stream records. They share the supplementary budget and cached-result rules. A valid
+signature alone, wrong mint, failed transaction or missing archive remains unverified.
+
+The local AI workflow can also check an explicitly submitted historical signature
+against a successfully verified PumpSwap pool source **F1**. Its provenance is
+`submitted_signature_for_checked_pool`, not a fabricated CoinGecko event or PumpPortal
+report. A creation-time CoinGecko event page for the real example was valid but empty.
+Case `5038e732-bf85-4198-b25b-cd1b897de7a6` used its last request to independently
+verify the already recorded candidate against F1, then closed with a cited
+`migration_instruction_observed` finding within **six provider requests**. Missing
+event coverage was preserved. The decoder now handles both official `migrate` and
+`migrate_v2` layouts with their distinct account indexes.
+
+The separate current-boost check calls the fixed DEX Screener token-pairs endpoint.
+It checks Solana/base-token identity, avoids adding the same token's count across
+pools, and preserves missing/conflicting readings. It does not count purchases or
+identify payers. The documented public endpoints do not guarantee complete past boost
+history. A live test returned ten current boost units for
+`6icJeJwPdPdfRH9teSJDzsbMSzyRo9aHzP6TW3dihpos`, while the orders response's boost list
+was empty. Those observations have different coverage.
+
+The Raydium check uses the official `raydium-amm` source revision
+`9c54069c6bd86d52cd6622705b98c274ee33ba4a`, `program/src/state.rs` SHA-256
+`52ce5407aa5343d93965c8ab20861e4aaf62dbb84f73f047dc666d73d14998d8`.
+It verifies the RPC owner, initialized 752-byte AMM v4 account and exact mint at the
+pinned offsets. Mainnet pool `58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2`
+matched the USDC quote mint, and CoinGecko identified the venue as Raydium. This proves
+the destination pool relationship, without proving a launchpad-origin transfer or LP
+burn. CPMM and CLMM use different layouts and are outside this decoder.
+
+To repeat the standalone capability check with at most two provider requests:
+
+```sh
+node scripts/check-migration.mjs 2E1DgiUrScj78WEtumJxLDZ5jpqBiFvBA9srUHaHpump LQ7aFU7BRrZDno15WU5xepLV2wr1mHEfpmBKta77CAey4cMXMFBcjgeL64g7zuwxCZUjGDEMJbGYNsiBA1uaqMK
+```
+
+This explicit live check is not extra query capacity for an active or exhausted AI
+investigation. It creates no AI case or memo. Future provider results can differ.
 
 ## Decoder scope
 

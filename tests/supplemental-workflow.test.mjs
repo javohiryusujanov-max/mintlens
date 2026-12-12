@@ -11,14 +11,14 @@ import { TX, event, supportedPool, WINDOW } from './event-fixtures.mjs';
 import { transactionFixture } from './solana-fixtures.mjs';
 
 const reason = 'Check the selected source because it can resolve this specific investigation question.';
-async function setup(t, { missing = false, failPromotion = false } = {}) {
+async function setup(t, { missing = false, failPromotion = false, eventKind = 'remove', operationOverride } = {}) {
   const root = await mkdtemp(join(tmpdir(), 'mintlens-supplemental-')); t.after(() => rm(root, { recursive: true, force: true }));
   const calls = { rpc: 0, migration: 0, promotion: 0 }; const evidence = raw(); evidence.pools.payload.data = [supportedPool(POOL_A)];
   const provider = { access: { backend: 'synthetic_fixture', liquidityEventsConfigured: true },
     research: address => research(address, { collector: async () => evidence }),
     inspectPool: async address => poolObservation(address, POOL_A, { data: supportedPool(POOL_A) }),
-    liquidityEventsPage: async () => ({ data: [event()], meta: { next_cursor: null } }),
-    transactionReader: async () => { calls.rpc++; const response = transactionFixture({ kind: calls.migration ? 'migration' : 'removal' }); if (missing) response.payload.result = null; return response; },
+    liquidityEventsPage: async () => ({ data: [event('one', eventKind)], meta: { next_cursor: null } }),
+    transactionReader: async () => { calls.rpc++; const response = transactionFixture({ kind: operationOverride ?? (calls.migration || eventKind === 'add' ? 'migration' : 'removal') }); if (missing) response.payload.result = null; return response; },
     migrationObserver: async ({ address }) => {
       calls.migration++; const at = new Date().toISOString();
       return { payload: { address, startedAt: at, endedAt: at, acknowledgedAt: at, reason: 'window_ended', receivedFrames: 2, records: [{ observedAt: at, payload: { mint: address, signature: TX, txType: 'migrate' } }] },
@@ -89,4 +89,37 @@ test('MCP exposes the three tools and rejects arbitrary URLs before provider cal
   assert.equal(blocked.result.isError, true); assert.equal(f.calls.rpc, 0);
   const called = await handle({ jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'inspect_promotion_context', arguments: { id: f.state.id, rationale: reason } } });
   assert.equal(called.result.structuredContent.providerReads, 4); assert.equal(f.calls.promotion, 1);
+});
+
+test('a saved historical PumpSwap addition can support migration only after matching RPC decoding within six reads', async t => {
+  const f = await setup(t, { eventKind: 'add' }), id = f.state.id;
+  await f.api.follow({ id, poolAddress: POOL_A, rationale: reason });
+  await f.api.events({ id, poolAddress: POOL_A, rationale: reason, ...WINDOW, maxPages: 1 });
+  const state = await f.api.verifyReference({ id, sourceId: 'L1', recordId: event().id, rationale: reason });
+  assert.equal(state.providerReads, 6); assert.equal(state.transactionChecks[0].report.kind, 'migration');
+  assert.equal(state.transactionChecks[0].report.instructionVerified, true); assert.equal(f.calls.migration, 0);
+  const done = await f.api.finish({ id, finding: 'migration_instruction_observed', factIds: ['R1.matching_instruction_count'], rationale: reason });
+  assert.equal(done.result.finding, 'migration_instruction_observed');
+});
+test('an ordinary addition is not promoted to a migration when RPC lacks the matching migrate instruction', async t => {
+  const f = await setup(t, { eventKind: 'add', operationOverride: 'removal' }), id = f.state.id;
+  await f.api.follow({ id, poolAddress: POOL_A, rationale: reason });
+  await f.api.events({ id, poolAddress: POOL_A, rationale: reason, ...WINDOW, maxPages: 1 });
+  const state = await f.api.verifyReference({ id, sourceId: 'L1', recordId: event().id, rationale: reason });
+  assert.equal(state.transactionChecks[0].report.instructionVerified, false);
+  await assert.rejects(f.api.finish({ id, finding: 'migration_instruction_observed', factIds: ['L1.removal_count'], rationale: reason }), /matching successful/);
+});
+
+test('a submitted historical signature binds to an existing checked pool without fabricating an L1 or M1 report', async t => {
+  const f = await setup(t, { eventKind: 'add' }), id = f.state.id;
+  await assert.rejects(f.api.verifyReference({ id, sourceId: 'F1', recordId: TX, rationale: reason }), /checked PumpSwap/);
+  assert.equal(f.calls.rpc, 0);
+  await f.api.follow({ id, poolAddress: POOL_A, rationale: reason });
+  await assert.rejects(f.api.verifyReference({ id, sourceId: 'F1', recordId: 'invalid', rationale: reason }), /64-byte/);
+  assert.equal(f.calls.rpc, 0);
+  const s = await f.api.verifyReference({ id, sourceId: 'F1', recordId: TX, rationale: reason });
+  assert.equal(s.providerReads, 5); assert.equal(s.transactionChecks[0].referenceProvenance, 'submitted_signature_for_checked_pool');
+  assert.equal(s.transactionChecks[0].report.instructionVerified, true); assert.equal(s.migrationObservations.length, 0); assert.equal(s.eventQueries.length, 0);
+  const done = await f.api.finish({ id, finding: 'migration_instruction_observed', factIds: ['R1.matching_instruction_count'], rationale: reason });
+  assert.equal(done.result.finding, 'migration_instruction_observed');
 });
