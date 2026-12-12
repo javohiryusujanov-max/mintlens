@@ -54,7 +54,7 @@ const factValue = fact => fact.unit === 'USD' ? fact.id.includes('price_usd')
   ? new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 8 }).format(fact.value)
   : currency(fact.value) : fact.unit === 'percent' ? `${new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(fact.value)}%` : String(fact.value);
 const safeExternal = value => {
-  try { const u = new URL(value); return u.protocol === 'https:' && (['www.geckoterminal.com', 'geckoterminal.com', 'solscan.io', 'explorer.solana.com', 'www.coingecko.com', 'docs.coingecko.com', 'dexscreener.com', 'pumpportal.fun'].includes(u.hostname)
+  try { const u = new URL(value); return u.protocol === 'https:' && (['www.geckoterminal.com', 'geckoterminal.com', 'solscan.io', 'explorer.solana.com', 'www.coingecko.com', 'docs.coingecko.com', 'dexscreener.com', 'pumpportal.fun', 'rugcheck.xyz'].includes(u.hostname)
     || u.hostname === 'github.com' && u.pathname.startsWith('/pump-fun/pump-public-docs/')) ? u.href : null; } catch { return null; }
 };
 const external = (text, url) => safeExternal(url) ? el('a', { href: safeExternal(url), target: '_blank', rel: 'noopener noreferrer', text }) : el('span', { class: 'muted', text: 'External reference unavailable' });

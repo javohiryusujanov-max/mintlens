@@ -57,7 +57,7 @@ export function createWebServer({ root, workspace, investigator, access, mode = 
     }
     if (!url.pathname.startsWith('/api/') || url.search) { send(404, { error: 'Route not found.' }); return; }
     if (!['GET', 'POST'].includes(request.method)) { response.setHeader('Allow', 'GET, POST'); send(405, { error: 'Method not allowed.' }); return; }
-    if (['/api/research', '/api/pool', '/api/context', '/api/migrations', '/api/migration-transaction', '/api/migration-reference', '/api/boosts', '/api/raydium-pool', '/api/raydium-pool-reference', '/api/history', '/api/quotes'].includes(url.pathname)) {
+    if (['/api/research', '/api/pool', '/api/context', '/api/migrations', '/api/migration-transaction', '/api/migration-reference', '/api/boosts', '/api/raydium-pool', '/api/raydium-pool-reference', '/api/history', '/api/quotes', '/api/rugcheck'].includes(url.pathname)) {
       if (request.method !== 'POST') { send(405, { error: 'Use POST for an explicit lookup.' }); return; }
       try {
         const args = await bodyJson(request);

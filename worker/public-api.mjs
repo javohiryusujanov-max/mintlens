@@ -5,7 +5,7 @@ import { transactionSignature } from '../src/liquidity-events.mjs';
 
 // The public workspace uses fixed keyless onchain REST reads. It has no access to
 // local state, the private Pro key, an AI session, arbitrary tools, or a wallet.
-export function createPublicResearchApi({ researcher = researchPublic, inspector = inspectPublicPool, forensicReaders = createPublicForensicReaders(), now = Date.now, clientOrigin = null, marketPanels = null, extraReadLimit = 8 } = {}) {
+export function createPublicResearchApi({ researcher = researchPublic, inspector = inspectPublicPool, forensicReaders = createPublicForensicReaders(), now = Date.now, clientOrigin = null, marketPanels = null, extraReadLimit = 8, rugcheckReader = null } = {}) {
   const panelCache = new Map();
   const reports = new Map(), pools = new Map(), pending = new Map(), contexts = new Map(), migrations = new Map(), verifications = new Map();
   let windowStart = now(), reads = 0, extraReads = 0, streamActive = false;
@@ -24,7 +24,7 @@ export function createPublicResearchApi({ researcher = researchPublic, inspector
   };
   return async function publicApi(request) {
     const url = new URL(request.url);
-    const supplementary = ['/api/context', '/api/migrations', '/api/migration-transaction', '/api/migration-reference', '/api/boosts', '/api/raydium-pool', '/api/raydium-pool-reference', '/api/history', '/api/quotes'].includes(url.pathname);
+    const supplementary = ['/api/context', '/api/migrations', '/api/migration-transaction', '/api/migration-reference', '/api/boosts', '/api/raydium-pool', '/api/raydium-pool-reference', '/api/history', '/api/quotes', '/api/rugcheck'].includes(url.pathname);
     if (!['/api/research', '/api/pool'].includes(url.pathname) && !supplementary) return null;
     if (request.method !== 'POST') return json({ error: 'Use POST for an explicit lookup.' }, 405, { Allow: 'POST' });
     // Browser-only calls are in-process, with their document origin supplied by
@@ -47,6 +47,21 @@ export function createPublicResearchApi({ researcher = researchPublic, inspector
     if (supplementary) {
       const entry = reports.get(args.address);
       if (!entry || entry.report.id !== args.reportId || now() - entry.at > 600000) return json({ error: 'Inspect this mint again before checking its supplementary evidence.' }, 409);
+      if (url.pathname === '/api/rugcheck') {
+        if (!rugcheckReader) return json({ error: 'RugCheck is available through the hosted server route.' }, 503);
+        const key = `rugcheck:${args.address}`, cached = panelCache.get(key);
+        if (cached?.retryAt > now() && cached.result.status === 'available' && now() - cached.at < 3600000) return json({ result: cached.result, cached: true, stale: true, reason: cached.retryReason ?? 'upstream_unavailable' });
+        if (cached && now() - cached.at < (cached.result.status === 'available' ? 120000 : Math.max(30000, (cached.result.retryAfterSeconds ?? 0) * 1000))) return json({ result: cached.result, cached: true });
+        if (pending.has(key)) { try { return json(await pending.get(key)); } catch { return json({ error: 'RugCheck check unavailable.' }, 503); } }
+        if (!take(1, true)) return cached?.result.status === 'available' && now() - cached.at < 3600000 ? json({ result: cached.result, cached: true, stale: true, reason: 'rate_limit' }) : json({ error: 'RugCheck read budget is busy. Try again in a minute.' }, 429, { 'Retry-After': '60' });
+        const job = (async () => {
+          const result = await rugcheckReader(args.address);
+          if (result.address !== args.address) throw new Error('RugCheck identity mismatch');
+          if (result.status !== 'available' && cached?.result.status === 'available' && now() - cached.at < 3600000) { cached.retryReason = result.source?.httpStatus === 429 ? 'rate_limit' : 'upstream_unavailable'; cached.retryAt = now() + Math.max(30000, (result.retryAfterSeconds ?? 0) * 1000); return { result: cached.result, cached: true, stale: true, reason: result.source?.httpStatus === 429 ? 'rate_limit' : 'upstream_unavailable' }; }
+          panelCache.set(key, { result, at: now() }); trim(panelCache); return { result, cached: false };
+        })(); pending.set(key, job);
+        try { return json(await job); } catch { return json({ error: 'RugCheck report could not be validated.' }, 503); } finally { pending.delete(key); }
+      }
       if (['/api/history', '/api/quotes'].includes(url.pathname)) {
         const history = url.pathname === '/api/history';
         if (!marketPanels) return json({ error: 'Market panels are available on the hosted server and Site preview.' }, 503);

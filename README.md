@@ -55,7 +55,7 @@ Concurrent requests coalesce. Fresh snapshots last two minutes; on an upstream
 failure a successful same-mint snapshot can be retained up to one hour, explicitly
 labeled with its original timestamp. This bounded in-memory cache is per server
 instance and does not survive cold starts. The throttle allows twelve market and
-eight supplementary logical reads per minute per instance, with three concurrent
+eight supplementary logical reads per minute per instance, with six concurrent
 jobs; it is not a global durable quota. No sample values replace failed sources.
 Wrapped SOL loads automatically on the first hosted explorer visit. The public
 explorer has no model session; host AI investigations remain a separate workflow.
@@ -445,5 +445,40 @@ The hosted per-instance supplementary budget is 36 logical reads per minute (two
 reserved per quote size); the generic keyless API retains its prior budget of eight.
 Jupiter calls are spaced at least 2.1 seconds apart within an instance. These are
 bounded process-local controls, not a durable cross-instance provider quota.
-Helius and RugCheck remain explicitly not configured. LP ownership, creator share,
+Helius remains unconfigured; RugCheck now supplies attributed per-pool LP and holder readings. Independently verified LP ownership, creator share,
 complete promotion history and migration causality are not inferred from charts.
+
+### RugCheck and authority checks
+
+G1 is a keyless, server-side GET to the fixed RugCheck token-report endpoint. It
+runs after a valid CoinGecko mint lookup and shares the bounded supplementary-read
+budget. Successful reports are cached for two minutes; unavailable reads cool down
+for thirty seconds. A previously successful same-mint report can be retained for up
+to one hour during an upstream failure, with an explicit Cached Snapshot label and
+its original retrieval timestamp. Raw reports remain private; public exports contain
+bounded normalized fields and a SHA-256 response fingerprint.
+
+LP locked percentages are shown separately for matching token pools and matched to
+the selected chart pool. The `lpLockedPct` field is a RugCheck-reported reading, not
+an independent lock verification. A zero LP token supply or a 100% locked reading
+is not used to invent a separate burn percentage. Token-account concentration may
+include pool vaults and custodians; it is not wallet concentration or circulating
+float. Creator balance is shown in provider raw units, without an inferred ownership
+percentage. Risk flags retain RugCheck attribution and do not become MintLens safety
+verdicts. Missing holder arrays or insider-network data do not become zero risk.
+The provider's token detection date is distinct from report update time; the latter
+is not supplied by the observed endpoint.
+
+Mint and freeze authority checks already run on the server via fixed public Solana
+RPC (`getAccountInfo`, confirmed, jsonParsed), without an API key. R1 records the
+confirmed slot, capture time and response fingerprint. Explicit null authority means
+revoked; missing fields or invalid token accounts remain unavailable. These readings
+take precedence over market metadata in the authority panel.
+
+Helius is not required or configured for these checks. A future Helius credential
+must be a private server runtime environment variable used only with a fixed Helius
+host; it must never be added to browser JavaScript, public receipt URLs, Git, or a
+NEXT_PUBLIC_/VITE_ variable. The present adapter deliberately accepts neither a user
+RPC URL nor arbitrary methods. No Helius account, paid RPC or wallet is needed.
+Official API references: https://api.rugcheck.xyz/swagger/index.html and
+https://solana.com/developers/docs/rpc/http/getaccountinfo.

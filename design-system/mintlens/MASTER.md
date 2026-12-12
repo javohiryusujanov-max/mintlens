@@ -44,3 +44,9 @@ comparison and fee fields. Both chart inputs carry capture times and fingerprint
 No risk gauge, invented LP distribution or inferred rug verdict. Additional providers
 are named as not configured rather than presented as connected. Market panels load
 independently. Keyless Jupiter reads are spaced by at least 2.1 seconds.
+
+December 12 RugCheck integration: a server-proxied provider panel shows per-pool LP
+locked percentage, top-token-account concentration, creator raw balance and attributed
+creator/insider/risk flags. Each carries source G1 and a capture fingerprint. Missing
+burn percentages and wallet ownership stay explicitly unestablished. Live confirmed
+PublicNode RPC authority readings remain primary; no Helius credential is needed.
