@@ -216,6 +216,7 @@ export function normalize(address, raw, now = new Date().toISOString()) {
   const spread = prices.length >= 2 ? ((Math.max(...prices) / Math.min(...prices)) - 1) * 100 : null;
   const authority = value => value === 'yes' ? 'active' : value === 'no' ? 'revoked' : 'unknown';
   return { address, name: shortText(info?.name ?? market?.name, 'Unidentified token'), symbol: shortText(info?.symbol ?? market?.symbol, 'TOKEN'),
+    decimals: Number.isInteger(info?.decimals ?? market?.decimals) && (info?.decimals ?? market?.decimals) >= 0 && (info?.decimals ?? market?.decimals) <= 18 ? (info?.decimals ?? market?.decimals) : null,
     coinGeckoId: shortText(info?.coingecko_coin_id ?? market?.coingecko_coin_id) || null,
     priceUsd: nonnegative(market?.price_usd), marketCapUsd: nonnegative(market?.market_cap_usd), fdvUsd: nonnegative(market?.fdv_usd),
     deepestPoolUsd: pools[0]?.liquidityUsd ?? null, sampledLiquidityUsd, sampledVolume24hUsd, poolCount: pools.length,

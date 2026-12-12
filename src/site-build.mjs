@@ -8,7 +8,7 @@ const projectRoot = fileURLToPath(new URL('..', import.meta.url));
 export async function buildSite({ root = projectRoot } = {}) {
   const built = await buildDemo({ root });
   const assets = {};
-  const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.json': 'application/json; charset=utf-8', '.md': 'text/markdown; charset=utf-8', '.mp4': 'video/mp4' };
+  const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.json': 'application/json; charset=utf-8', '.md': 'text/markdown; charset=utf-8', '.txt': 'text/plain; charset=utf-8', '.mp4': 'video/mp4' };
   for (const path of built.files.filter(path => path !== '/')) {
     const binary = path.endsWith('.mp4');
     let bytes = await readFile(join(built.output, path));

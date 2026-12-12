@@ -5,11 +5,12 @@ import { research, mintAddress, poolObservation } from './core.mjs';
 export class KeylessOnchainClient {
   constructor(fetcher = (url, init) => globalThis.fetch(url, init), { sleep = ms => new Promise(resolve => setTimeout(resolve, ms)) } = {}) { this.fetcher = fetcher; this.sleep = sleep; }
   requestSpec(path) { return { url: new URL(`https://api.geckoterminal.com/api/v2${path}`), headers: { accept: 'application/json' } }; }
-  async get(path) {
-    if (!/^\/networks\/solana\/(?:tokens\/[1-9A-HJ-NP-Za-km-z]{32,44}(?:\/info|\/pools)?|pools\/[1-9A-HJ-NP-Za-km-z]{32,44})$/.test(path)) throw new Error('Unsupported public data route.');
+  async get(path, chartMint) {
+    if (!/^\/networks\/solana\/(?:tokens\/[1-9A-HJ-NP-Za-km-z]{32,44}(?:\/info|\/pools)?|pools\/[1-9A-HJ-NP-Za-km-z]{32,44}(?:\/ohlcv\/hour)?)$/.test(path)) throw new Error('Unsupported public data route.');
     const { url, headers } = this.requestSpec(path);
+    if (path.endsWith('/ohlcv/hour')) { mintAddress(chartMint); url.search = new URLSearchParams({ aggregate: '1', limit: '168', currency: 'usd', token: chartMint, include_empty_intervals: 'false' }); }
     if (path.endsWith('/pools')) url.search = 'include=base_token,quote_token,dex&page=1';
-    else if (path.includes('/pools/')) url.search = 'include=base_token,quote_token,dex';
+    else if (path.includes('/pools/') && !path.endsWith('/ohlcv/hour')) url.search = 'include=base_token,quote_token,dex';
     let response;
     for (let attempt = 0; attempt < 2; attempt++) {
       try { response = await this.fetcher(url.href, { redirect: 'manual', signal: AbortSignal.timeout(10000), headers }); }

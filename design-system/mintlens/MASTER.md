@@ -29,11 +29,18 @@ No external font, icon or image dependency. Render all untrusted metadata as tex
 Honesty is part of the layout: source retrieval dates, recorded case labels, unknown
 values, pool sample coverage, unresolved causality and CoinGecko attribution remain
 visible where needed. No invented live activity, safety verdicts, trading claims or
-promises of unattended AI. The public explorer reads keyless GeckoTerminal REST directly in the browser;
-no Pro key, private local state or model session is deployed.
+promises of unattended AI. The public explorer uses a same-origin server proxy with a private runtime CoinGecko key. No credential or model session enters browser assets.
 
 December 12 UI implementation: the explorer now uses a token summary, evidence-coverage
 strip, real returned-pool liquidity bars, a decoded migration trail, token controls,
 promotion context and an expandable source-receipt index. Detailed provider checks
 remain in an expandable tools panel. No risk score, synthetic price history, slippage
 ladder or LP-burn percentage is shown. Missing RPC history remains explicitly unverified.
+
+December 12 chart upgrade: hourly observed CoinGecko candles and volume, explicit
+pool selector, accessible candle table, indicative Jupiter v2 buy-route impact bars,
+USD conversion from a captured input-token price, separate execution-versus-spot
+comparison and fee fields. Both chart inputs carry capture times and fingerprints.
+No risk gauge, invented LP distribution or inferred rug verdict. Additional providers
+are named as not configured rather than presented as connected. Market panels load
+independently. Keyless Jupiter reads are spaced by at least 2.1 seconds.

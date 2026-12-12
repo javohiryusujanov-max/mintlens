@@ -1,3 +1,4 @@
+import { mountPriceChart } from './market-charts.js';
 // All figures come from a returned snapshot. This view never invents AI output.
 export const MIGRATION_EXAMPLE = Object.freeze({ mint: '7TQ4mGWd5LBcAFCE38iDdyXSubPxZt5Kcjb1U66Apump',
   signature: '3hY5JQ7Yq4zQqLYYmLRmX7uSDnjfLawBevBJumTR4fv5Nf8TiVCVCLfkN5ctcnZ9wgkv5wXyrrjuvmdy4xYQu9SF' });
@@ -13,7 +14,8 @@ export function createExplorer(ui, { live, browserData = false, autoLoad = false
   const state = { address: '', response: null, pending: false, error: '', tab: 'pools', query: '', sort: 'liquidity', pool: null, poolPending: false,
     context: null, contextPending: false, contextError: '', migration: null, migrationPending: false, migrationError: '', verification: null, verificationPending: false,
     migrationSignature: '', boosts: null, boostsPending: false, boostsError: '', raydium: null, raydiumPending: false, raydiumError: '', raydiumPool: '', raydiumOpen: false };
-  let root, generation = 0, browserApi, started = false;
+  let root, generation = 0, browserApi, started = false, chartDispose = () => {};
+  Object.assign(state, { history: null, historyPending: false, historyError: '', quotes: null, quotesPending: false, quotesError: '', chartPool: '' });
   const money = value => currency(value);
   const compactMoney = value => typeof value === 'number' && Math.abs(value) >= 1_000_000 ? new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', notation: 'compact', maximumFractionDigits: 2 }).format(value) : money(value);
   const price = value => value === null || value === undefined ? 'Unknown' : new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 8, minimumFractionDigits: 2 }).format(value);
@@ -29,6 +31,7 @@ export function createExplorer(ui, { live, browserData = false, autoLoad = false
   };
   async function lookup(address, signature = '') {
     if (state.pending || !live) return;
+    Object.assign(state, { history: null, historyError: '', historyPending: false, quotes: null, quotesError: '', quotesPending: false, chartPool: '' });
     state.address = address.trim(); state.error = ''; state.pending = true; state.pool = null;
     // A previous mint must never appear to be a result for a new or failed mint.
     if (state.response?.report.facts.address !== state.address) state.response = null;
@@ -39,17 +42,30 @@ export function createExplorer(ui, { live, browserData = false, autoLoad = false
     try { const data = await post('/api/research', { address: state.address }); if (request !== generation) return; state.response = data; state.query = ''; state.tab = 'pools'; }
     catch (error) { state.error = error.message; }
     finally { state.pending = false; if (ui.isActive()) { render(root); if (state.error) root.querySelector('#lookup-error')?.focus(); else root.querySelector('#token-title')?.focus({ preventScroll: true }); } }
-    if (!state.error && request === generation) await extraCheck('context', '/api/context');
+    if (!state.error && request === generation) {
+      state.chartPool = state.response.report.facts.pools[0]?.address ?? '';
+      await Promise.allSettled([extraCheck('context', '/api/context'), ...(state.chartPool ? [extraCheck('history', '/api/history')] : []), extraCheck('quotes', '/api/quotes')]);
+    }
   }
   async function extraCheck(kind, path, signature) {
     if (state[`${kind}Pending`] || !state.response || state.pending) return;
     const report = state.response.report, request = generation;
-    const errorKey = kind === 'context' ? 'contextError' : kind === 'boosts' ? 'boostsError' : kind === 'raydium' ? 'raydiumError' : 'migrationError';
+    const errorKey = ['history', 'quotes'].includes(kind) ? `${kind}Error` : kind === 'context' ? 'contextError' : kind === 'boosts' ? 'boostsError' : kind === 'raydium' ? 'raydiumError' : 'migrationError';
     state[`${kind}Pending`] = true; state[errorKey] = '';
     if (ui.isActive()) render(root);
     try {
-      const result = await post(path, { address: report.facts.address, reportId: report.id, ...(signature ? { signature } : {}), ...(kind === 'raydium' ? { poolAddress: state.raydiumPool } : {}) });
-      if (request === generation) state[kind] = result;
+      if (kind === 'quotes') {
+        let combined;
+        for (const size of ['100','500','2500','10000']) {
+          if (request !== generation) break;
+          const result = await post(path, { address: report.facts.address, reportId: report.id, size });
+          combined = { ...result, result: { ...result.result, source: { ...result.result.source, sha256: null, hashScope: 'Raw quote payload fingerprints are recorded separately on each row.' }, rows: [...(combined?.result?.rows ?? []), ...result.result.rows] } };
+          if (request === generation) { state.quotes = combined; if (ui.isActive()) render(root); }
+        }
+      } else {
+        const result = await post(path, { address: report.facts.address, reportId: report.id, ...(signature ? { signature } : {}), ...(kind === 'raydium' ? { poolAddress: state.raydiumPool } : kind === 'history' ? { poolAddress: state.chartPool } : {}) });
+        if (request === generation) state[kind] = result;
+      }
     } catch (error) { if (request === generation) state[errorKey] = error.message; }
     finally { if (request === generation) { state[`${kind}Pending`] = false; if (ui.isActive()) render(root); } }
   }
@@ -57,7 +73,7 @@ export function createExplorer(ui, { live, browserData = false, autoLoad = false
   function metric(label, value, ref, note, exact = value) { return el('div', { class: 'metric' }, el('div', { class: 'metric-label' }, el('span', { text: label }), sourceRef(ref)), el('strong', { text: value, title: exact }), exact !== value ? el('span', { class: 'sr-only', text: `Exact reported value ${exact}.` }) : null, el('span', { class: 'small muted', text: note })); }
   function download() {
     const report = state.response.report;
-    const captured = { ...report, supplementaryEvidence: { context: state.context, migration: state.migration, verification: state.verification, boosts: state.boosts, raydium: state.raydium }, integrityScope: 'The report integrity field covers the original CoinGecko snapshot; supplementary sources carry their own response fingerprints.' };
+    const captured = { ...report, supplementaryEvidence: { history: state.history, quotes: state.quotes, context: state.context, migration: state.migration, verification: state.verification, boosts: state.boosts, raydium: state.raydium }, integrityScope: 'The report integrity field covers the original CoinGecko snapshot; supplementary sources carry their own response fingerprints.' };
     const url = URL.createObjectURL(new Blob([JSON.stringify(captured, null, 2)], { type: 'application/json' }));
     const link = el('a', { href: url, download: `mintlens-${report.facts.address}-${report.completedAt.slice(0, 10)}.json` }); link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); toast('Snapshot downloaded.');
   }
@@ -189,6 +205,7 @@ export function createExplorer(ui, { live, browserData = false, autoLoad = false
     }
   }
   function render(target) {
+    chartDispose(); chartDispose = () => {};
     root = target;
     if (autoLoad && live && !started) { started = true; queueMicrotask(() => { if (!state.address && ui.isActive()) lookup('So11111111111111111111111111111111111111112'); }); }
     const input = el('input', { id: 'lookup-mint', name: 'mint', class: 'mono', autoComplete: 'off', spellcheck: 'false', value: state.address, placeholder: 'Paste a Solana token mint address', required: true, 'aria-describedby': 'lookup-error', onInput: e => { state.address = e.target.value; } });
@@ -196,7 +213,9 @@ export function createExplorer(ui, { live, browserData = false, autoLoad = false
       el('p', { class: 'field-error', id: 'lookup-error', role: 'alert', tabIndex: '-1', text: state.error ? `${state.error}${state.response ? ' The last successful snapshot is preserved below.' : ''}` : '' }));
     const main = el('section', { class: 'lookup-card card' }, form, el('div', { class: 'lookup-presets' }, el('span', { class: 'small muted', text: 'Quick lookup' }), ...[['USDC', 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v'], ['Wrapped SOL', 'So11111111111111111111111111111111111111112']].map(([name, mint]) => { const control = button(name, () => lookup(mint), 'preset'); control.disabled = state.pending || !live; return control; }),
       el('button', { type: 'button', class: 'btn preset', disabled: state.pending || !live, onClick: () => lookup(MIGRATION_EXAMPLE.mint, MIGRATION_EXAMPLE.signature), text: 'Migration example' }),
-      el('span', { class: 'lookup-scope small muted' }, external('Powered by CoinGecko API', 'https://www.coingecko.com/en/api'))));
+      el('span', { class: 'lookup-scope small muted' }, external('Powered by CoinGecko API', 'https://www.coingecko.com/en/api'))),
+      el('div', { class: 'lookup-presets evidence-presets' }, el('span', { class: 'small muted', text: 'Evidence cases' }),
+        ...[['Migration case', MIGRATION_EXAMPLE.mint, MIGRATION_EXAMPLE.signature], ['Liquidity case', '3GP5xgK7cdSeWkgmcAh4vomARuDYoWi89saU3AKZnhKm', ''], ['Promotion case', '6icJeJwPdPdfRH9teSJDzsbMSzyRo9aHzP6TW3dihpos', '']].map(([name, mint, signature]) => el('button', { type: 'button', class: 'btn preset', disabled: state.pending || !live, title: 'Loads current evidence for a previously documented case. Historical observations do not establish the current outcome.', onClick: () => lookup(mint, signature), text: name }))));
     const report = state.response?.report;
     const content = !report ? el('div', { class: 'explorer-empty', 'aria-busy': String(state.pending) }, el('div', { class: 'empty-lens' }, icon('lens', 32)), el('h2', { text: state.pending || autoLoad && !state.error ? 'Loading verified pool evidence…' : 'Inspect a token' }), el('p', { text: state.pending ? 'Fetching CoinGecko receipts, followed by authority and promotion checks.' : 'Inspect liquidity, price agreement and data gaps for an exact mint.' }), el('div', { class: 'empty-capabilities' }, ...[['data', 'Pool liquidity'], ['shield', 'Authority checks'], ['file', 'Source evidence']].map(([glyph, text]) => el('span', {}, icon(glyph, 17), text))))
       : el('section', { class: state.pending ? 'snapshot is-loading' : 'snapshot', 'aria-busy': String(state.pending) },
@@ -204,7 +223,8 @@ export function createExplorer(ui, { live, browserData = false, autoLoad = false
           el('div', { class: 'snapshot-actions' }, el('span', { class: 'small muted', text: `${state.response.cache.hit ? 'Cached' : 'Retrieved'} ${date(report.completedAt)}` }), button('Export snapshot', download, '', 'file'))),
         state.response.cache.stale ? el('div', { class: 'notice', role: 'status' }, el('strong', { text: state.response.cache.reason === 'rate_limit' ? 'Cached snapshot (rate-limit fallback)' : 'Cached snapshot (upstream unavailable)' }), el('p', { text: `Captured ${state.response.cache.capturedAt}. These are earlier observed values, not a new live reading.` })) : null,
         el('div', { class: 'market-attribution' }, icon('data', 17), external('Powered by CoinGecko API', 'https://www.coingecko.com/en/api'), el('span', { class: 'small muted', text: `${report.sourceBackend === 'pro_rest' ? 'Authenticated onchain API' : 'GeckoTerminal onchain'} · source receipts E1–E3` })),
-        el('div', { class: 'metrics-grid' }, metric('Token price', price(report.facts.priceUsd), 'E2', 'CoinGecko reported USD price'), metric('Market cap', compactMoney(report.facts.marketCapUsd), 'E2', 'FDV kept separate', money(report.facts.marketCapUsd)), metric('Sampled liquidity', compactMoney(report.facts.sampledLiquidityUsd), 'E3', `${report.facts.poolCount} returned pools`, money(report.facts.sampledLiquidityUsd)), metric('Largest pool', compactMoney(report.facts.deepestPoolUsd), 'E3', 'Reported USD liquidity', money(report.facts.deepestPoolUsd))),
+        el('div', { class: 'metrics-grid' }, metric('Token price', price(report.facts.priceUsd), 'E2', 'CoinGecko reported USD price'), metric('Market cap', compactMoney(report.facts.marketCapUsd), 'E2', 'FDV kept separate', money(report.facts.marketCapUsd)), metric('Sampled liquidity', compactMoney(report.facts.sampledLiquidityUsd), 'E3', `${report.facts.poolCount} returned pools`, money(report.facts.sampledLiquidityUsd)), metric('24h sampled volume', compactMoney(report.facts.sampledVolume24hUsd), 'E3', 'Returned pools only', money(report.facts.sampledVolume24hUsd)), metric('Largest pool', compactMoney(report.facts.deepestPoolUsd), 'E3', 'Reported USD liquidity', money(report.facts.deepestPoolUsd)), metric('Pool tracking age', report.facts.pools[0]?.createdAt && Date.parse(report.completedAt) >= Date.parse(report.facts.pools[0].createdAt) ? `${Math.floor((Date.parse(report.completedAt) - Date.parse(report.facts.pools[0].createdAt))/86400000)} days` : 'Unknown', 'E3', 'Largest reported pool; not token age')),
+        marketPanelsView(report),
         dashboard(report),
         el('details', { id: 'additional-checks', class: 'card advanced-checks', ...(state.migrationSignature || state.verification || state.migration || state.boosts || state.raydium ? { open: '' } : {}) }, el('summary', { text: 'Verification tools & detailed evidence' }), forensicPanels()),
         el('section', { class: 'card results-panel' }, el('div', { class: 'results-header' }, el('nav', { class: 'tabs', 'aria-label': 'Token evidence' }, ...[['pools', 'Pools'], ['checks', 'Checks'], ['sources', 'Sources']].map(([key, title]) => el('button', { type: 'button', class: 'tab', 'aria-pressed': String(state.tab === key), onClick: () => { state.tab = key; render(root); root.querySelector(`.results-panel .tab[aria-pressed="true"]`)?.focus({ preventScroll: true }); }, text: title }))), el('span', { class: 'coverage-count', text: `${report.coverage.available} / 3 CoinGecko sources` })),
@@ -212,6 +232,31 @@ export function createExplorer(ui, { live, browserData = false, autoLoad = false
         el('p', { class: 'snapshot-caption', text: 'Fresh cache: 2 minutes. During upstream failures, a previously verified snapshot may be retained for up to 1 hour with its exact timestamp. No sample-data fallback.' }));
     root.replaceChildren(...[el('div', { class: 'page-heading' }, el('div', {}, el('p', { class: 'eyebrow', text: 'Research / Solana' }), el('h1', { text: 'Token explorer' }), el('p', { class: 'muted', text: 'Follow the liquidity. Check the evidence.' })), pill(live ? 'Live lookup' : 'Offline walkthrough', live ? 'green' : 'neutral')), main,
       !live ? el('p', { class: 'panel-note', text: 'Live lookup is available on the published site and local workspace. This offline walkthrough contains saved investigations.' }) : null, content, ui.footer()].filter(Boolean));
+  }
+  function marketPanelsView(report) {
+    const history = state.history?.result, quotes = state.quotes?.result, selected = report.facts.pools.find(p => p.address === state.chartPool);
+    const selector = el('select', { 'aria-label': 'Price chart pool', disabled: state.historyPending, onChange: e => { state.chartPool = e.target.value; state.history = null; extraCheck('history', '/api/history'); } }, ...report.facts.pools.map(pool => el('option', { value: pool.address, text: `${pool.name} · ${pool.dex} · ${short(pool.address)}` })));
+    selector.value = state.chartPool;
+    const chart = el('div', { class: 'price-chart', role: 'img', 'aria-label': 'Hourly price candles and trading volume for the selected pool. Tabular values follow.' });
+    if (history?.candles?.length) queueMicrotask(async () => { try { const dispose = await mountPriceChart(chart, history.candles, state.verification?.result?.instructions?.some(i => i.poolAddress === history.poolAddress) ? state.verification.result : null); if (chart.isConnected) chartDispose = dispose; else dispose(); } catch { if (chart.isConnected) chart.textContent = 'Chart renderer unavailable. Verified candles remain in the table below.'; } });
+    const rows = quotes?.rows ?? [], impacts = rows.filter(r => Number.isFinite(r.impactPct)).map(r => Math.abs(r.impactPct)), maxImpact = Math.max(0.01, ...impacts);
+    const impactRows = rows.map(row => el('div', { class: 'quote-row' }, el('strong', { text: `$${row.usd.toLocaleString()}` }),
+      el('div', { class: 'impact-track' }, Number.isFinite(row.impactPct) ? (() => { const bar = el('span', { class: 'impact-bar' }); bar.style.width = `${Math.abs(row.impactPct) / maxImpact * 49}%`; bar.style[row.impactPct < 0 ? 'right' : 'left'] = '50%'; return bar; })() : null),
+      el('span', { class: 'mono', text: row.status === 'no_route' ? 'No route returned' : row.status !== 'available' ? `Unavailable${row.httpStatus ? ' · HTTP ' + row.httpStatus : ''}` : row.impactPct === null ? 'Impact unreported' : `${row.impactPct.toFixed(4)}%` })));
+    return el('div', { class: 'market-panels' },
+      el('section', { class: 'card chart-card' }, el('div', { class: 'chart-heading' }, el('div', {}, el('p', { class: 'eyebrow', text: 'CoinGecko · C1' }), el('h2', { text: 'Price & trading volume' })), pill('Hourly candles')),
+        selector, selected ? el('p', { class: 'small muted', text: `${short(selected.address)} · Pool created ${selected.createdAt ?? 'at an unknown time'}` }) : null,
+        state.historyPending ? el('div', { class: 'chart-placeholder', role: 'status', text: 'Loading observed candles…' }) : history?.candles?.length ? chart : el('div', { class: 'chart-placeholder', text: state.historyError || 'No candle observations returned for this pool.' }),
+        history ? el('p', { class: 'small muted', text: `${state.history.stale ? 'Cached Snapshot · ' : ''}${history.source.capturedAt} · ${history.candles.length} observed intervals. Latest candle ${history.candles.length ? new Date(history.candles.at(-1).time * 1000).toISOString() : 'not returned'}. Gaps are not filled. Volume is not liquidity.` }) : null,
+        history?.candles?.length ? el('details', {}, el('summary', { text: 'Inspect latest 20 candle observations' }), el('div', { class: 'table-wrap' }, el('table', {}, el('thead', {}, el('tr', {}, ...['UTC time','Open','High','Low','Close','Volume USD'].map(text => el('th', { text })))), el('tbody', {}, ...history.candles.slice(-20).map(c => el('tr', {}, ...[new Date(c.time*1000).toISOString(), c.open, c.high, c.low, c.close, c.volume].map(value => el('td', { text: String(value) })))))))) : null,
+        el('p', { class: 'small muted' }, el('a', { href: 'https://www.tradingview.com/', target: '_blank', rel: 'noopener noreferrer', text: 'TradingView Lightweight Charts™' }), ' · Copyright (с) 2025 TradingView, Inc.')),
+      el('section', { class: 'card chart-card' }, el('div', { class: 'chart-heading' }, el('div', {}, el('p', { class: 'eyebrow', text: 'Jupiter · J1' }), el('h2', { text: 'Indicative route impact' })), pill('Quote only')),
+        el('p', { class: 'small muted', text: 'Four USD-equivalent buy sizes. Signed impact is reported by Jupiter; it is not a safety rating. Quotes may span several pools.' }),
+        state.quotesPending && !rows.length ? el('div', { class: 'chart-placeholder', role: 'status', text: 'Reading four routes at the provider’s allowed pace…' }) : rows.length ? el('div', { class: 'impact-ladder' }, ...impactRows) : el('div', { class: 'chart-placeholder', text: state.quotesError || 'Quotes have not been collected.' }),
+        state.quotesPending && rows.length ? el('p', { role: 'status', class: 'small muted', text: `${rows.length}/4 routes checked…` }) : state.quotesError && rows.length ? el('p', { class: 'small field-error', text: state.quotesError }) : null,
+        el('button', { class: 'btn', type: 'button', disabled: state.quotesPending, onClick: () => extraCheck('quotes', '/api/quotes'), text: 'Refresh quotes' }),
+        quotes ? el('details', {}, el('summary', { text: 'Execution prices, reference times & fees' }), el('p', { class: 'small muted', text: `Input USD reference ${quotes.inputPriceCapturedAt}; CoinGecko output spot ${quotes.spotCapturedAt}. Differences can include fees and timing. Network fees are excluded.` }), ...rows.map(row => el('p', { class: 'small', text: row.status === 'available' ? `$${row.usd}: ${price(row.executionPriceUsd)} / token; ${row.differenceVsSpotPct === null ? 'spot difference unknown' : row.differenceVsSpotPct.toFixed(4) + '% vs spot'}; provider fee ${row.feeBps ?? 'unknown'} bps; ${row.router}; provider USD values in ${row.providerInputValueUsd ?? 'unknown'}, out ${row.providerOutputValueUsd ?? 'unknown'}; ${row.capturedAt}; SHA-256 ${row.sha256 ?? 'unavailable'}` : `$${row.usd}: ${row.status}; ${row.capturedAt}` }))) : null,
+        el('p', { class: 'small muted', text: quotes ? `Captured ${quotes.source.capturedAt}. Input prices convert notional USD; USDC is not assumed to equal $1. No swap is signed or sent.` : 'Missing routes and provider failures remain distinct; neither establishes fraud.' })));
   }
   function dashboard(report) {
     const f = report.facts, context = state.context?.result, account = context?.account, promo = context?.promotions, verification = state.verification?.result;
@@ -223,7 +268,7 @@ export function createExplorer(ui, { live, browserData = false, autoLoad = false
     const pools = selectPools(f.pools).filter(pool => Number.isFinite(pool.liquidityUsd) && pool.liquidityUsd >= 0).slice(0, 6);
     const maximum = Math.max(0, ...pools.map(pool => pool.liquidityUsd));
     const migration = state.migration?.result;
-    const sources = [...report.sources.map(source => ({ ...source, capturedAt: source.observedAt })), account?.source, promo?.source, migration?.source, verification?.source, state.boosts?.result?.source, state.raydium?.result?.source].filter(Boolean);
+    const sources = [...[state.history?.result?.source, state.quotes?.result?.source].filter(Boolean).map(source => ({ ...source, name: source.provider === 'Jupiter' ? 'Indicative swap routes' : 'Pool price and volume candles' })), ...report.sources.map(source => ({ ...source, capturedAt: source.observedAt })), account?.source, promo?.source, migration?.source, verification?.source, state.boosts?.result?.source, state.raydium?.result?.source].filter(Boolean);
     return el('div', { class: 'schema-dashboard' },
       el('section', { class: 'card evidence-overview' },
         el('div', {}, el('p', { class: 'eyebrow', text: 'Evidence coverage' }), el('h2', { text: `${report.coverage.available} of 3 market responses available` }), el('p', { class: 'small muted', text: 'Coverage describes the returned data. It is not a safety or risk score.' })),
@@ -249,8 +294,9 @@ export function createExplorer(ui, { live, browserData = false, autoLoad = false
         el('section', { class: 'card schema-card' }, heading('Token controls', 'Reported state'),
           field('Mint authority', account?.status === 'available' ? account.mintAuthority : f.mintAuthority, account?.status === 'available' ? 'Solana RPC · R1' : 'CoinGecko · E1'),
           field('Freeze authority', account?.status === 'available' ? account.freezeAuthority : f.freezeAuthority),
+          Number.isFinite(f.top10HolderPct) && f.holderFresh ? el('meter', { class: 'holder-meter', min: '0', max: '100', value: String(f.top10HolderPct), 'aria-label': 'Provider-reported top ten holder share' }) : null,
           field('Top ten holder share', Number.isFinite(f.top10HolderPct) && f.holderFresh ? `${f.top10HolderPct}%` : 'Unknown', 'Holder share is not LP ownership'),
-          el('p', { class: 'small muted', text: 'LP burn and lock status are not verified by these readings.' })),
+          el('p', { class: 'small muted', text: 'Creator share, LP burn and lock status are not verified. LP ownership and token holdings have different denominators.' })),
         el('section', { class: 'card schema-card' }, heading('Promotion context', 'DEX Screener'),
           pill(approved > 0 || state.boosts?.result?.activeBoostUnits > 0 ? 'Paid promotion recorded' : state.contextPending ? 'Checking provider' : promo?.status === 'available' ? 'No approved orders returned' : 'Coverage unknown'),
           field('Approved orders returned', Number.isInteger(approved) ? String(approved) : 'Unknown'),
@@ -258,10 +304,11 @@ export function createExplorer(ui, { live, browserData = false, autoLoad = false
           el('button', { type: 'button', class: 'btn', disabled: state.pending || state.boostsPending, onClick: () => extraCheck('boosts', '/api/boosts'), text: state.boostsPending ? 'Checking boosts…' : 'Read current boosts' }),
           el('p', { class: 'small muted', text: 'Payer identity and complete promotion history remain unknown.' })),
         el('section', { class: 'card schema-card' }, heading('Source receipts', 'Inspectable captures'),
+          el('ul', { class: 'provider-coverage small' }, ...[['CoinGecko', `${report.coverage.available}/3 market responses`], ['Solana RPC', account?.status ?? 'pending or unavailable'], ['Jupiter', state.quotesPending ? 'reading routes' : state.quotes?.result ? `${state.quotes.result.rows.filter(r => r.status === 'available').length}/4 quotes returned` : 'unavailable'], ['DEX Screener', promo?.status ?? 'pending or unavailable'], ['PumpPortal', state.migrationPending ? 'observing' : migration?.status ?? 'not observed'], ['Helius', 'not configured; RPC uses PublicNode'], ['RugCheck', 'not configured']].map(([name, status]) => el('li', {}, el('strong', { text: name }), ' · ', status))),
           el('div', { class: 'receipt-index' }, ...sources.map(source => el('details', {}, el('summary', {}, el('strong', { text: source.id }), el('span', { text: source.name })),
             el('p', { class: 'small muted', text: date(source.capturedAt) }), el('code', { text: source.endpoint }), el('p', { class: 'small mono', text: source.sha256 ? `SHA-256 ${source.sha256}` : 'No validated fingerprint available' }), external('Open source', source.url)))),
           el('p', { class: 'small muted', text: 'Fingerprints bind captured content; they do not prove provider accuracy.' }))),
-      el('div', { class: 'schema-data-limits' }, icon('data', 17), el('span', { text: 'Price history and execution slippage are not collected in this view. No simulated chart or fill is displayed.' })));
+      el('div', { class: 'schema-data-limits' }, icon('data', 17), el('span', { text: 'Historical candles describe the selected pool. Jupiter quotes describe aggregated routes. Neither proves token safety.' })));
   }
   return { render };
 }

@@ -5,13 +5,14 @@ import { transactionSignature } from '../src/liquidity-events.mjs';
 
 // The public workspace uses fixed keyless onchain REST reads. It has no access to
 // local state, the private Pro key, an AI session, arbitrary tools, or a wallet.
-export function createPublicResearchApi({ researcher = researchPublic, inspector = inspectPublicPool, forensicReaders = createPublicForensicReaders(), now = Date.now, clientOrigin = null } = {}) {
+export function createPublicResearchApi({ researcher = researchPublic, inspector = inspectPublicPool, forensicReaders = createPublicForensicReaders(), now = Date.now, clientOrigin = null, marketPanels = null, extraReadLimit = 8 } = {}) {
+  const panelCache = new Map();
   const reports = new Map(), pools = new Map(), pending = new Map(), contexts = new Map(), migrations = new Map(), verifications = new Map();
   let windowStart = now(), reads = 0, extraReads = 0, streamActive = false;
   const json = (value, status = 200, headers = {}) => Response.json(value, { status, headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...headers } });
   const take = (cost, extra = false) => {
     if (now() - windowStart >= 60000) { windowStart = now(); reads = 0; extraReads = 0; }
-    if ((extra ? extraReads + cost > 8 : reads + cost > 12) || pending.size >= 3) return false;
+    if ((extra ? extraReads + cost > extraReadLimit : reads + cost > 12) || pending.size >= 6) return false;
     if (extra) extraReads += cost; else reads += cost; return true;
   };
   const trim = map => { while (map.size > 50) map.delete(map.keys().next().value); };
@@ -23,7 +24,7 @@ export function createPublicResearchApi({ researcher = researchPublic, inspector
   };
   return async function publicApi(request) {
     const url = new URL(request.url);
-    const supplementary = ['/api/context', '/api/migrations', '/api/migration-transaction', '/api/migration-reference', '/api/boosts', '/api/raydium-pool', '/api/raydium-pool-reference'].includes(url.pathname);
+    const supplementary = ['/api/context', '/api/migrations', '/api/migration-transaction', '/api/migration-reference', '/api/boosts', '/api/raydium-pool', '/api/raydium-pool-reference', '/api/history', '/api/quotes'].includes(url.pathname);
     if (!['/api/research', '/api/pool'].includes(url.pathname) && !supplementary) return null;
     if (request.method !== 'POST') return json({ error: 'Use POST for an explicit lookup.' }, 405, { Allow: 'POST' });
     // Browser-only calls are in-process, with their document origin supplied by
@@ -37,7 +38,7 @@ export function createPublicResearchApi({ researcher = researchPublic, inspector
       try { while (true) { const { value, done } = await reader.read(); if (done) break; size += value.byteLength; if (size > 2048) throw new Error(); text += new TextDecoder().decode(value); } }
       finally { await reader.cancel().catch(() => {}); reader.releaseLock(); }
       args = JSON.parse(text);
-      const keys = url.pathname === '/api/research' ? ['address'] : ['/api/pool', '/api/raydium-pool', '/api/raydium-pool-reference'].includes(url.pathname) ? ['address', 'poolAddress', 'reportId']
+      const keys = url.pathname === '/api/quotes' ? ['address', 'reportId', 'size'] : url.pathname === '/api/research' ? ['address'] : ['/api/pool', '/api/raydium-pool', '/api/raydium-pool-reference', '/api/history'].includes(url.pathname) ? ['address', 'poolAddress', 'reportId']
         : ['/api/migration-transaction', '/api/migration-reference'].includes(url.pathname) ? ['address', 'reportId', 'signature'] : ['address', 'reportId'];
       if (!args || Array.isArray(args) || Object.keys(args).length !== keys.length || keys.some(k => typeof args[k] !== 'string')) throw new Error();
       mintAddress(args.address); if (args.poolAddress) mintAddress(args.poolAddress);
@@ -46,6 +47,23 @@ export function createPublicResearchApi({ researcher = researchPublic, inspector
     if (supplementary) {
       const entry = reports.get(args.address);
       if (!entry || entry.report.id !== args.reportId || now() - entry.at > 600000) return json({ error: 'Inspect this mint again before checking its supplementary evidence.' }, 409);
+      if (['/api/history', '/api/quotes'].includes(url.pathname)) {
+        const history = url.pathname === '/api/history';
+        if (!marketPanels) return json({ error: 'Market panels are available on the hosted server and Site preview.' }, 503);
+        if (history && !entry.report.facts.pools.some(pool => pool.address === args.poolAddress)) return json({ error: 'Choose a pool from the returned sample.' }, 409);
+        if (!history && !['100','500','2500','10000'].includes(args.size)) return json({ error: 'Select one supported quote size.' }, 400);
+        const key = `${url.pathname}:${args.reportId}:${args.poolAddress ?? args.size}`, cached = panelCache.get(key);
+        if (cached && now() - cached.at < (history ? 120000 : 15000)) return json({ result: cached.result, cached: true });
+        if (pending.has(key)) { try { return json({ result: await pending.get(key), cached: true }); } catch { return json({ error: 'This panel is unavailable; no sample values substituted.' }, 503); } }
+        if (!take(history ? 1 : 2, !history)) return json({ error: 'Panel read budget is busy. Try again in a minute.' }, 429, { 'Retry-After': '60' });
+        const job = history ? marketPanels.history(args.address, args.poolAddress) : marketPanels.quotes(entry.report, Number(args.size));
+        pending.set(key, job);
+        try { const result = await job; panelCache.set(key, { at: now(), result }); trim(panelCache); return json({ result, cached: false }); }
+        catch (error) {
+          if (history && cached && now() - cached.at < 3600000) return json({ result: cached.result, cached: true, stale: true, reason: error.status === 429 ? 'rate_limit' : 'upstream_unavailable' });
+          return json({ error: history ? 'Price history is unavailable for this checked pool. No candles were fabricated.' : 'Quote ladder unavailable. No execution prices were fabricated.' }, 503);
+        } finally { pending.delete(key); }
+      }
       const isContext = url.pathname === '/api/context', isWindow = url.pathname === '/api/migrations', isReference = url.pathname === '/api/migration-reference', isBoosts = url.pathname === '/api/boosts', isRaydium = ['/api/raydium-pool', '/api/raydium-pool-reference'].includes(url.pathname);
       if (url.pathname === '/api/raydium-pool' && !entry.report.facts.pools.some(pool => pool.address === args.poolAddress && pool.dex === 'raydium')) return json({ error: 'Select a Raydium AMM v4 pool from this mint’s returned CoinGecko sample.' }, 409);
       const map = isContext ? contexts : isWindow ? migrations : verifications;

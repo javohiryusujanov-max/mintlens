@@ -5,12 +5,14 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { VERSION } from '../worker/core.mjs';
 import { INVESTIGATION_POLICY } from './investigation.mjs';
-import { createPublicResearchApi } from '../worker/public-api.mjs';
+import { createServerApi } from '../worker/server-api.mjs';
 
 const uiRoot = fileURLToPath(new URL('../web/', import.meta.url));
 const assets = new Map([['/', ['index.html', 'text/html; charset=utf-8']], ['/app.js', ['app.js', 'text/javascript; charset=utf-8']],
   ['/api.js', ['api.js', 'text/javascript; charset=utf-8']],
   ['/explorer.js', ['explorer.js', 'text/javascript; charset=utf-8']],
+  ['/market-charts.js', ['market-charts.js', 'text/javascript; charset=utf-8']],
+  ['/chart-vendor.js', ['../node_modules/lightweight-charts/dist/lightweight-charts.standalone.production.mjs', 'text/javascript; charset=utf-8']],
   ['/styles.css', ['styles.css', 'text/css; charset=utf-8']], ['/mark.svg', ['mark.svg', 'image/svg+xml']]]);
 const exactObject = (value, keys, required = keys) => {
   if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).some(key => !keys.includes(key)) || required.some(key => !Object.hasOwn(value, key))) throw new Error('Unexpected or missing request fields.');
@@ -25,7 +27,7 @@ const bodyJson = async request => {
 
 export function createWebServer({ root, workspace, investigator, access, mode = 'live' }) {
   const token = randomBytes(32).toString('hex');
-  const publicApi = createPublicResearchApi();
+  const publicApi = createServerApi(process.env);
   let creating = false;
   const server = createServer(async (request, response) => {
     response.setHeader('Cache-Control', 'no-store');
@@ -55,7 +57,7 @@ export function createWebServer({ root, workspace, investigator, access, mode = 
     }
     if (!url.pathname.startsWith('/api/') || url.search) { send(404, { error: 'Route not found.' }); return; }
     if (!['GET', 'POST'].includes(request.method)) { response.setHeader('Allow', 'GET, POST'); send(405, { error: 'Method not allowed.' }); return; }
-    if (['/api/research', '/api/pool', '/api/context', '/api/migrations', '/api/migration-transaction', '/api/migration-reference', '/api/boosts', '/api/raydium-pool', '/api/raydium-pool-reference'].includes(url.pathname)) {
+    if (['/api/research', '/api/pool', '/api/context', '/api/migrations', '/api/migration-transaction', '/api/migration-reference', '/api/boosts', '/api/raydium-pool', '/api/raydium-pool-reference', '/api/history', '/api/quotes'].includes(url.pathname)) {
       if (request.method !== 'POST') { send(405, { error: 'Use POST for an explicit lookup.' }); return; }
       try {
         const args = await bodyJson(request);

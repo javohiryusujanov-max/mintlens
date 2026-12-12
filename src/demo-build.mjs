@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { validateRecording } from '../web/api.js';
 
 const projectRoot = fileURLToPath(new URL('..', import.meta.url));
-const names = ['app.js', 'api.js', 'explorer.js', 'styles.css', 'mark.svg', 'about.html'];
+const names = ['app.js', 'api.js', 'explorer.js', 'market-charts.js', 'styles.css', 'mark.svg', 'about.html'];
 export async function buildDemo({ root = projectRoot, output = join(root, 'dist') } = {}) {
   // Never package the local server, .env, raw provider payloads, or private state.
   if (resolve(output) !== resolve(root, 'dist')) throw new Error('Demo output must be this project\'s dist directory.');
@@ -15,6 +15,9 @@ export async function buildDemo({ root = projectRoot, output = join(root, 'dist'
     .replace('<title>MintLens · Solana investigations</title>', '<title>MintLens · Recorded investigation walkthrough</title>');
   await writeFile(join(output, 'index.html'), html);
   for (const file of names) await cp(join(root, 'web', file), join(output, file));
+  await cp(join(projectRoot, 'node_modules/lightweight-charts/dist/lightweight-charts.standalone.production.mjs'), join(output, 'chart-vendor.js'));
+  await cp(join(projectRoot, 'node_modules/lightweight-charts/LICENSE'), join(output, 'chart-LICENSE.txt'));
+  await writeFile(join(output, 'chart-NOTICE.txt'), 'TradingView Lightweight Charts™\nCopyright (с) 2025 TradingView, Inc. https://www.tradingview.com/\n');
   const dataModules = ['core.mjs', 'keyless-rest.mjs', 'public-api.mjs', 'public-forensics.mjs'];
   for (const file of dataModules) {
     const source = await readFile(join(root, 'worker', file), 'utf8');
@@ -43,5 +46,5 @@ export async function buildDemo({ root = projectRoot, output = join(root, 'dist'
     if (!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(id)) throw new Error('Invalid recorded case ID.');
     const file = `${id}.md`; await cp(join(root, 'demo', 'memos', file), join(output, 'memos', file)); memos.push(`/memos/${file}`);
   }
-  return { output, files: ['/', '/index.html', ...names.map(n => `/${n}`), ...dataModules.map(n => `/${n}`), ...evidenceModules.map(n => `/${n}`), '/recording.json', ...memos, ...media] };
+  return { output, files: ['/', '/index.html', ...names.map(n => `/${n}`), ...dataModules.map(n => `/${n}`), ...evidenceModules.map(n => `/${n}`), '/chart-vendor.js', '/chart-LICENSE.txt', '/chart-NOTICE.txt', '/recording.json', ...memos, ...media] };
 }

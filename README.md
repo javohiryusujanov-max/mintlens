@@ -421,3 +421,29 @@ existing local agent workflow remains the main AI capability. Large summary figu
 use compact notation, with exact reported values in accessible text, titles and the
 export; pool tables keep the actual full values. The updated captioned walkthrough
 shows the redesigned screens with December 7 case dates and December 8 UI capture dates.
+
+### Observed candles and indicative routes
+
+The hosted explorer adds C1 hourly CoinGecko candles for a selected returned pool
+(up to 168 observations). It requests the exact token orientation in USD, skips
+empty intervals and shows the latest candle time separately from retrieval time.
+Very small prices use an explicitly labeled USD-per-million-token display scale;
+the accessible candle table and export retain the original USD-per-token values.
+TradingView Lightweight Charts renders the chart; its Apache license and attribution
+are shipped with the browser assets.
+
+J1 uses Jupiter Swap V2 `/order` without a taker, wallet or transaction execution.
+Four progressive requests quote $100, $500, $2,500 and $10,000 equivalent buys.
+A captured CoinGecko input price converts USD to USDC (or SOL when buying USDC),
+with correct integer token units. The UI preserves signed provider impact, separate
+execution-versus-spot differences, quote times, raw response fingerprints and fees.
+No sign is described as automatically favorable. Network fees are excluded from
+execution price comparisons. No route, HTTP failures and unknown decimals remain
+explicit; no zero impact or synthetic candles replace missing evidence.
+
+The hosted per-instance supplementary budget is 36 logical reads per minute (two
+reserved per quote size); the generic keyless API retains its prior budget of eight.
+Jupiter calls are spaced at least 2.1 seconds apart within an instance. These are
+bounded process-local controls, not a durable cross-instance provider quota.
+Helius and RugCheck remain explicitly not configured. LP ownership, creator share,
+complete promotion history and migration causality are not inferred from charts.
