@@ -16,7 +16,7 @@ const start = async api => (await (await api(req('/api/research', { address: MIN
 test('public context fetches the exact mint from fixed RPC and orders routes and keeps receipts', async () => {
   const calls = [];
   const readers = createPublicForensicReaders({ fetcher: async (url, init) => {
-    calls.push({ url, init }); assert.equal(init.credentials, 'omit'); assert.equal(init.redirect, 'error');
+    calls.push({ url, init }); assert.equal(init.credentials, 'omit'); assert.equal(init.redirect, 'manual');
     if (url === PUBLIC_RPC) {
       const body = JSON.parse(init.body); assert.equal(body.method, 'getAccountInfo'); assert.equal(body.params[0], MINT);
       assert.equal(body.params[1].commitment, 'confirmed'); return Response.json(accountPayload());

@@ -10,7 +10,7 @@ const TOKEN_PROGRAMS = new Set(['TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA', '
 // Browser and Node share these bounded, fixed, read-only requests. No key,
 // alternate provider, retries, model, or sample-data fallback is available.
 async function readJson(endpoint, init, fetcher) {
-  const response = await fetcher(endpoint, { ...init, credentials: 'omit', redirect: 'error', signal: AbortSignal.timeout(15000) });
+  const response = await fetcher(endpoint, { ...init, credentials: 'omit', redirect: 'manual', signal: AbortSignal.timeout(15000) });
   if (!response.ok) { await response.body?.cancel(); throw new Error(`HTTP ${response.status}`); }
   const reader = response.body?.getReader(); if (!reader) throw new Error('Empty response');
   const parts = []; let size = 0;

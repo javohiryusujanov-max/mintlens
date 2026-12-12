@@ -12,7 +12,7 @@ export class KeylessOnchainClient {
     else if (path.includes('/pools/')) url.search = 'include=base_token,quote_token,dex';
     let response;
     for (let attempt = 0; attempt < 2; attempt++) {
-      try { response = await this.fetcher(url.href, { redirect: 'error', signal: AbortSignal.timeout(10000), headers }); }
+      try { response = await this.fetcher(url.href, { redirect: 'manual', signal: AbortSignal.timeout(10000), headers }); }
       catch (error) { if (attempt === 1) throw error; await this.sleep(600); continue; }
       if (![429, 502, 503, 504].includes(response.status) || attempt === 1) break;
       const retry = response.headers.get('retry-after');
@@ -33,7 +33,10 @@ export class KeylessOnchainClient {
     mintAddress(address); const raw = {};
     await Promise.all([['info', `/networks/solana/tokens/${address}/info`], ['market', `/networks/solana/tokens/${address}`], ['pools', `/networks/solana/tokens/${address}/pools`]].map(async ([key, path]) => {
       try { raw[key] = { status: 'ok', httpStatus: 200, payload: await this.get(path), observedAt: new Date().toISOString() }; }
-      catch (error) { raw[key] = { status: 'unavailable', httpStatus: error.status ?? null, observedAt: new Date().toISOString() }; }
+      catch (error) {
+        if (!error.status) console.error('MintLens fixed-provider transport:', error.name, String(error.message).replace(/CG-[A-Za-z0-9_-]+/g, '[redacted]').slice(0, 180));
+        raw[key] = { status: 'unavailable', httpStatus: error.status ?? null, observedAt: new Date().toISOString() };
+      }
     }));
     return raw;
   }

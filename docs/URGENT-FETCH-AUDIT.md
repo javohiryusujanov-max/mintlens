@@ -55,3 +55,13 @@ protection for the intended public production URL if your account enables it.
 
 Run npm ci, npm test, npm run build:site and node scripts/build-vercel.mjs.
 A successful local build is deployment readiness, not proof of a Vercel deployment.
+
+## Production compatibility repair
+
+The first server deployment returned 503 for all three presets before receiving any
+upstream HTTP response. The shared client used redirect: error, which the hosted
+Cloudflare compatibility settings do not enable. Cloudflare documents that earlier
+compatibility dates reject this option before sending the request. Public market
+and forensic requests now use redirect: manual and reject every non-2xx response;
+redirects are never followed and private headers never reach a redirect destination.
+Reference: https://developers.cloudflare.com/workers/runtime-apis/request/

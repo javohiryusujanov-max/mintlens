@@ -8,7 +8,7 @@ test('keyless REST uses only fixed public routes, no credentials and correct poo
   const paths=[]; const fixture=raw();
   const client=new KeylessOnchainClient(async(url,init)=>{
     const parsed=new URL(url); paths.push(parsed);
-    assert.equal(parsed.origin,'https://api.geckoterminal.com'); assert.equal(init.redirect,'error'); assert.deepEqual(init.headers,{accept:'application/json'});
+    assert.equal(parsed.origin,'https://api.geckoterminal.com'); assert.equal(init.redirect,'manual'); assert.deepEqual(init.headers,{accept:'application/json'});
     const key=parsed.pathname.endsWith('/info')?'info':parsed.pathname.endsWith('/pools')?'pools':'market';
     return Response.json(parsed.pathname.includes('/pools/')?{data:pool(POOL_A)}:fixture[key].payload);
   });
