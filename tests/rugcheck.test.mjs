@@ -29,8 +29,35 @@ test('RugCheck route rejects unbound reports, caches reads and labels a same-min
  assert.equal((await api(request({address:MINT,reportId:'wrong'}))).status,409);assert.equal(calls,0);
  const r=await api(new Request('https://mintlens.test/api/research',{method:'POST',headers:{Origin:'https://mintlens.test','Content-Type':'application/json'},body:JSON.stringify({address:MINT})}));const report=(await r.json()).report;
  const args={address:MINT,reportId:report.id};const first=await(await api(request(args))).json();assert.equal(first.result.status,'available');await api(request(args));assert.equal(calls,1);
- clock+=120001;fail=true;const fallback=await(await api(request(args))).json();assert.equal(fallback.stale,true);assert.equal(fallback.reason,'rate_limit');assert.equal(fallback.result.source.capturedAt,first.result.source.capturedAt);assert.equal(calls,2);
+ clock+=300001;fail=true;const fallback=await(await api(request(args))).json();assert.equal(fallback.stale,true);assert.equal(fallback.reason,'rate_limit');assert.equal(fallback.result.source.capturedAt,first.result.source.capturedAt);assert.equal(calls,2);
  const repeated=await(await api(request(args))).json();assert.equal(repeated.reason,'rate_limit');assert.equal(calls,2);
  clock+=30001;status=503;const outage=await(await api(request(args))).json();assert.equal(outage.reason,'upstream_unavailable');const outageCached=await(await api(request(args))).json();assert.equal(outageCached.reason,'upstream_unavailable');assert.equal(calls,3);
  assert.equal((await api(request({address:OTHER_MINT,reportId:report.id}))).status,409);
+});
+
+test('optional null or absent RugCheck sections preserve valid fields without relaxing mint identity', async()=>{
+ const p=fixture();delete p.token;p.markets=null;p.topHolders=null;
+ const result=await normalizeRugCheck(MINT,p,{});
+ assert.equal(result.status,'available');assert.equal(result.risks.length,1);assert.equal(result.top10AccountSharePct,null);assert.deepEqual(result.markets,[]);
+ await assert.rejects(normalizeRugCheck(OTHER_MINT,p,{}),/identity/);
+ await assert.rejects(normalizeRugCheck(MINT,{mint:MINT},{}),/recognized/);
+});
+test('RugCheck diagnostics distinguish HTTP throttling, malformed JSON and identity rejection',async()=>{
+ for(const [response,expected] of [[new Response('no',{status:429,headers:{'retry-after':'60'}}),'http'],[new Response('{broken',{status:200}),'invalid_json'],[Response.json({mint:OTHER_MINT,risks:[] }),'identity_mismatch']]){
+  const result=await createRugCheckReader({fetcher:async()=>response})(MINT);
+  assert.equal(result.status,'unavailable');if(expected==='http'){assert.equal(result.source.httpStatus,429);assert.equal(result.retryAfterSeconds,60);}else assert.equal(result.failure,expected);
+ }
+});
+test('five-minute RugCheck cache survives a new API instance and failures back off without repeated reads',async()=>{
+ let clock=Date.now(),calls=0,fail=false;const saved=new Map();
+ const sharedRugCache={match:async req=>saved.get(req.url)?.clone(),put:async(req,res)=>saved.set(req.url,res.clone())};
+ const make=()=>createPublicResearchApi({now:()=>clock,sharedRugCache,researcher:address=>research(address,{mode:'live',collector:async()=>raw()}),rugcheckReader:async address=>{calls++;return fail?{address,status:'unavailable',source:{httpStatus:429},retryAfterSeconds:45}:normalizeRugCheck(address,fixture(),{capturedAt:new Date(clock).toISOString()});}});
+ const req=(path,body)=>new Request('https://mintlens.test'+path,{method:'POST',headers:{Origin:'https://mintlens.test','Content-Type':'application/json'},body:JSON.stringify(body)});
+ let api=make();const lookup=async()=>{const body=await(await api(req('/api/research',{address:MINT}))).json();return{address:MINT,reportId:body.report.id};};
+ let args=await lookup();const first=await(await api(req('/api/rugcheck',args))).json();clock+=240000;
+ api=make();args=await lookup();assert.equal((await(await api(req('/api/rugcheck',args))).json()).cached,true);assert.equal(calls,1);
+ clock+=60001;fail=true;const failed=await(await api(req('/api/rugcheck',args))).json();assert.equal(failed.stale,true);assert.equal(Date.parse(failed.retryAt)-clock,45000);assert.equal(failed.result.source.capturedAt,first.result.source.capturedAt);
+ clock+=44000;await api(req('/api/rugcheck',args));assert.equal(calls,2);
+ clock+=1001;const secondFailure=await(await api(req('/api/rugcheck',args))).json();assert.equal(Date.parse(secondFailure.retryAt)-clock,60000);
+ await api(req('/api/rugcheck',args));assert.equal(calls,3);
 });

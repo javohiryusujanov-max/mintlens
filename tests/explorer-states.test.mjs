@@ -63,8 +63,27 @@ test('copied evidence brief preserves original cached timestamps and limits rece
   const brief = buildEvidenceBrief(report, { cache: { hit: true, stale: true }, context: { account: { source: { id: 'R1', capturedAt: '2026-12-12T12:01:00.000Z', secret: 'DO-NOT-COPY' } } } });
   const text = evidenceBriefText(brief);
   assert.match(text, /2026-12-12T12:00:00.000Z · Cached snapshot/);
-  assert.match(text, /E3: 2026-12-12T11:59:59.000Z/);
-  assert.match(text, /R1: 2026-12-12T12:01:00.000Z/);
+  assert.match(text, /CoinGecko · Pool sample: 2026-12-12T11:59:59.000Z/);
+  assert.match(text, /Solana RPC · Mint account: 2026-12-12T12:01:00.000Z/);
   assert.doesNotMatch(text + JSON.stringify(brief), /DO-NOT-COPY/);
   assert.match(text, /not an AI investigation or a safety rating/);
+});
+
+test('expired pool bindings refresh automatically once and retain the exact mint and selected pool', async()=>{
+ const {readWithReportRefresh}=await import('../web/explorer.js');const calls=[];let refreshes=0;
+ const read=async(path,args)=>{calls.push(args);if(calls.length===1)throw Object.assign(new Error('expired'),{status:409});return{ok:true};};
+ const result=await readWithReportRefresh(read,'/api/history',{address:'mint',poolAddress:'pool',reportId:'old'},async()=>{refreshes++;return{report:{id:'fresh',facts:{address:'mint',pools:[{address:'pool'}]}}};});
+ assert.equal(result.ok,true);assert.equal(refreshes,1);assert.deepEqual(calls[1],{address:'mint',poolAddress:'pool',reportId:'fresh'});
+ let reads=0;await assert.rejects(readWithReportRefresh(async()=>{reads++;throw Object.assign(new Error('expired'),{status:409});},'/api/pool',{address:'mint',poolAddress:'pool'},async()=>({report:{id:'fresh',facts:{address:'mint',pools:[{address:'pool'}]}}})),/expired/);assert.equal(reads,2);
+});
+test('automatic binding refresh rejects changed token or removed pool without substituting another chart',async()=>{
+ const {readWithReportRefresh}=await import('../web/explorer.js');let calls=0;const read=async()=>{calls++;throw Object.assign(new Error('expired'),{status:409});};
+ for(const facts of [{address:'other',pools:[{address:'pool'}]},{address:'mint',pools:[{address:'different'}]}])await assert.rejects(readWithReportRefresh(read,'/api/history',{address:'mint',poolAddress:'pool'},async()=>({report:{id:'fresh',facts}})),/match|no longer/);
+ assert.equal(calls,2);
+});
+test('CLMM skew is a transparent heuristic and activity sorting neither modifies balances nor claims trust',async()=>{
+ const {poolLiquidityWarning,selectPools}=await import('../web/explorer.js');
+ const flagged={address:'a',name:'Minor / USDC',dex:'raydium-clmm',liquidityUsd:5.9e9,volume24hUsd:377000};const active={address:'b',name:'SOL / USDC',dex:'orca',liquidityUsd:1e7,volume24hUsd:2e7};
+ assert.match(poolLiquidityWarning(flagged).detail,/not proof of spoofing/);assert.equal(poolLiquidityWarning({...flagged,volume24hUsd:null}),null);assert.equal(poolLiquidityWarning({...flagged,dex:'raydium'}),null);assert.equal(poolLiquidityWarning({...flagged,volume24hUsd:1e9}),null);
+ const rows=[flagged,active];assert.equal(selectPools(rows,'','relevance')[0].address,'b');assert.equal(rows[0].liquidityUsd,5.9e9);assert.equal(rows[0].address,'a');
 });

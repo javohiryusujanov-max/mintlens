@@ -5,7 +5,10 @@ const count = value => Number.isSafeInteger(value) && value >= 0 ? value : null;
 const addressOrNull = value => { try { return mintAddress(value); } catch { return null; } };
 export async function normalizeRugCheck(address, payload, source) {
   mintAddress(address);
-  if (!payload || payload.mint !== address || !payload.token || typeof payload.token !== 'object') throw new Error('RugCheck identity mismatch.');
+  if (!payload || payload.mint !== address) throw Object.assign(new Error('RugCheck identity mismatch.'), { code: 'identity_mismatch' });
+  // token/markets/topHolders are optional, including null in real reports.
+  // A matching mint remains mandatory; missing coverage never becomes a zero.
+  if (![payload.token && typeof payload.token === 'object' && !Array.isArray(payload.token), Array.isArray(payload.risks), Array.isArray(payload.topHolders), Array.isArray(payload.markets)].some(Boolean)) throw Object.assign(new Error('No recognized report fields.'), { code: 'invalid_report' });
   const warnings = [], holders = [], seen = new Set(); let holderRowsValid = Array.isArray(payload.topHolders) && payload.topHolders.length <= 500;
   for (const row of holderRowsValid ? payload.topHolders : []) {
     const account = addressOrNull(row?.address), share = pct(row?.pct);
@@ -47,6 +50,10 @@ export function createRugCheckReader({ fetcher = (url, init) => globalThis.fetch
       try { for (;;) { const {done,value} = await reader.read(); if (done) break; size += value.byteLength; if (size > 2000000) throw new Error('Report too large'); chunks.push(value); } } finally { await reader.cancel().catch(() => {}); reader.releaseLock(); }
       const bytes = new Uint8Array(size); let offset = 0; for (const chunk of chunks) { bytes.set(chunk,offset); offset += chunk.byteLength; }
       return await normalizeRugCheck(address, JSON.parse(new TextDecoder().decode(bytes)), source);
-    } catch { return { address, status: 'unavailable', source, detail: 'RugCheck could not be reached or its report could not be validated. Missing values remain unknown.' }; }
+    } catch (error) {
+      const failure = error.code === 'identity_mismatch' ? 'identity_mismatch' : error.code === 'invalid_report' ? 'invalid_report' : error.name === 'SyntaxError' ? 'invalid_json' : error.name === 'TimeoutError' || error.name === 'AbortError' ? 'timeout' : source.httpStatus === 200 ? 'invalid_report' : 'transport';
+      const reason = { identity_mismatch: 'The report mint does not match this token; the report was rejected.', invalid_report: 'The returned report could not be validated.', invalid_json: 'The upstream response was not valid JSON.', timeout: 'RugCheck did not respond before the timeout.', transport: 'The server could not reach RugCheck.' }[failure];
+      return { address, status: 'unavailable', failure, source, detail: reason + ' Missing values remain unknown.' };
+    }
   };
 }

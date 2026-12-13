@@ -176,6 +176,10 @@ export function decodeExecution(result) {
   throw new Error('CoinGecko execution returned an unsupported response format.');
 }
 
+export function tokenImageUrl(value) {
+  try { const url = new URL(value); return url.protocol === 'https:' && !url.username && !url.password && !url.port && ['coin-images.coingecko.com','assets.coingecko.com','assets.geckoterminal.com'].includes(url.hostname) ? url.href : null; } catch { return null; }
+}
+
 export function normalize(address, raw, now = new Date().toISOString()) {
   mintAddress(address);
   const warnings = [];
@@ -187,6 +191,13 @@ export function normalize(address, raw, now = new Date().toISOString()) {
   const poolData = raw.pools?.status === 'ok' ? raw.pools.payload?.data : null;
   if (poolData !== null && !Array.isArray(poolData)) throw new Error('CoinGecko pool response is malformed.');
   const seen = new Set(); const pools = []; const tokenId = `solana_${address}`;
+  const includedTokens = new Map();
+  for (const item of Array.isArray(raw.pools?.payload?.included) ? raw.pools.payload.included.slice(0,100) : []) {
+    const token = item?.attributes;
+    if (item.type !== 'token' || !token?.address || item.id !== `solana_${token.address}`) continue;
+    try { mintAddress(token.address); } catch { continue; }
+    includedTokens.set(item.id, { address: token.address, symbol: shortText(token.symbol,'Token'), imageUrl: tokenImageUrl(token.image_url) });
+  }
   for (const [index, item] of (poolData ?? []).slice(0, POLICY.maxPools).entries()) {
     const attr = item?.attributes;
     const base = item?.relationships?.base_token?.data?.id;
@@ -198,6 +209,7 @@ export function normalize(address, raw, now = new Date().toISOString()) {
     if (seen.has(attr.address)) { warnings.push('A duplicate pool was excluded.'); continue; }
     seen.add(attr.address);
     pools.push({ address: attr.address, name: shortText(attr.name, 'Pool'), dex: shortText(item.relationships?.dex?.data?.id, 'Unreported DEX'),
+      baseToken: includedTokens.get(base) ?? null, quoteToken: includedTokens.get(quote) ?? null,
       liquidityUsd: nonnegative(attr.reserve_in_usd), volume24hUsd: nonnegative(attr.volume_usd?.h24),
       priceUsd: nonnegative(attr.token_price_usd ?? (base === tokenId ? attr.base_token_price_usd : attr.quote_token_price_usd)),
       createdAt: utc(attr.pool_created_at) === null ? null : attr.pool_created_at,
@@ -215,7 +227,7 @@ export function normalize(address, raw, now = new Date().toISOString()) {
   const prices = comparable.map(pool => pool.priceUsd);
   const spread = prices.length >= 2 ? ((Math.max(...prices) / Math.min(...prices)) - 1) * 100 : null;
   const authority = value => value === 'yes' ? 'active' : value === 'no' ? 'revoked' : 'unknown';
-  return { address, name: shortText(info?.name ?? market?.name, 'Unidentified token'), symbol: shortText(info?.symbol ?? market?.symbol, 'TOKEN'),
+  return { address, name: shortText(info?.name ?? market?.name, 'Unidentified token'), symbol: shortText(info?.symbol ?? market?.symbol, 'TOKEN'), imageUrl: tokenImageUrl(info?.image_url ?? market?.image_url),
     decimals: Number.isInteger(info?.decimals ?? market?.decimals) && (info?.decimals ?? market?.decimals) >= 0 && (info?.decimals ?? market?.decimals) <= 18 ? (info?.decimals ?? market?.decimals) : null,
     coinGeckoId: shortText(info?.coingecko_coin_id ?? market?.coingecko_coin_id) || null,
     priceUsd: nonnegative(market?.price_usd), marketCapUsd: nonnegative(market?.market_cap_usd), fdvUsd: nonnegative(market?.fdv_usd),

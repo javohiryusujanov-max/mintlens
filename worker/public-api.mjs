@@ -5,9 +5,10 @@ import { transactionSignature } from '../src/liquidity-events.mjs';
 
 // The public workspace uses fixed keyless onchain REST reads. It has no access to
 // local state, the private Pro key, an AI session, arbitrary tools, or a wallet.
-export function createPublicResearchApi({ researcher = researchPublic, inspector = inspectPublicPool, forensicReaders = createPublicForensicReaders(), now = Date.now, clientOrigin = null, marketPanels = null, extraReadLimit = 8, rugcheckReader = null } = {}) {
+export function createPublicResearchApi({ researcher = researchPublic, inspector = inspectPublicPool, forensicReaders = createPublicForensicReaders(), now = Date.now, clientOrigin = null, marketPanels = null, extraReadLimit = 8, rugcheckReader = null, sharedRugCache = globalThis.caches?.default } = {}) {
   const panelCache = new Map();
-  const reports = new Map(), pools = new Map(), pending = new Map(), contexts = new Map(), migrations = new Map(), verifications = new Map();
+  const reports = new Map(), reportVersions = new Map(), pools = new Map(), pending = new Map(), contexts = new Map(), migrations = new Map(), verifications = new Map();
+  const boundReport = args => { const entry = reportVersions.get(args.reportId); return entry?.report.facts.address === args.address && now() - entry.at <= 600000 ? entry : null; };
   let windowStart = now(), reads = 0, extraReads = 0, streamActive = false;
   const json = (value, status = 200, headers = {}) => Response.json(value, { status, headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...headers } });
   const take = (cost, extra = false) => {
@@ -45,20 +46,29 @@ export function createPublicResearchApi({ researcher = researchPublic, inspector
     } catch { return json({ error: 'Enter a complete Solana mint address. Only the requested lookup fields are accepted.' }, 400); }
     if (args.signature !== undefined && !transactionSignature(args.signature)) return json({ error: 'Enter a valid Solana transaction signature encoded as 64-byte base58.' }, 400);
     if (supplementary) {
-      const entry = reports.get(args.address);
-      if (!entry || entry.report.id !== args.reportId || now() - entry.at > 600000) return json({ error: 'Inspect this mint again before checking its supplementary evidence.' }, 409);
+      const entry = boundReport(args);
+      if (!entry) return json({ error: 'This evidence binding expired.', code: 'report_expired' }, 409);
       if (url.pathname === '/api/rugcheck') {
         if (!rugcheckReader) return json({ error: 'RugCheck is available through the hosted server route.' }, 503);
-        const key = `rugcheck:${args.address}`, cached = panelCache.get(key);
-        if (cached?.retryAt > now() && cached.result.status === 'available' && now() - cached.at < 3600000) return json({ result: cached.result, cached: true, stale: true, reason: cached.retryReason ?? 'upstream_unavailable' });
-        if (cached && now() - cached.at < (cached.result.status === 'available' ? 120000 : Math.max(30000, (cached.result.retryAfterSeconds ?? 0) * 1000))) return json({ result: cached.result, cached: true });
+        const key = `rugcheck:${args.address}`, sharedKey = new Request(`${url.origin}/__mintlens_internal_cache/rugcheck-v2/${args.address}`);
+        let cached = panelCache.get(key);
+        if (!cached && sharedRugCache) { try { const hit = await sharedRugCache.match(sharedKey); const stored = hit && await hit.json(); if (stored?.result?.address === args.address && Number.isFinite(stored.at) && now() >= stored.at && now() - stored.at < 3600000) { cached = stored; panelCache.set(key, stored); trim(panelCache); } } catch {} }
+        if (cached?.result.status === 'available' && now() - cached.at >= 3600000) cached = cached.lastFailure ? { ...cached, result: cached.lastFailure, at: cached.failedAt } : null;
+        const cachedEnvelope = () => ({ result: cached.result, cached: true, ...(cached.result.status === 'available' && cached.retryAt > now() ? { stale: true, reason: cached.retryReason ?? 'upstream_unavailable', upstreamAttempt: cached.lastAttempt } : {}), retryAt: cached.retryAt > now() ? new Date(cached.retryAt).toISOString() : null });
+        if (cached?.retryAt > now() || cached?.result.status === 'available' && now() - cached.at < 300000) return json(cachedEnvelope());
         if (pending.has(key)) { try { return json(await pending.get(key)); } catch { return json({ error: 'RugCheck check unavailable.' }, 503); } }
         if (!take(1, true)) return cached?.result.status === 'available' && now() - cached.at < 3600000 ? json({ result: cached.result, cached: true, stale: true, reason: 'rate_limit' }) : json({ error: 'RugCheck read budget is busy. Try again in a minute.' }, 429, { 'Retry-After': '60' });
         const job = (async () => {
           const result = await rugcheckReader(args.address);
           if (result.address !== args.address) throw new Error('RugCheck identity mismatch');
-          if (result.status !== 'available' && cached?.result.status === 'available' && now() - cached.at < 3600000) { cached.retryReason = result.source?.httpStatus === 429 ? 'rate_limit' : 'upstream_unavailable'; cached.retryAt = now() + Math.max(30000, (result.retryAfterSeconds ?? 0) * 1000); return { result: cached.result, cached: true, stale: true, reason: result.source?.httpStatus === 429 ? 'rate_limit' : 'upstream_unavailable' }; }
-          panelCache.set(key, { result, at: now() }); trim(panelCache); return { result, cached: false };
+          const failures = result.status === 'available' ? 0 : (cached?.failures ?? 0) + 1;
+          const retryAt = failures ? now() + Math.max(Math.min(300000, 30000 * 2 ** Math.min(failures - 1, 4)), (result.retryAfterSeconds ?? 0) * 1000) : 0;
+          const stale = result.status !== 'available' && cached?.result.status === 'available' && now() - cached.at < 3600000;
+          const lastAttempt = { httpStatus: result.source?.httpStatus ?? null, capturedAt: result.source?.capturedAt ?? new Date(now()).toISOString(), failure: result.failure ?? null };
+          const saved = { result: stale ? cached.result : result, at: stale ? cached.at : now(), failures, retryAt, lastAttempt, lastFailure: failures ? result : null, failedAt: failures ? now() : null, retryReason: result.source?.httpStatus === 429 ? 'rate_limit' : 'upstream_unavailable' };
+          panelCache.set(key, saved); trim(panelCache);
+          if (sharedRugCache) { try { await sharedRugCache.put(sharedKey, Response.json(saved, { headers: { 'Cache-Control': 'public, max-age=3600' } })); } catch {} }
+          return { result: saved.result, cached: !!stale, ...(stale ? { stale: true, reason: saved.retryReason, upstreamAttempt: lastAttempt } : {}), retryAt: retryAt ? new Date(retryAt).toISOString() : null };
         })(); pending.set(key, job);
         try { return json(await job); } catch { return json({ error: 'RugCheck report could not be validated.' }, 503); } finally { pending.delete(key); }
       }
@@ -117,8 +127,8 @@ export function createPublicResearchApi({ researcher = researchPublic, inspector
     const key = isResearch ? `mint:${args.address}` : `pool:${args.address}:${args.poolAddress}`;
     // A pool check must come from a real, recently returned sample.
     if (!isResearch) {
-      const entry = reports.get(args.address);
-      if (!entry || entry.report.id !== args.reportId || now() - entry.at > 600000 || !entry.report.facts.pools.some(p => p.address === args.poolAddress)) return json({ error: 'Look up this mint again, then choose a pool from its returned sample.' }, 409);
+      const entry = boundReport(args);
+      if (!entry || !entry.report.facts.pools.some(p => p.address === args.poolAddress)) return json({ error: 'This pool evidence binding expired or the pool is outside its sample.', code: 'report_expired' }, 409);
     }
     const cached = isResearch ? reports.get(args.address) : pools.get(key);
     if (cached && now() - cached.at < 120000) return json(isResearch ? envelope(cached.report, true) : { observation: cached.observation, cached: true, providerReads: 0 });
@@ -140,7 +150,8 @@ export function createPublicResearchApi({ researcher = researchPublic, inspector
         }
         // Source fingerprints and normalized facts are public; raw provider payloads are not.
         const report = { ...original, sources: original.sources.map(({ payload, ...source }) => source) };
-        reports.set(args.address, { report, at: now() }); trim(reports);
+        const entry = { report, at: now() }; reports.set(args.address, entry); trim(reports);
+        reportVersions.set(report.id, entry); trim(reportVersions);
         return envelope(report, false);
       }
       const { payload, ...observation } = await inspector(args.address, args.poolAddress);

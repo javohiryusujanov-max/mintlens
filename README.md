@@ -40,7 +40,7 @@ and stdio discovery; actual client activation and successful investigations are 
 ## Use the token explorer
 
 Paste an exact Solana mint, or choose USDC / Wrapped SOL. Inspect returned liquidity,
-market data and coverage. The deterministic Evidence brief separates returned observations from unresolved checks and copies the exact mint, original source capture times and available fingerprints. It is not an AI conclusion or a safety rating. Filter or sort the pool sample, check a specific pool, inspect
+market data and coverage. The deterministic Evidence brief separates returned observations from unresolved checks and copies the exact mint, original source capture times and available fingerprints. It is not an AI conclusion or a safety rating. Pool rows select the adjacent exact-mint candle chart and retrieve a separate checked-pool observation. Expired report bindings refresh automatically once. CoinGecko-provided emblems fall back to letter avatars. CLMM liquidity/volume warnings are transparent heuristics, not spoofing or out-of-range proofs. Filter or sort the pool sample, check a specific pool, inspect
 source references and export the normalized snapshot. Figures come from explicit reads;
 there is no automatic market polling. Missing fields stay unknown.
 
@@ -523,3 +523,10 @@ the same decoder and mint/destination checks. A returned failed/nonmatching tran
 is never replaced by a more favorable provider result. Source receipts identify the
 responding endpoint and preserve attempt statuses. Two reads are reserved against the
 public request budget; transient unavailable results are not cached for two minutes.
+
+RugCheck reports are proxied server-side, cached for five minutes and retained for
+up to one hour only as explicitly dated fallback snapshots. Failures enter an
+exponential cooldown that respects `Retry-After`; early refreshes reuse the cached
+response. Sites uses the edge Cache API when available; other deployments retain
+per-process caching. Optional null sections remain missing, while mismatched mint
+identity is rejected. See [the pool/provider audit](docs/POOL-PROVIDER-AUDIT.md).

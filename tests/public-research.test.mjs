@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createPublicResearchApi } from '../worker/public-api.mjs';
-import { research, poolObservation } from '../worker/core.mjs';
+import { research, poolObservation, normalize, tokenImageUrl } from '../worker/core.mjs';
 import { selectPools } from '../web/explorer.js';
 import { MINT, POOL_A, POOL_B, raw, pool } from './fixtures.mjs';
 const request = (path, body, options = {}) => new Request(`https://mintlens.test${path}`, { method: 'POST', headers: { Origin: 'https://mintlens.test', 'Content-Type': 'application/json', ...options.headers }, body: JSON.stringify(body) });
@@ -75,4 +75,21 @@ test('browser in-process calls can supply their document origin while HTTP defau
   assert.equal((await createPublicResearchApi({researcher:report})(make())).status,403);
   assert.equal((await createPublicResearchApi({researcher:report,clientOrigin:'https://mintlens.test'})(make())).status,200);
   assert.equal((await createPublicResearchApi({researcher:report,clientOrigin:'https://foreign.test'})(make())).status,403);
+});
+
+test('a new lookup does not invalidate another browser’s unexpired returned sample', async()=>{
+ let clock=Date.now(),calls=0;
+ const api=createPublicResearchApi({now:()=>clock,researcher:report,inspector:async(address,poolAddress)=>{calls++;return poolObservation(address,poolAddress,{data:pool(poolAddress)});}});
+ const first=await(await api(request('/api/research',{address:MINT}))).json();clock+=120001;
+ const second=await(await api(request('/api/research',{address:MINT}))).json();assert.notEqual(first.report.id,second.report.id);
+ assert.equal((await api(request('/api/pool',{address:MINT,poolAddress:POOL_A,reportId:first.report.id}))).status,200);assert.equal(calls,1);
+ clock+=600001;assert.equal((await api(request('/api/pool',{address:MINT,poolAddress:POOL_A,reportId:first.report.id}))).status,409);
+});
+
+test('CoinGecko emblems bind included token identity and accept only fixed HTTPS image CDNs',()=>{
+ const data=raw();const id=`solana_${MINT}`;
+ data.pools.payload.included=[{type:'token',id,attributes:{address:MINT,symbol:'TOK',image_url:'https://coin-images.coingecko.com/coins/images/1/small/token.png'}},{type:'token',id:'solana_bad',attributes:{address:MINT,symbol:'INJECTED',image_url:'https://foreign.test/tracker'}}];
+ const facts=normalize(MINT,data);const found=facts.pools.find(p=>p.baseToken?.address===MINT||p.quoteToken?.address===MINT);
+ assert.ok(found);assert.match((found.baseToken?.address===MINT?found.baseToken:found.quoteToken).imageUrl,/coin-images.coingecko.com/);
+ for(const url of ['https://coin-images.coingecko.com.foreign.test/a','http://coin-images.coingecko.com/a','https://user:secret@coin-images.coingecko.com/a','data:image/svg+xml,anything','https://foreign.test/image.png'])assert.equal(tokenImageUrl(url),null);
 });

@@ -82,3 +82,12 @@ labels. This deterministic reading aid never claims AI reasoning, calibrated saf
 executable liquidity, token launch age or a rug verdict from missing evidence.
 The skill search returned no verified progressive-disclosure match; this layout uses
 the existing design system and general UX guidance rather than that search result.
+
+December 13 pool workspace: desktop has pool cards on the left and a sticky,
+independently scrollable chart column on the right. Mobile stacks both columns.
+A selected row and selector bind to the same exact pool; stale asynchronous
+responses cannot overwrite another selection. Card scroll offsets survive
+background updates. Source IDs remain in machine evidence, with readable provider
+labels in the interface. CoinGecko-CDN token emblems use no-referrer requests
+and letter fallbacks. CLMM skew labels are heuristic coverage warnings, never
+fraud, spoofing or tick-range conclusions.
