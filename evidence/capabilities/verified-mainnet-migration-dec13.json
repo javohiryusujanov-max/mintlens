@@ -1,0 +1,48 @@
+{
+  "mode": "live",
+  "validatedAt": "2026-12-13T11:46:57.448Z",
+  "mint": "3EjkXRVdvrkJ8TXnD2dB4xKLnsGBigErncxmhGynpump",
+  "destinationPool": "88k8YeesmECmFAdJRUD6Qz1YUcrmexH4cboatf4x7N4V",
+  "signature": "4qSVNzgDpZbq8uTSe3Ci4by94bVqwpRKkkkwzy8h26Jz9ZweD27nHunVCGwKmDn94tRxwJ2M1Xq3MaoKR6En3AnN",
+  "slot": 480996131,
+  "chainTime": "2026-12-13T11:46:25.000Z",
+  "transactionSucceeded": true,
+  "instructionVerified": true,
+  "matchingInstructions": [
+    {
+      "kind": "migrate_v2",
+      "program": "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P",
+      "poolAddress": "88k8YeesmECmFAdJRUD6Qz1YUcrmexH4cboatf4x7N4V",
+      "mint": "3EjkXRVdvrkJ8TXnD2dB4xKLnsGBigErncxmhGynpump",
+      "quoteMint": "So11111111111111111111111111111111111111112",
+      "topLevelIndex": 2,
+      "inner": false
+    }
+  ],
+  "rpcSource": {
+    "id": "R2",
+    "provider": "PublicNode",
+    "endpoint": "https://solana-rpc.publicnode.com \u00b7 getTransaction",
+    "url": "https://explorer.solana.com/tx/4qSVNzgDpZbq8uTSe3Ci4by94bVqwpRKkkkwzy8h26Jz9ZweD27nHunVCGwKmDn94tRxwJ2M1Xq3MaoKR6En3AnN",
+    "capturedAt": "2026-12-13T11:46:57.448Z",
+    "sha256": "ecf8c8bc5ed89c015fb37f8cc335d397c3a6aee4bb7b9504e88e2c15f75588ca"
+  },
+  "coingeckoDiscovery": {
+    "pool": "88k8YeesmECmFAdJRUD6Qz1YUcrmexH4cboatf4x7N4V",
+    "createdAt": "2026-12-13T11:46:25Z",
+    "source": "https://docs.coingecko.com/reference/latest-pools-network"
+  },
+  "scope": "Successful decoded Pump.fun migrate_v2 to the matching PumpSwap destination. This receipt records a dated live verification; the public preset rechecks RPC on every lookup. No safety or executable-liquidity claim.",
+  "coingecko": {
+    "address": "88k8YeesmECmFAdJRUD6Qz1YUcrmexH4cboatf4x7N4V",
+    "dex": "pumpswap",
+    "mintRelationshipVerified": true,
+    "capturedAt": "2026-12-13T11:49:28.591Z",
+    "source": {
+      "provider": "CoinGecko",
+      "endpoint": "/api/v2/networks/solana/pools/88k8YeesmECmFAdJRUD6Qz1YUcrmexH4cboatf4x7N4V",
+      "url": "https://www.geckoterminal.com/solana/pools/88k8YeesmECmFAdJRUD6Qz1YUcrmexH4cboatf4x7N4V",
+      "transport": "GeckoTerminal public REST"
+    }
+  }
+}

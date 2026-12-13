@@ -24,7 +24,8 @@
     "requests": "node scripts/requests.mjs",
     "mcp": "node scripts/mcp.mjs",
     "build:site": "node scripts/build-site.mjs",
-    "preview:site": "node scripts/preview-site.mjs"
+    "preview:site": "node scripts/preview-site.mjs",
+    "check:migration": "node scripts/check-migration.mjs"
   },
   "devDependencies": {
     "esbuild": "^0.28.2"

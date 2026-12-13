@@ -1,7 +1,11 @@
 import { mountPriceChart } from './market-charts.js';
 // All figures come from a returned snapshot. This view never invents AI output.
-export const MIGRATION_EXAMPLE = Object.freeze({ mint: '7TQ4mGWd5LBcAFCE38iDdyXSubPxZt5Kcjb1U66Apump',
-  signature: '3hY5JQ7Yq4zQqLYYmLRmX7uSDnjfLawBevBJumTR4fv5Nf8TiVCVCLfkN5ctcnZ9wgkv5wXyrrjuvmdy4xYQu9SF' });
+export const MIGRATION_EXAMPLE = Object.freeze({
+  "mint": "3EjkXRVdvrkJ8TXnD2dB4xKLnsGBigErncxmhGynpump",
+  "signature": "4qSVNzgDpZbq8uTSe3Ci4by94bVqwpRKkkkwzy8h26Jz9ZweD27nHunVCGwKmDn94tRxwJ2M1Xq3MaoKR6En3AnN",
+  "destinationPool": "88k8YeesmECmFAdJRUD6Qz1YUcrmexH4cboatf4x7N4V",
+  "chainTime": "2026-12-13T11:46:25.000Z"
+});
 export function selectPools(pools, query = '', sort = 'liquidity') {
   const selected = pools.filter(p => `${p.name} ${p.dex} ${p.address}`.toLowerCase().includes(query.toLowerCase()));
   if (sort === 'name') return selected.sort((a, b) => a.name.localeCompare(b.name));
@@ -56,8 +60,8 @@ export function createExplorer(ui, { live, browserData = false, autoLoad = false
     catch (error) { state.error = error.message; }
     finally { state.pending = false; if (ui.isActive()) { render(root); if (state.error) root.querySelector('#lookup-error')?.focus(); else root.querySelector('#token-title')?.focus({ preventScroll: true }); } }
     if (!state.error && request === generation) {
-      state.chartPool = state.response.report.facts.pools[0]?.address ?? '';
-      await Promise.allSettled([extraCheck('context', '/api/context'), extraCheck('rugcheck', '/api/rugcheck'), ...(state.chartPool ? [extraCheck('history', '/api/history')] : []), extraCheck('quotes', '/api/quotes')]);
+      state.chartPool = (signature === MIGRATION_EXAMPLE.signature && address === MIGRATION_EXAMPLE.mint ? state.response.report.facts.pools.find(pool => pool.address === MIGRATION_EXAMPLE.destinationPool)?.address : '') || state.response.report.facts.pools[0]?.address || '';
+      await Promise.allSettled([extraCheck('context', '/api/context'), extraCheck('rugcheck', '/api/rugcheck'), ...(state.chartPool ? [extraCheck('history', '/api/history')] : []), extraCheck('quotes', '/api/quotes'), ...(signature ? [extraCheck('verification', '/api/migration-reference', signature)] : [])]);
     }
   }
   async function extraCheck(kind, path, signature) {
@@ -340,7 +344,7 @@ export function createExplorer(ui, { live, browserData = false, autoLoad = false
         el('div', {}, el('h3', { text: 'Selected pool LP' }), el('code', { class: 'small', text: selectedPool ? short(selectedPool) : 'No returned pool' }),
           field('LP locked · RugCheck reported', percent(pool?.lockedPct)),
           Number.isFinite(pool?.lockedPct) ? el('meter', { class: 'holder-meter', min: '0', max: '100', value: String(pool.lockedPct), 'aria-label': 'RugCheck reported LP locked percentage for the selected pool' }) : null,
-          field('Burn percentage', 'Not separately established'),
+          field('Separate burn percentage', 'Not supplied by RugCheck'),
           el('p', { class: 'small muted', text: pool ? 'This is the provider’s LP locked field. Do not interpret it as an independently proven lock, burn or withdrawal guarantee.' : 'RugCheck did not return a matching LP reading for this selected CoinGecko pool.' }),
           field('Locker scan status', result.lockerScanStatus ?? 'Not reported'),
           el('details', {}, el('summary', { text: `${result.markets.length} matching token markets returned` }), ...result.markets.map(row => el('p', { class: 'small', text: `${short(row.poolAddress)} · ${row.venue || 'venue unreported'} · LP locked ${percent(row.lockedPct)}` })))),

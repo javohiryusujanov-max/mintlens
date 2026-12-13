@@ -68,3 +68,9 @@ transaction input. Timelines use compact type and spacing, with coverage limits 
 a disclosure. Background response updates preserve disclosure states, drafts and focus
 within the same mint. Clipboard fallback dialogs identify a generic value unless the
 content is an AI prompt. About-page transport and cache descriptions match production.
+
+December 13 preset refresh: clicking Migration example runs an actual RPC reference
+check automatically and selects its corroborated destination pool. A green verdict
+still requires a matching successful instruction; loading, errors and missing history
+retain their distinct states. RugCheck's absent separate burn percentage is labeled
+"Not supplied by RugCheck" rather than inferred from its LP locked percentage.

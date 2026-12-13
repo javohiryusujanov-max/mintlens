@@ -500,3 +500,18 @@ December 13 quality audit: migration cards distinguish not checked, checking, un
 RPC history and verified instructions. The example has a direct transaction-check action.
 Background updates preserve open panels, typed signatures and keyboard focus. The About
 page describes the deployed server proxy and shared cache accurately.
+
+### Current migration preset
+
+The Migration example now checks a Pump.fun `migrate_v2` recorded on December 13, 2026
+at 11:46:25 UTC. Selecting the preset starts fresh RPC verification automatically and
+selects the matching CoinGecko PumpSwap pool for candles when it is returned. The green
+verdict requires a successful decoded mint/destination match; it is never a saved score.
+Run `npm run check:migration` as an explicit live pre-submission check. It fails if RPC
+cannot retrieve the reference or CoinGecko cannot corroborate the destination.
+The dated proof is in `evidence/capabilities/verified-mainnet-migration-dec13.json`.
+
+Keyless RugCheck is active through the server proxy. The current migration token's
+report returned a matching LP locked reading, twenty token-account rows and creator/risk
+fields. The provider does not supply a distinct burn percentage in that response; the
+interface labels that absence and does not convert LP locking into a burn claim.
