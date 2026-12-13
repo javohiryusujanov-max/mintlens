@@ -26,6 +26,42 @@ export function migrationStatus({ verification, pending = false, observation, ob
   return { label: 'Not checked', note: 'Run a transaction check to investigate migration. Market data alone does not establish it.', verified: false };
 }
 
+// A deterministic reading aid, not an AI conclusion or a safety model.
+export function buildEvidenceBrief(report, { context, verification, quotes, cache } = {}) {
+  const facts = report.facts, observations = [], unresolved = [];
+  const add = (list, text, refs) => list.push({ text, refs });
+  const sources = [...report.sources.map(s => ({ id: s.id, capturedAt: s.observedAt, sha256: s.sha256 })),
+    context?.account?.source, verification?.source, quotes?.source].filter(Boolean)
+    .map(s => ({ id: s.id, capturedAt: s.capturedAt, sha256: s.sha256 || null }));
+  if (report.sources.some(s => s.id === 'E3' && s.status === 'available') && Number.isFinite(facts.sampledLiquidityUsd)) {
+    const value = facts.sampledLiquidityUsd;
+    const formatted = value > 0 && value < 1e-8 ? `${value.toExponential(4)} USD` : new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: value > 0 && value < .01 ? 8 : 2 }).format(value);
+    add(observations, `${formatted} reported liquidity across ${facts.poolCount} returned pools. This is a pool sample, not executable depth.`, ['E3']);
+  } else add(unresolved, 'The returned evidence does not establish sampled liquidity; missing data is not zero liquidity.', ['E3']);
+  const account = context?.account;
+  if (account?.status === 'available' && account.address === facts.address && ['revoked','active'].includes(account.mintAuthority) && ['revoked','active'].includes(account.freezeAuthority)) {
+    add(observations, `Mint authority: ${account.mintAuthority}. Freeze authority: ${account.freezeAuthority}. Issuer controls alone do not establish fraud.`, ['R1']);
+  } else add(unresolved, 'Mint and freeze authority states are pending or unavailable.', account?.source ? ['R1'] : []);
+  const match = verification?.transactionSucceeded === true && verification?.instructionVerified === true && verification.instructions?.some(i => i.mint === facts.address && facts.pools.some(p => p.address === i.poolAddress));
+  if (match) add(observations, `A successful Pump.fun → PumpSwap migration matches this mint and a returned pool${verification.blockTime ? ' at ' + verification.blockTime : ''}. It does not explain later liquidity changes.`, ['R2','E3']);
+  else add(unresolved, 'A matching migration has not been established by the current evidence. This does not establish a rug.', verification?.source ? ['R2'] : []);
+  const sizes = [100,500,2500,10000];
+  const rows = sizes.map(size => quotes?.rows?.find(r => r.usd === size));
+  const available = rows.filter(r => r?.status === 'available' && r.outputMint === facts.address).length;
+  const noRoute = rows.filter(r => r?.status === 'no_route').length;
+  if (available) add(observations, `${available}/4 indicative Jupiter buy routes returned. Quotes are not executed fills; network fees are separate.`, ['J1']);
+  if (available < 4) add(unresolved, `${noRoute} sizes returned no route; ${4 - available - noRoute} are pending or unavailable. These states remain distinct.`, quotes?.source ? ['J1'] : []);
+  return { mint: facts.address, capturedAt: report.completedAt, cached: cache?.hit === true, stale: cache?.stale === true, observations, unresolved, sources };
+}
+
+export function evidenceBriefText(brief) {
+  return ['MintLens · deterministic evidence brief', `Mint: ${brief.mint}`, `Market snapshot: ${brief.capturedAt}${brief.cached ? brief.stale ? ' · Cached snapshot (upstream fallback)' : ' · Cached snapshot' : ''}`,
+    'Established observations:', ...brief.observations.map(row => `- ${row.text} [${row.refs.join(', ')}]`),
+    'Still unresolved:', ...brief.unresolved.map(row => `- ${row.text}${row.refs.length ? ' [' + row.refs.join(', ') + ']' : ''}`),
+    'Source capture times (not summary generation times):', ...brief.sources.map(s => `${s.id}: ${s.capturedAt || 'Not supplied'}${s.sha256 ? ' · SHA-256 ' + s.sha256 : ''}`),
+    'Rules-based summary, not an AI investigation or a safety rating. SHA-256 binds captured content; it does not prove source truth.'].join('\n');
+}
+
 export function createExplorer(ui, { live, browserData = false, autoLoad = false, fetcher = fetch } = {}) {
   const { el, icon, button, pill, short, currency, date, external, copyText, toast } = ui;
   const state = { address: '', response: null, pending: false, error: '', tab: 'pools', query: '', sort: 'liquidity', pool: null, poolPending: false,
@@ -86,7 +122,17 @@ export function createExplorer(ui, { live, browserData = false, autoLoad = false
     } catch (error) { if (request === generation) state[errorKey] = error.message; }
     finally { if (request === generation) { state[`${kind}Pending`] = false; if (ui.isActive()) render(root); } }
   }
-  function sourceRef(id) { return button(id, () => { state.tab = 'sources'; render(root); root.querySelector(`#explorer-source-${id}`)?.focus(); }, 'source-ref'); }
+  function sourceRef(id) { return button(id, () => {
+    if (['E1','E2','E3'].includes(id)) { state.tab = 'sources'; render(root); root.querySelector(`#explorer-source-${id}`)?.focus(); }
+    else { const receipt = [...root.querySelectorAll('.receipt-index details')].find(node => node.dataset.source === id); if (receipt) { receipt.open = true; receipt.querySelector('summary').focus(); receipt.scrollIntoView({ block: 'center' }); } }
+  }, 'source-ref'); }
+  function evidenceBrief(report) {
+    const brief = buildEvidenceBrief(report, { context: state.context?.result, verification: state.verificationPending ? null : state.verification?.result, quotes: state.quotes?.result, cache: state.response.cache });
+    const list = (title, rows, empty) => el('div', {}, el('h3', { text: title }), rows.length ? el('ul', {}, ...rows.map(row => el('li', {}, el('span', { text: row.text }), ...row.refs.map(sourceRef)))) : el('p', { class: 'small muted', text: empty }));
+    return el('section', { class: 'card evidence-brief', 'aria-labelledby': 'brief-title' },
+      el('div', { class: 'schema-card-heading' }, el('div', {}, el('h2', { id: 'brief-title', text: 'Evidence brief' }), el('p', { class: 'small muted', text: 'Rules-based summary · not an AI conclusion or safety rating' })), button('Copy brief', () => copyText(evidenceBriefText(brief)), '', 'copy')),
+      el('div', { class: 'brief-columns' }, list('Established observations', brief.observations, 'Waiting for returned observations.'), list('Still unresolved', brief.unresolved, 'Listed checks returned; token safety and the cause of later liquidity changes remain outside this summary.')));
+  }
   function metric(label, value, ref, note, exact = value) { return el('div', { class: 'metric' }, el('div', { class: 'metric-label' }, el('span', { text: label }), sourceRef(ref)), el('strong', { text: value, title: exact }), exact !== value ? el('span', { class: 'sr-only', text: `Exact reported value ${exact}.` }) : null, el('span', { class: 'small muted', text: note })); }
   function download() {
     const report = state.response.report;
@@ -256,6 +302,7 @@ export function createExplorer(ui, { live, browserData = false, autoLoad = false
         el('div', { class: 'market-attribution' }, icon('data', 17), external('Powered by CoinGecko API', 'https://www.coingecko.com/en/api'), el('span', { class: 'small muted', text: `${report.sourceBackend === 'pro_rest' ? 'Authenticated onchain API' : 'GeckoTerminal onchain'} · source receipts E1–E3` })),
         heroStatuses(report),
         el('div', { class: 'metrics-grid' }, metric('Token price', price(report.facts.priceUsd), 'E2', 'CoinGecko reported USD price'), metric('Market cap', compactMoney(report.facts.marketCapUsd), 'E2', 'FDV kept separate', money(report.facts.marketCapUsd)), metric('Sampled liquidity', compactMoney(report.facts.sampledLiquidityUsd), 'E3', `${report.facts.poolCount} returned pools`, money(report.facts.sampledLiquidityUsd)), metric('24h sampled volume', compactMoney(report.facts.sampledVolume24hUsd), 'E3', 'Returned pools only', money(report.facts.sampledVolume24hUsd)), metric('Largest pool', compactMoney(report.facts.deepestPoolUsd), 'E3', 'Reported USD liquidity', money(report.facts.deepestPoolUsd)), metric('Pool tracking age', report.facts.pools[0]?.createdAt && Date.parse(report.completedAt) >= Date.parse(report.facts.pools[0].createdAt) ? `${Math.floor((Date.parse(report.completedAt) - Date.parse(report.facts.pools[0].createdAt))/86400000)} days` : 'Unknown', 'E3', 'Largest reported pool; not token age'))), coverageGauge(report)),
+        evidenceBrief(report),
         marketPanelsView(report),
         forensicBento(report),
         el('details', { id: 'additional-checks', class: 'card advanced-checks', ...(state.migrationSignature || state.verification || state.migration || state.boosts || state.raydium ? { open: '' } : {}) }, el('summary', { text: 'Verification tools & detailed evidence' }), forensicPanels()),
@@ -412,7 +459,7 @@ export function createExplorer(ui, { live, browserData = false, autoLoad = false
           el('p', { class: 'small muted', text: 'Payer identity and complete promotion history remain unknown.' })),
         el('section', { class: 'card schema-card' }, heading('Source receipts', 'Inspectable captures'),
           el('ul', { class: 'provider-coverage small' }, ...[['CoinGecko', `${report.coverage.available}/3 market responses`], ['Solana RPC', account?.status ?? 'pending or unavailable'], ['Jupiter', state.quotesPending ? 'reading routes' : state.quotes?.result ? `${state.quotes.result.rows.filter(r => r.status === 'available').length}/4 quotes returned` : 'unavailable'], ['DEX Screener', promo?.status ?? 'pending or unavailable'], ['PumpPortal', state.migrationPending ? 'observing' : migration?.status ?? 'not observed'], ['Helius', 'not configured; keyless RPC checks'], ['RugCheck', state.rugcheckPending ? 'checking' : state.rugcheck?.result?.status ?? 'not checked']].map(([name, status]) => el('li', {}, el('strong', { text: name }), ' · ', status))),
-          el('div', { class: 'receipt-index' }, ...sources.map(source => el('details', {}, el('summary', {}, el('strong', { text: source.id }), el('span', { text: source.name }), Number.isInteger(source.httpStatus) ? el('span', { class: 'http-status' + (source.httpStatus >= 400 ? ' unavailable' : ''), text: 'HTTP ' + source.httpStatus }) : null),
+          el('div', { class: 'receipt-index' }, ...sources.map(source => el('details', { 'data-source': source.id }, el('summary', {}, el('strong', { text: source.id }), el('span', { text: source.name }), Number.isInteger(source.httpStatus) ? el('span', { class: 'http-status' + (source.httpStatus >= 400 ? ' unavailable' : ''), text: 'HTTP ' + source.httpStatus }) : null),
             el('p', { class: 'small muted', text: source.capturedAt, title: date(source.capturedAt) }), el('code', { text: source.endpoint }), source.sha256 ? el('button', { type: 'button', class: 'fingerprint-btn mono', onClick: () => copyText(source.sha256), title: 'Copy ' + source.id + ' SHA-256 fingerprint', text: 'SHA-256 ' + source.sha256 }) : el('p', { class: 'small mono', text: 'No aggregate fingerprint supplied; inspect individual quote receipts where available.' }), external('Open source', source.url)))),
           el('p', { class: 'small muted', text: 'Fingerprints bind captured content; they do not prove provider accuracy.' }))),
       el('div', { class: 'schema-data-limits' }, icon('data', 17), el('span', { text: 'Historical candles describe the selected pool. Jupiter quotes describe aggregated routes. Neither proves token safety.' })));

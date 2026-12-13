@@ -74,3 +74,11 @@ check automatically and selects its corroborated destination pool. A green verdi
 still requires a matching successful instruction; loading, errors and missing history
 retain their distinct states. RugCheck's absent separate burn percentage is labeled
 "Not supplied by RugCheck" rather than inferred from its LP locked percentage.
+
+December 13 evidence brief: two compact columns distinguish established observations
+from unresolved checks. Source chips open the corresponding primary or supplementary
+receipt. Copy preserves the exact mint and original capture times, including cache
+labels. This deterministic reading aid never claims AI reasoning, calibrated safety,
+executable liquidity, token launch age or a rug verdict from missing evidence.
+The skill search returned no verified progressive-disclosure match; this layout uses
+the existing design system and general UX guidance rather than that search result.

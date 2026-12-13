@@ -40,7 +40,7 @@ and stdio discovery; actual client activation and successful investigations are 
 ## Use the token explorer
 
 Paste an exact Solana mint, or choose USDC / Wrapped SOL. Inspect returned liquidity,
-market data and coverage. Filter or sort the pool sample, check a specific pool, inspect
+market data and coverage. The deterministic Evidence brief separates returned observations from unresolved checks and copies the exact mint, original source capture times and available fingerprints. It is not an AI conclusion or a safety rating. Filter or sort the pool sample, check a specific pool, inspect
 source references and export the normalized snapshot. Figures come from explicit reads;
 there is no automatic market polling. Missing fields stay unknown.
 
