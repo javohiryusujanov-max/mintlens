@@ -530,3 +530,14 @@ exponential cooldown that respects `Retry-After`; early refreshes reuse the cach
 response. Sites uses the edge Cache API when available; other deployments retain
 per-process caching. Optional null sections remain missing, while mismatched mint
 identity is rejected. See [the pool/provider audit](docs/POOL-PROVIDER-AUDIT.md).
+
+The Migration example uses a real finalized transaction receipt captured on December
+13, 2026. The server checks its SHA-256 and re-runs the pinned instruction decoder
+for the exact mint, signature and PumpSwap destination. The UI explicitly labels
+this **Cached finalized receipt**, retaining its original capture time. It does not
+claim a fresh RPC read, current liquidity or safety. **Recheck live RPC** makes a
+separate bounded request; missing history retains the dated historical proof, while
+a contradictory returned transaction suppresses green and records a source conflict.
+The raw receipt is in `evidence/capabilities/migration-finalized-rpc-receipt.json`.
+`npm run capture:migration` captures a new finalized response to ignored local storage
+for review; it never silently replaces the published receipt.

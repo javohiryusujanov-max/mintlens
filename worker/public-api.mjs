@@ -5,9 +5,9 @@ import { transactionSignature } from '../src/liquidity-events.mjs';
 
 // The public workspace uses fixed keyless onchain REST reads. It has no access to
 // local state, the private Pro key, an AI session, arbitrary tools, or a wallet.
-export function createPublicResearchApi({ researcher = researchPublic, inspector = inspectPublicPool, forensicReaders = createPublicForensicReaders(), now = Date.now, clientOrigin = null, marketPanels = null, extraReadLimit = 8, rugcheckReader = null, sharedRugCache = globalThis.caches?.default, sharedReportCache = globalThis.caches?.default } = {}) {
+export function createPublicResearchApi({ researcher = researchPublic, inspector = inspectPublicPool, forensicReaders = createPublicForensicReaders(), now = Date.now, clientOrigin = null, marketPanels = null, extraReadLimit = 8, rugcheckReader = null, historicalMigrationReader = null, sharedRugCache = globalThis.caches?.default, sharedReportCache = globalThis.caches?.default, sharedMigrationCache = globalThis.caches?.default } = {}) {
   const panelCache = new Map();
-  const reports = new Map(), reportVersions = new Map(), pools = new Map(), pending = new Map(), contexts = new Map(), migrations = new Map(), verifications = new Map();
+  const reports = new Map(), reportVersions = new Map(), pools = new Map(), pending = new Map(), contexts = new Map(), migrations = new Map(), verifications = new Map(), referenceChecks = new Map();
   const reportKey = (origin, id) => new Request(`${origin}/__mintlens_internal_cache/report-v1/${encodeURIComponent(id)}`);
   const boundReport = async (args, origin) => {
     const valid = entry => entry?.report?.id === args.reportId && entry.report.facts?.address === args.address && Array.isArray(entry.report.facts.pools) && Number.isFinite(entry.at) && now() >= entry.at && now() - entry.at <= 600000;
@@ -32,7 +32,7 @@ export function createPublicResearchApi({ researcher = researchPublic, inspector
   };
   return async function publicApi(request) {
     const url = new URL(request.url);
-    const supplementary = ['/api/context', '/api/migrations', '/api/migration-transaction', '/api/migration-reference', '/api/boosts', '/api/raydium-pool', '/api/raydium-pool-reference', '/api/history', '/api/quotes', '/api/rugcheck'].includes(url.pathname);
+    const supplementary = ['/api/context', '/api/migrations', '/api/migration-transaction', '/api/migration-reference', '/api/migration-reference-live', '/api/boosts', '/api/raydium-pool', '/api/raydium-pool-reference', '/api/history', '/api/quotes', '/api/rugcheck'].includes(url.pathname);
     if (!['/api/research', '/api/pool'].includes(url.pathname) && !supplementary) return null;
     if (request.method !== 'POST') return json({ error: 'Use POST for an explicit lookup.' }, 405, { Allow: 'POST' });
     // Browser-only calls are in-process, with their document origin supplied by
@@ -47,7 +47,7 @@ export function createPublicResearchApi({ researcher = researchPublic, inspector
       finally { await reader.cancel().catch(() => {}); reader.releaseLock(); }
       args = JSON.parse(text);
       const keys = url.pathname === '/api/quotes' ? ['address', 'reportId', 'size'] : url.pathname === '/api/research' ? ['address'] : ['/api/pool', '/api/raydium-pool', '/api/raydium-pool-reference', '/api/history'].includes(url.pathname) ? ['address', 'poolAddress', 'reportId']
-        : ['/api/migration-transaction', '/api/migration-reference'].includes(url.pathname) ? ['address', 'reportId', 'signature'] : ['address', 'reportId'];
+        : ['/api/migration-transaction', '/api/migration-reference', '/api/migration-reference-live'].includes(url.pathname) ? ['address', 'reportId', 'signature'] : ['address', 'reportId'];
       if (!args || Array.isArray(args) || Object.keys(args).length !== keys.length || keys.some(k => typeof args[k] !== 'string')) throw new Error();
       mintAddress(args.address); if (args.poolAddress) mintAddress(args.poolAddress);
     } catch { return json({ error: 'Enter a complete Solana mint address. Only the requested lookup fields are accepted.' }, 400); }
@@ -96,12 +96,39 @@ export function createPublicResearchApi({ researcher = researchPublic, inspector
           return json({ error: history ? 'Price history is unavailable for this checked pool. No candles were fabricated.' : 'Quote ladder unavailable. No execution prices were fabricated.' }, 503);
         } finally { pending.delete(key); }
       }
-      const isContext = url.pathname === '/api/context', isWindow = url.pathname === '/api/migrations', isReference = url.pathname === '/api/migration-reference', isBoosts = url.pathname === '/api/boosts', isRaydium = ['/api/raydium-pool', '/api/raydium-pool-reference'].includes(url.pathname);
+      const isContext = url.pathname === '/api/context', isWindow = url.pathname === '/api/migrations', isReference = ['/api/migration-reference', '/api/migration-reference-live'].includes(url.pathname), forceLive = url.pathname === '/api/migration-reference-live', isBoosts = url.pathname === '/api/boosts', isRaydium = ['/api/raydium-pool', '/api/raydium-pool-reference'].includes(url.pathname);
+      if (isReference && historicalMigrationReader) {
+        const referenceKey = `${args.address}:${args.signature}`, sharedKey = new Request(`${url.origin}/__mintlens_internal_cache/migration-check-v1/${referenceKey}`);
+        let previous = referenceChecks.get(referenceKey);
+        if (!previous && sharedMigrationCache) { try { const hit = await sharedMigrationCache.match(sharedKey); previous = hit && await hit.json(); } catch {} }
+        if (previous && (previous.address !== args.address || previous.result?.signature !== args.signature || !Number.isFinite(previous.at) || now() < previous.at || now() - previous.at > 3600000)) previous = null;
+        let historical = await historicalMigrationReader(args.address, args.signature);
+        if (historical && (!historical.instructionVerified || historical.transactionSucceeded !== true || historical.signature !== args.signature || !historical.instructions?.some(i => i.mint === args.address && typeof i.poolAddress === 'string'))) historical = null;
+        const conflicting = value => value && !['unavailable','not_found'].includes(value.status) && value.instructionVerified !== true;
+        const conflict = conflicting(previous?.result);
+        if (!forceLive && (historical || conflict)) return json({ result: conflict ? { ...previous.result, historicalReceiptConflict: true } : historical, cached: true, providerReads: 0 });
+        if (forceLive && historical) {
+          const key = `live-reference:${referenceKey}`;
+          if (pending.has(key)) { try { return json({ ...await pending.get(key), providerReads: 0 }); } catch { return json({ error: 'Live transaction recheck unavailable.' }, 503); } }
+          if (!take(2, true)) return json({ error: 'Live RPC read budget is busy; the historical receipt remains available.' }, 429, { 'Retry-After': '60' });
+          const job = (async () => {
+            let live;
+            try { live = await forensicReaders.verifyMigration(args.address, { signature: args.signature, transactionUrl: `https://explorer.solana.com/tx/${args.signature}`, provenance: 'submitted_reference' }); }
+            catch { live = { status: 'unavailable', signature: args.signature, instructionVerified: false, detail: 'Live RPC transport unavailable.' }; }
+            if (live.instructionVerified === true && (live.transactionSucceeded !== true || live.signature !== args.signature || !live.instructions?.some(i => i.mint === args.address && historical.instructions.some(h => h.poolAddress === i.poolAddress)))) live = { ...live, status: 'identity_mismatch', instructionVerified: false, detail: 'Live verification did not match the saved mint, signature and destination.' };
+            const absent = ['unavailable','not_found'].includes(live.status);
+            if (!absent) { previous = { address: args.address, at: now(), result: live }; referenceChecks.set(referenceKey, previous); trim(referenceChecks); if (sharedMigrationCache) { try { await sharedMigrationCache.put(sharedKey, Response.json(previous, { headers: { 'Cache-Control': 'public, max-age=3600' } })); } catch {} } }
+            const fallback = absent && !conflicting(previous?.result);
+            return { result: fallback ? { ...historical, liveCheck: { status: live.status, checkedAt: new Date(now()).toISOString(), source: live.source, transportAttempts: live.transportAttempts }, detail: historical.detail + ' The latest live RPC attempt did not return usable history; the original receipt timestamp is unchanged.' } : { ...live, verificationBasis: 'live_rpc', ...(conflicting(live) ? { historicalReceiptConflict: true } : {}) }, cached: !!fallback, providerReads: live.transportAttempts?.length ?? 2 };
+          })(); pending.set(key, job);
+          try { return json(await job); } finally { pending.delete(key); }
+        }
+      }
       if (url.pathname === '/api/raydium-pool' && !entry.report.facts.pools.some(pool => pool.address === args.poolAddress && pool.dex === 'raydium')) return json({ error: 'Select a Raydium AMM v4 pool from this mint’s returned CoinGecko sample.' }, 409);
       const map = isContext ? contexts : isWindow ? migrations : verifications;
       const key = `${url.pathname}:${args.reportId}${args.signature ? ':' + args.signature : ''}${args.poolAddress ? ':' + args.poolAddress : ''}`;
       const cached = map.get(key);
-      if (cached && now() - cached.at < (isWindow ? 600000 : 120000)) return json({ result: cached.result, cached: true, providerReads: 0 });
+      if (!forceLive && cached && now() - cached.at < (isWindow ? 600000 : 120000)) return json({ result: cached.result, cached: true, providerReads: 0 });
       let record;
       if (isReference) record = { signature: args.signature, transactionUrl: `https://explorer.solana.com/tx/${args.signature}`, provenance: 'submitted_reference' };
       else if (url.pathname === '/api/migration-transaction') {
@@ -113,7 +140,7 @@ export function createPublicResearchApi({ researcher = researchPublic, inspector
         catch { return json({ error: 'The supplementary evidence check could not finish. No sample data was substituted.' }, 503); }
       }
       if (isWindow && streamActive) return json({ error: 'A migration observation is already in progress. Wait for it to finish.' }, 409);
-      const isVerification = ['/api/migration-transaction', '/api/migration-reference'].includes(url.pathname);
+      const isVerification = ['/api/migration-transaction', '/api/migration-reference', '/api/migration-reference-live'].includes(url.pathname);
       const cost = isContext || isVerification ? 2 : 1;
       if (!take(cost, true)) return json({ error: 'The supplementary-source limit is busy. Try again in a minute. The CoinGecko snapshot remains available.' }, 429, { 'Retry-After': '60' });
       if (isWindow) streamActive = true;

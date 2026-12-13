@@ -4,6 +4,7 @@ import { research, poolObservation } from './core.mjs';
 import { createRugCheckReader } from './rugcheck.mjs';
 import { createMarketPanels } from './market-panels.mjs';
 import { createPublicResearchApi } from './public-api.mjs';
+import { readCapturedMigration } from './migration-receipt.mjs';
 
 export function createServerApi(env = {}, options = {}) {
   const key = env.COINGECKO_PRO_API_KEY;
@@ -14,7 +15,7 @@ export function createServerApi(env = {}, options = {}) {
     }
   }
   const client = new ServerClient(options.fetcher, options);
-  return createPublicResearchApi({ ...options, rugcheckReader: createRugCheckReader(options), extraReadLimit: 36, marketPanels: createMarketPanels({ client, ...options }),
+  return createPublicResearchApi({ ...options, historicalMigrationReader: readCapturedMigration, rugcheckReader: createRugCheckReader(options), extraReadLimit: 36, marketPanels: createMarketPanels({ client, ...options }),
     researcher: address => research(address, { mode: 'live', sourceBackend: key ? 'pro_rest' : 'keyless_geckoterminal_rest', collector: mint => client.collect(mint) }),
     inspector: async (address, pool) => poolObservation(address, pool, await client.get(`/networks/solana/pools/${pool}`)),
   });

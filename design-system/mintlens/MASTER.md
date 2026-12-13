@@ -91,3 +91,10 @@ background updates. Source IDs remain in machine evidence, with readable provide
 labels in the interface. CoinGecko-CDN token emblems use no-referrer requests
 and letter fallbacks. CLMM skew labels are heuristic coverage warnings, never
 fraud, spoofing or tick-range conclusions.
+
+December 13 reliable migration preset: verified history may use a real finalized
+RPC receipt decoded again server-side. Always show Cached finalized receipt and
+the exact original timestamp. A separate Recheck live RPC action reports current
+availability. Missing history cannot erase the dated fact; contradictory returned
+evidence suppresses green. Never label this cached result as a live RPC reading
+or infer present liquidity or safety.
