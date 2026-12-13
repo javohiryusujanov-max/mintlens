@@ -96,7 +96,8 @@ export function createPublicResearchApi({ researcher = researchPublic, inspector
         catch { return json({ error: 'The supplementary evidence check could not finish. No sample data was substituted.' }, 503); }
       }
       if (isWindow && streamActive) return json({ error: 'A migration observation is already in progress. Wait for it to finish.' }, 409);
-      const cost = isContext ? 2 : 1;
+      const isVerification = ['/api/migration-transaction', '/api/migration-reference'].includes(url.pathname);
+      const cost = isContext || isVerification ? 2 : 1;
       if (!take(cost, true)) return json({ error: 'The supplementary-source limit is busy. Try again in a minute. The CoinGecko snapshot remains available.' }, 429, { 'Retry-After': '60' });
       if (isWindow) streamActive = true;
       const job = (async () => {
@@ -104,10 +105,11 @@ export function createPublicResearchApi({ researcher = researchPublic, inspector
           : isBoosts ? forensicReaders.boosts(args.address) : isRaydium ? forensicReaders.raydiumPool(args.address, args.poolAddress) : forensicReaders.verifyMigration(args.address, record));
         if (isReference) result.referenceProvenance = 'submitted_reference';
         if (url.pathname === '/api/raydium-pool-reference') result.poolProvenance = 'submitted_pool_reference';
-        map.set(key, { at: now(), result }); trim(map); return result;
+        const unavailable = result.status === 'unavailable' || isContext && [result.account?.status, result.promotions?.status].includes('unavailable');
+        if (!unavailable) { map.set(key, { at: now(), result }); trim(map); } return result;
       })();
       pending.set(key, job);
-      try { return json({ result: await job, cached: false, providerReads: cost }); }
+      try { const result = await job; return json({ result, cached: false, providerReads: isVerification ? result.transportAttempts?.length ?? cost : cost }); }
       catch { return json({ error: 'The supplementary evidence check could not finish. No sample data was substituted.' }, 503); }
       finally { pending.delete(key); if (isWindow) streamActive = false; }
     }

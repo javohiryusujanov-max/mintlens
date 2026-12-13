@@ -66,7 +66,7 @@ Builder Kit recipe.
 | Public source | https://github.com/javohiryusujanov-max/mintlens — current source; updated submission media is still in progress |
 | Public app | https://mintlens-solana-research.redlatte4.chatgpt.site/#explorer |
 | Setup | Node 24+, npm ci, npm test, npm run doctor, npm run dev; blank .env.example included |
-| Latest verified checks | 127 offline tests (including four presentation regressions); public preset lookups/history/quotes/RPC/RugCheck returned HTTP 200; no exposed configured key in release/history scan |
+| Latest verified checks | 130 offline tests (including presentation and RPC resilience regressions); public preset lookups/history/quotes/RPC/RugCheck returned HTTP 200; no exposed configured key in release/history scan |
 | Screenshots | December 12 captures being prepared; replace the older ui-v06 selections |
 | Video | New actual-agent recording being prepared; older 152-second MP4 retained until replacement passes review |
 | Video-platform URL | YouTube/Loom/X upload pending |
@@ -125,3 +125,8 @@ This is separate from the older dated investigation recordings and December 10 p
 The current keyless RugCheck report supplies LP locked percentage, holder-account rows
 and attributed risk flags. Its separate burn percentage remains unreported.
 Use `npm run check:migration` before submitting to check current RPC availability.
+
+Migration transport handles intermittent RPC reads through one fixed official public
+RPC fallback. It preserves source attribution, strict instruction verification and
+request budgets, and does not cache transient unavailability as a completed result.
+The current full offline suite contains 130 tests.

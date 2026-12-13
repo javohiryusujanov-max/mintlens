@@ -115,3 +115,31 @@ test('public research rejects synthetic, replay and zero-source reports instead 
     const body = await response.json(); assert.equal(body.report, undefined); assert.equal(body.code, 'sources_unavailable');
   }
 });
+
+test('migration RPC fails over once, retains the responding source, and still decodes the exact mint and pool', async () => {
+  const calls = [], fixture = transactionFixture({ kind: 'migration_v2' });
+  const readers = createPublicForensicReaders({ now: () => Date.parse(fixture.capturedAt), fetcher: async (url, init) => {
+    calls.push(url); assert.equal(JSON.parse(init.body).method, 'getTransaction'); assert.equal(init.credentials, 'omit');
+    if (url === PUBLIC_RPC) throw new TypeError('Transient network failure');
+    assert.equal(url, 'https://api.mainnet-beta.solana.com'); return Response.json(fixture.payload);
+  } });
+  const result = await readers.verifyMigration(MINT, { signature: TX, transactionUrl: `https://explorer.solana.com/tx/${TX}` });
+  assert.equal(calls.length, 2); assert.equal(result.instructionVerified, true);
+  assert.equal(result.source.provider, 'Solana public RPC'); assert.match(result.source.endpoint, /api\.mainnet-beta\.solana\.com/);
+  assert.equal(result.transportAttempts[0].status, 'unavailable'); assert.equal(result.transportAttempts[1].status, 'returned');
+});
+test('a returned failed transaction cannot be overwritten by a favorable fallback', async () => {
+  const fixture = transactionFixture({ kind: 'migration' }); fixture.payload.result.meta.err = { InstructionError: [0, 'Custom'] }; let calls = 0;
+  const reader = createPublicForensicReaders({ fetcher: async () => { calls++; return Response.json(fixture.payload); } });
+  const result = await reader.verifyMigration(MINT, { signature: TX, transactionUrl: `https://explorer.solana.com/tx/${TX}` });
+  assert.equal(calls, 1); assert.equal(result.instructionVerified, false); assert.equal(result.status, 'transaction_failed');
+});
+test('transient migration failures are not cached and every possible RPC attempt reserves budget', async () => {
+  let calls = 0;
+  const api = createPublicResearchApi({ researcher, forensicReaders: { verifyMigration: async () => {
+    calls++; return { status: 'unavailable', instructionVerified: false, transportAttempts: [{ status: 'unavailable' }, { status: 'unavailable' }] };
+  } } });
+  const report = await start(api), args = { address: MINT, reportId: report.id, signature: TX };
+  for (let i = 0; i < 4; i++) { const response = await api(req('/api/migration-reference', args)); assert.equal(response.status, 200); const body = await response.json(); assert.equal(body.providerReads, 2); assert.equal(body.cached, false); }
+  assert.equal(calls, 4); assert.equal((await api(req('/api/migration-reference', args))).status, 429);
+});

@@ -5,12 +5,13 @@ import { verifyTransaction } from '../src/solana-verification.mjs';
 import { verifyRaydiumPool } from '../src/raydium-verification.mjs';
 
 export const PUBLIC_RPC = 'https://solana-rpc.publicnode.com';
+export const MIGRATION_RPC_FALLBACK = 'https://api.mainnet-beta.solana.com';
 const TOKEN_PROGRAMS = new Set(['TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA', 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb']);
 
 // Browser and Node share these bounded, fixed, read-only requests. No key,
-// alternate provider, retries, model, or sample-data fallback is available.
-async function readJson(endpoint, init, fetcher) {
-  const response = await fetcher(endpoint, { ...init, credentials: 'omit', redirect: 'manual', signal: AbortSignal.timeout(15000) });
+// model or sample-data fallback is available. Migration reads have one fixed public RPC fallback.
+async function readJson(endpoint, init, fetcher, timeoutMs = 15000) {
+  const response = await fetcher(endpoint, { ...init, credentials: 'omit', redirect: 'manual', signal: AbortSignal.timeout(timeoutMs) });
   if (!response.ok) { await response.body?.cancel(); throw new Error(`HTTP ${response.status}`); }
   const reader = response.body?.getReader(); if (!reader) throw new Error('Empty response');
   const parts = []; let size = 0;
@@ -104,13 +105,23 @@ export function createPublicForensicReaders({ fetcher = (url, init) => globalThi
       catch { return { ...unavailable(source), migrationVerified: false }; }
     },
     async verifyMigration(address, record) {
-      const source = { id: 'R2', name: 'Solana RPC migration transaction', endpoint: `${PUBLIC_RPC} · getTransaction (confirmed, json, version <= 0)`, url: record.transactionUrl, capturedAt: captureTime() };
-      try {
-        const payload = await rpc('getTransaction', [record.signature, { encoding: 'json', commitment: 'confirmed', maxSupportedTransactionVersion: 0 }]);
-        if (!validRpc(payload)) throw new Error('Invalid transaction envelope');
-        return await verifyTransaction({ reference: { kind: 'migration', mint: address, signature: record.signature, ...(record.destinationPool ? { poolAddress: record.destinationPool } : {}) },
-          response: { payload, capturedAt: captureTime(), source }, sourceId: 'R2' });
-      } catch { return { ...unavailable(source), instructionVerified: false, signature: record.signature }; }
+      const attempts = []; let missing = null, source;
+      for (const endpoint of [PUBLIC_RPC, MIGRATION_RPC_FALLBACK]) {
+        source = { id: 'R2', name: 'Solana RPC migration transaction', provider: endpoint === PUBLIC_RPC ? 'PublicNode' : 'Solana public RPC', endpoint: endpoint + ' · getTransaction (confirmed, json, version <= 0)', url: record.transactionUrl, capturedAt: captureTime() };
+        try {
+          const payload = await readJson(endpoint, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'getTransaction', params: [record.signature, { encoding: 'json', commitment: 'confirmed', maxSupportedTransactionVersion: 0 }] }) }, fetcher, 8000);
+          if (!validRpc(payload)) throw new Error('Invalid transaction envelope');
+          source.capturedAt = captureTime();
+          attempts.push({ endpoint, status: payload.result === null ? 'not_found' : 'returned' });
+          const result = await verifyTransaction({ reference: { kind: 'migration', mint: address, signature: record.signature, ...(record.destinationPool ? { poolAddress: record.destinationPool } : {}) }, response: { payload, capturedAt: captureTime(), source }, sourceId: 'R2' });
+          // A returned failed or nonmatching transaction is conclusive for this read;
+          // never query another provider to replace it with a favorable verdict.
+          if (payload.result !== null) return { ...result, transportAttempts: attempts };
+          missing = result;
+        } catch { attempts.push({ endpoint, status: 'unavailable' }); }
+      }
+      return missing ? { ...missing, transportAttempts: attempts } : { ...unavailable(source), instructionVerified: false, signature: record.signature, transportAttempts: attempts };
+
     },
   };
 }

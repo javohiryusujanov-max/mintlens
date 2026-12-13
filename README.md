@@ -491,8 +491,9 @@ ring, adjacent source-backed charts and separate forensic cards. Coverage counts
 available responses, never token safety. Unverified migration steps remain neutral.
 Impact bars retain Jupiter's signed values and color their absolute magnitude.
 LP lock and account concentration stay separate; missing fields stay explicit.
-All 123 existing tests and four presentation regressions pass (127 total). Backend,
-calculation and original test source hashes are unchanged.
+All 123 original tests, four presentation regressions and three RPC resilience
+regressions pass (130 total). Core calculations and the pinned instruction decoder
+remain unchanged. Migration transport now has one fixed keyless RPC fallback.
 The screenshots and captioned video linked above show an earlier interface; replacement
 captures and a recording of an actual host-AI investigation are being prepared.
 
@@ -515,3 +516,10 @@ Keyless RugCheck is active through the server proxy. The current migration token
 report returned a matching LP locked reading, twenty token-account rows and creator/risk
 fields. The provider does not supply a distinct burn percentage in that response; the
 interface labels that absence and does not convert LP locking into a burn claim.
+
+Migration RPC reads try PublicNode first and the official Solana public mainnet RPC
+once if the first read fails or has no history. Every returned transaction still passes
+the same decoder and mint/destination checks. A returned failed/nonmatching transaction
+is never replaced by a more favorable provider result. Source receipts identify the
+responding endpoint and preserve attempt statuses. Two reads are reserved against the
+public request budget; transient unavailable results are not cached for two minutes.
