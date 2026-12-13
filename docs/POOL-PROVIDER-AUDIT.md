@@ -20,7 +20,10 @@ report shape, timeout, HTTP failure and transport failure remain distinguishable
 A successful lookup was previously stored only by mint. A later lookup could replace
 its report ID, invalidating an earlier browser even within the intended ten-minute
 binding period. Recent report versions are now retained separately, bounded to 50
-entries. Pool and history reads still require the exact mint and returned pool.
+entries per instance. Sites also retains the sanitized, validated report in the
+shared edge Cache API for ten minutes. This prevents a different stateless Worker
+instance from rejecting a legitimate next request. Cached bindings must still
+match report ID, mint, age and returned pool membership. Pool and history reads still require the exact mint and returned pool.
 After expiry, eviction or server restart, the client performs one coalesced lookup
 refresh and retries the read once. If the pool is absent from the new sample, it
 reports that limitation rather than silently substituting another pool.

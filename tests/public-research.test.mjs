@@ -93,3 +93,13 @@ test('CoinGecko emblems bind included token identity and accept only fixed HTTPS
  assert.ok(found);assert.match((found.baseToken?.address===MINT?found.baseToken:found.quoteToken).imageUrl,/coin-images.coingecko.com/);
  for(const url of ['https://coin-images.coingecko.com.foreign.test/a','http://coin-images.coingecko.com/a','https://user:secret@coin-images.coingecko.com/a','data:image/svg+xml,anything','https://foreign.test/image.png'])assert.equal(tokenImageUrl(url),null);
 });
+
+test('a different server instance loads the validated report binding without trusting client facts',async()=>{
+ let clock=Date.now(),reads=0,researchReads=0;const stored=new Map();const sharedReportCache={match:async req=>stored.get(req.url)?.clone(),put:async(req,res)=>stored.set(req.url,res.clone())};
+ const make=()=>createPublicResearchApi({now:()=>clock,sharedReportCache,researcher:async address=>{researchReads++;return report(address);},inspector:async(address,poolAddress)=>{reads++;return poolObservation(address,poolAddress,{data:pool(poolAddress)});}});
+ const initial=await(await make()(request('/api/research',{address:MINT}))).json();const api=make();const args={address:MINT,poolAddress:POOL_A,reportId:initial.report.id};
+ assert.equal((await api(request('/api/pool',args))).status,200);assert.equal(reads,1);assert.equal(researchReads,1);
+ assert.equal((await make()(request('/api/pool',{...args,poolAddress:POOL_B}))).status,409);assert.equal(reads,1);
+ assert.equal((await make()(request('/api/pool',{...args,reportId:'made-up'}))).status,409);assert.equal(reads,1);
+ clock+=600001;assert.equal((await make()(request('/api/pool',args))).status,409);assert.equal(reads,1);
+});

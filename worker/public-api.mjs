@@ -5,10 +5,17 @@ import { transactionSignature } from '../src/liquidity-events.mjs';
 
 // The public workspace uses fixed keyless onchain REST reads. It has no access to
 // local state, the private Pro key, an AI session, arbitrary tools, or a wallet.
-export function createPublicResearchApi({ researcher = researchPublic, inspector = inspectPublicPool, forensicReaders = createPublicForensicReaders(), now = Date.now, clientOrigin = null, marketPanels = null, extraReadLimit = 8, rugcheckReader = null, sharedRugCache = globalThis.caches?.default } = {}) {
+export function createPublicResearchApi({ researcher = researchPublic, inspector = inspectPublicPool, forensicReaders = createPublicForensicReaders(), now = Date.now, clientOrigin = null, marketPanels = null, extraReadLimit = 8, rugcheckReader = null, sharedRugCache = globalThis.caches?.default, sharedReportCache = globalThis.caches?.default } = {}) {
   const panelCache = new Map();
   const reports = new Map(), reportVersions = new Map(), pools = new Map(), pending = new Map(), contexts = new Map(), migrations = new Map(), verifications = new Map();
-  const boundReport = args => { const entry = reportVersions.get(args.reportId); return entry?.report.facts.address === args.address && now() - entry.at <= 600000 ? entry : null; };
+  const reportKey = (origin, id) => new Request(`${origin}/__mintlens_internal_cache/report-v1/${encodeURIComponent(id)}`);
+  const boundReport = async (args, origin) => {
+    const valid = entry => entry?.report?.id === args.reportId && entry.report.facts?.address === args.address && Array.isArray(entry.report.facts.pools) && Number.isFinite(entry.at) && now() >= entry.at && now() - entry.at <= 600000;
+    const local = reportVersions.get(args.reportId);
+    if (valid(local)) return local;
+    if (sharedReportCache) { try { const response = await sharedReportCache.match(reportKey(origin, args.reportId)); const entry = response && await response.json(); if (valid(entry)) { reportVersions.set(args.reportId, entry); trim(reportVersions); return entry; } } catch {} }
+    return null;
+  };
   let windowStart = now(), reads = 0, extraReads = 0, streamActive = false;
   const json = (value, status = 200, headers = {}) => Response.json(value, { status, headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...headers } });
   const take = (cost, extra = false) => {
@@ -46,7 +53,7 @@ export function createPublicResearchApi({ researcher = researchPublic, inspector
     } catch { return json({ error: 'Enter a complete Solana mint address. Only the requested lookup fields are accepted.' }, 400); }
     if (args.signature !== undefined && !transactionSignature(args.signature)) return json({ error: 'Enter a valid Solana transaction signature encoded as 64-byte base58.' }, 400);
     if (supplementary) {
-      const entry = boundReport(args);
+      const entry = await boundReport(args, url.origin);
       if (!entry) return json({ error: 'This evidence binding expired.', code: 'report_expired' }, 409);
       if (url.pathname === '/api/rugcheck') {
         if (!rugcheckReader) return json({ error: 'RugCheck is available through the hosted server route.' }, 503);
@@ -127,7 +134,7 @@ export function createPublicResearchApi({ researcher = researchPublic, inspector
     const key = isResearch ? `mint:${args.address}` : `pool:${args.address}:${args.poolAddress}`;
     // A pool check must come from a real, recently returned sample.
     if (!isResearch) {
-      const entry = boundReport(args);
+      const entry = await boundReport(args, url.origin);
       if (!entry || !entry.report.facts.pools.some(p => p.address === args.poolAddress)) return json({ error: 'This pool evidence binding expired or the pool is outside its sample.', code: 'report_expired' }, 409);
     }
     const cached = isResearch ? reports.get(args.address) : pools.get(key);
@@ -152,6 +159,10 @@ export function createPublicResearchApi({ researcher = researchPublic, inspector
         const report = { ...original, sources: original.sources.map(({ payload, ...source }) => source) };
         const entry = { report, at: now() }; reports.set(args.address, entry); trim(reports);
         reportVersions.set(report.id, entry); trim(reportVersions);
+        // Persist only the sanitized, server-validated snapshot. A different
+        // stateless Worker instance can bind the next read without trusting
+        // client-supplied facts or weakening mint/pool membership checks.
+        if (sharedReportCache) { try { await sharedReportCache.put(reportKey(url.origin, report.id), Response.json(entry, { headers: { 'Cache-Control': 'public, max-age=600' } })); } catch {} }
         return envelope(report, false);
       }
       const { payload, ...observation } = await inspector(args.address, args.poolAddress);
