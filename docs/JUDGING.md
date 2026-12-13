@@ -9,7 +9,7 @@ trading system, Rust module or particular interface.
 | --- | --- | --- |
 | Useful problem | Exact-mint liquidity investigations distinguish pool samples, reported balances, provider events and unresolved causes. | Target-user demand and measured time savings remain unvalidated; no such claims are made. |
 | CoinGecko data at work | Real token/pool responses drive host-AI follow-ups; public candles and market metrics retain source receipts. | Provider data is not independently audited market truth. |
-| Execution | Persistent queue, CLI and MCP protocol, 123 passing offline tests, clean-source builds and public HTTP 200 preset checks. | Native MintLens MCP activation in this chat is unverified; demonstrated reasoning uses Codex through the CLI. |
+| Execution | Persistent queue, CLI and MCP protocol, 127 passing offline tests, clean-source builds and public HTTP 200 preset checks. | Native MintLens MCP activation in this chat is unverified; demonstrated reasoning uses Codex through the CLI. |
 | Solana integration | Exact identities, confirmed authority reads, dated positive mainnet migrate/migrate_v2 proofs and scoped Raydium AMM v4 account verification. | A historical receipt does not guarantee current RPC history availability or establish token safety. |
 | UX and demonstration | Public source and live explorer with real charts, quotes, RugCheck findings and source coverage. | Refresh screenshots and record/upload a new actual-agent demo; older media shows an earlier build. |
 | Autonomy | The host AI reads evidence, chooses bounded follow-ups and closes a cited memo. | The public explorer itself does not host inference or continuously monitor markets. |

@@ -491,6 +491,12 @@ ring, adjacent source-backed charts and separate forensic cards. Coverage counts
 available responses, never token safety. Unverified migration steps remain neutral.
 Impact bars retain Jupiter's signed values and color their absolute magnitude.
 LP lock and account concentration stay separate; missing fields stay explicit.
-All 123 existing tests pass, and backend/calculation/test source hashes are unchanged.
+All 123 existing tests and four presentation regressions pass (127 total). Backend,
+calculation and original test source hashes are unchanged.
 The screenshots and captioned video linked above show an earlier interface; replacement
 captures and a recording of an actual host-AI investigation are being prepared.
+
+December 13 quality audit: migration cards distinguish not checked, checking, unavailable
+RPC history and verified instructions. The example has a direct transaction-check action.
+Background updates preserve open panels, typed signatures and keyboard focus. The About
+page describes the deployed server proxy and shared cache accurately.

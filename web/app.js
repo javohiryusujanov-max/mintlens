@@ -173,18 +173,18 @@ function renderCaseList() {
   }) : [empty(all.length ? 'No matching investigations' : 'No investigations yet', all.length ? 'Try another search or status.' : 'Create an investigation to start a focused question.')]),
     ...(state.workspace.unreadable ? [notice('Some saved files need attention', `${state.workspace.unreadable} saved records could not be read.`, 'amber')] : []));
 }
-async function copyText(text) {
+async function copyText(text, options = {}) {
   try { await navigator.clipboard.writeText(text); toast('Copied to clipboard.'); }
-  catch { promptDialog(text); }
+  catch { promptDialog(text, options); }
 }
-function promptDialog(text) {
-  const dialog = el('dialog', {}, el('div', { class: 'dialog-heading' }, el('h2', { text: 'Continue in your AI client' })), el('p', { text: 'Copy this prompt into the Codex chat for this project, or a client connected to MintLens MCP.' }));
-  const content = el('textarea', { class: 'prompt-text mono', readOnly: true, value: text, 'aria-label': 'AI client prompt' });
-  dialog.append(content, el('div', { class: 'dialog-actions' }, button('Close', () => dialog.close()), button('Select prompt', () => { content.focus(); content.select(); }, 'primary')));
+function promptDialog(text, { title = 'Copy value', description = 'Clipboard access is unavailable. Select and copy the value below.', label = 'Value to copy' } = {}) {
+  const dialog = el('dialog', {}, el('div', { class: 'dialog-heading' }, el('h2', { text: title })), el('p', { text: description }));
+  const content = el('textarea', { class: 'prompt-text mono', readOnly: true, value: text, 'aria-label': label });
+  dialog.append(content, el('div', { class: 'dialog-actions' }, button('Close', () => dialog.close()), button('Select value', () => { content.focus(); content.select(); }, 'primary')));
   document.body.append(dialog); dialog.addEventListener('close', () => dialog.remove()); dialog.showModal(); content.focus(); content.select();
 }
 async function copyPrompt(id) {
-  try { const prompt = await api(`/api/investigations/${id}/prompt`); await copyText(prompt.text); }
+  try { const prompt = await api(`/api/investigations/${id}/prompt`); await copyText(prompt.text, { title: 'Continue in your AI client', description: 'Copy this prompt into your AI client connected to MintLens.', label: 'AI client prompt' }); }
   catch (error) { toast(error.message); }
 }
 function summaryStat(label, value, note, compact = false) { return el('div', { class: 'summary-stat' }, el('dt', { text: label }), el('dd', { class: compact ? 'compact' : '', text: value }), el('small', { text: note })); }

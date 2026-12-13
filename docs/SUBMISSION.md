@@ -66,7 +66,7 @@ Builder Kit recipe.
 | Public source | https://github.com/javohiryusujanov-max/mintlens — verified release 8edc793; documentation/media refresh in progress |
 | Public app | https://mintlens-solana-research.redlatte4.chatgpt.site/#explorer |
 | Setup | Node 24+, npm ci, npm test, npm run doctor, npm run dev; blank .env.example included |
-| Latest verified checks | 123 offline tests; public preset lookups/history/quotes/RPC/RugCheck returned HTTP 200; no exposed configured key in release/history scan |
+| Latest verified checks | 127 offline tests (including four presentation regressions); public preset lookups/history/quotes/RPC/RugCheck returned HTTP 200; no exposed configured key in release/history scan |
 | Screenshots | December 12 captures being prepared; replace the older ui-v06 selections |
 | Video | New actual-agent recording being prepared; older 152-second MP4 retained until replacement passes review |
 | Video-platform URL | YouTube/Loom/X upload pending |

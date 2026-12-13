@@ -61,3 +61,10 @@ network fees are excluded. Provider HTTP badges appear only when recorded. Recei
 retain exact ISO capture times and copyable original hashes. The header pulses only
 during requests and labels completed observations as snapshots. Skeletons honor reduced
 motion. No provider, cache, math, hash or test logic changed in this presentation pass.
+
+December 13 quality audit: migration states distinguish unrun checks from unavailable
+history. The example offers a direct verification action; other mints focus the
+transaction input. Timelines use compact type and spacing, with coverage limits behind
+a disclosure. Background response updates preserve disclosure states, drafts and focus
+within the same mint. Clipboard fallback dialogs identify a generic value unless the
+content is an AI prompt. About-page transport and cache descriptions match production.
