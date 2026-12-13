@@ -91,7 +91,7 @@ function shell() {
   $('#app').replaceChildren(el('div', { class: 'shell' },
     el('aside', { class: 'sidebar' }, el('a', { href: '#explorer', class: 'brand' }, el('img', { src: '/mark.svg', alt: '', width: '34', height: '34' }), el('strong', { text: 'MintLens' })), el('span', { class: 'brand-sub', text: 'Solana research' }), navigation,
       el('div', { class: 'sidebar-bottom' }, el('a', { href: '#connection', class: 'nav-link', id: 'nav-connection', 'aria-label': 'Settings & help' }, icon('settings'), el('span', { text: 'Settings & help' })), el('div', { class: 'sidebar-provider' }, icon('data', 15), 'CoinGecko onchain data'))),
-    el('div', { class: 'workspace' }, el('header', { class: 'topbar' }, el('div', { class: 'topbar-left' }, el('b', { text: 'Workspace' }), el('span', { class: 'divider' }), el('span', { text: 'Solana mainnet' })),
+    el('div', { class: 'workspace' }, el('header', { class: 'topbar' }, el('div', { class: 'topbar-left' }, el('b', { text: 'Workspace' }), el('span', { class: 'divider' }), el('span', { id: 'terminal-indicator', class: 'terminal-indicator', text: 'SOLANA MAINNET · ON DEMAND', title: 'On-demand evidence snapshots; no continuous market stream.' })),
       el('div', { class: 'topbar-right' }, el('span', { class: 'local-pill', text: hosted ? 'Public workspace' : recorded ? 'Offline examples' : 'Local workspace' }), el('span', { id: 'synced', class: 'small muted', text: '' }), el('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Refresh saved evidence', onClick: () => refresh(true) }, icon('refresh', 18)))),
       el('div', { id: 'connection-error', hidden: true }), el('main', { class: 'main', id: 'main', tabIndex: '-1' }))));
 }

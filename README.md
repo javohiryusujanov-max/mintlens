@@ -23,10 +23,11 @@ or live calls. `npm run dev` opens the full local question-to-AI workflow.
 
 ## Run locally
 
-Install Node.js 24 or newer. The local commands have no npm package dependencies.
+Install Node.js 24 or newer. Install the pinned dependencies before running the app or build tools.
 Run these commands from this project directory:
 
 ```sh
+npm ci
 npm test
 npm run doctor
 npm run check:tools
@@ -55,7 +56,7 @@ Concurrent requests coalesce. Fresh snapshots last two minutes; on an upstream
 failure a successful same-mint snapshot can be retained up to one hour, explicitly
 labeled with its original timestamp. This bounded in-memory cache is per server
 instance and does not survive cold starts. The throttle allows twelve market and
-eight supplementary logical reads per minute per instance, with six concurrent
+thirty-six supplementary logical reads per minute in the hosted server (eight in the generic keyless API), with six concurrent
 jobs; it is not a global durable quota. No sample values replace failed sources.
 Wrapped SOL loads automatically on the first hosted explorer visit. The public
 explorer has no model session; host AI investigations remain a separate workflow.
@@ -482,3 +483,14 @@ NEXT_PUBLIC_/VITE_ variable. The present adapter deliberately accepts neither a 
 RPC URL nor arbitrary methods. No Helius account, paid RPC or wallet is needed.
 Official API references: https://api.rugcheck.xyz/swagger/index.html and
 https://solana.com/developers/docs/rpc/http/getaccountinfo.
+
+### December 13 terminal presentation
+
+The explorer uses a dark obsidian workspace, compact token hero, response coverage
+ring, adjacent source-backed charts and separate forensic cards. Coverage counts
+available responses, never token safety. Unverified migration steps remain neutral.
+Impact bars retain Jupiter's signed values and color their absolute magnitude.
+LP lock and account concentration stay separate; missing fields stay explicit.
+All 123 existing tests pass, and backend/calculation/test source hashes are unchanged.
+The screenshots and captioned video linked above show an earlier interface; replacement
+captures and a recording of an actual host-AI investigation are being prepared.

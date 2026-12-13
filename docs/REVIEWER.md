@@ -2,7 +2,9 @@
 
 The public workspace now has a working **Token explorer**: enter a Solana mint, filter
 and sort returned pools, check a selected pool and inspect Sources. These explicit
-lookups use keyless CoinGecko data and deterministic checks, not hosted AI inference.
+lookups use a same-origin server proxy and deterministic checks, not hosted AI inference.
+The server uses the privately configured complimentary CoinGecko key, or the fixed
+keyless GeckoTerminal transport when no key is configured. The browser receives no key.
 The **Investigations** and **Incident inbox** views contain dated, read-only agent runs.
 For a new AI question, use the local workspace workflow below.
 
@@ -19,9 +21,18 @@ account checks are available separately; neither promises complete historical co
 or proof of a Raydium migration's origin. These public checks use their own bounded request budget;
 they are separate from the host AI's six-request investigation workflow.
 
+The public explorer also includes CoinGecko hourly candles and volume for a selected
+pool, progressively loaded Jupiter V2 route quotes and server-side RugCheck reports.
+Quote prices are indicative; fees and execution-versus-spot differences are separate.
+RugCheck LP percentages are per matching pool, and holder-account concentration can
+include vaults. Missing coverage, unknown burn percentage and provider attribution
+remain visible. The verified December 12 release passed 123 offline tests and live
+checks of all three presets. See README for caching and provider-budget limits.
+
 # Run and inspect MintLens
 
-Use Node.js 24 or newer. No npm dependency installation, wallet or deposit is required.
+Use Node.js 24 or newer and run `npm ci` from the repository root. No wallet or
+deposit is required.
 The live agent uses your existing Codex or compatible AI client, subject to that
 client's availability and usage limits. The repository bundles no model inference.
 

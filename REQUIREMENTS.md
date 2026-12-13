@@ -1,6 +1,9 @@
 # Long Tail AI Agents requirements audit
 
-Full audit December 6; core track requirements and UI expectations rechecked December 8, 2026. Implementation has begun with a working local data/tool foundation; the complete agent and submission are pending. This audit supersedes the Steve Capital challenge requirements for the selected project.
+Full audit December 6; delivery status reconciled December 12, 2026. A working local
+host-AI investigation workflow and public server-proxied research explorer are built
+and published. Documentation/media refresh and final submission remain pending.
+This audit supersedes the earlier Steve Capital challenge requirements.
 
 The full listing, its expanded content, the comment and reply, and all seven hackathon FAQ answers were inspected. All four pages of the API access application, starter guide, reference agent, attribution guide, country restrictions, and relevant platform/API terms were also checked. The signed-in project submission form is still unverified because Submit Now opens authentication.
 
@@ -124,3 +127,21 @@ live token/pool explorer supports the research task, but deterministic market ch
 are not a substitute for showing the AI selecting follow-ups and finishing a task.
 The revised UI moves setup into Settings & help and keeps dated replay distinct from
 live lookups. The original live agent workflow remains client-hosted.
+
+
+## December 12 delivery reconciliation
+
+The public application and GitHub release 8edc793 include CoinGecko history, progressive
+Jupiter quotes, public RPC mint/freeze checks and attributed RugCheck evidence. All
+123 offline checks passed. The configured secret was absent from the reviewed source,
+compiled Worker and reachable Git history. Positive mainnet migrate and migrate_v2
+receipts and a completed host-AI migration investigation were captured on December 10;
+this supersedes older notes saying no positive mainnet demonstration existed. Their
+dates and current RPC limitations remain explicit.
+
+The remaining delivery work is current screenshots, an under-three-minute video on
+YouTube/Loom/X showing actual agent decisions, the tagged X progress post, and signed-
+in inspection/submission of the Earn form. The older video exists but does not show
+the current build. The public explorer is not hosted AI inference; that distinction
+must remain clear in the submission. Rust, Helius, trading and a new model API are not
+track requirements. See docs/SUBMISSION.md for the current package status.

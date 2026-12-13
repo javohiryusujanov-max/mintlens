@@ -1,126 +1,117 @@
-# Submission copy and delivery status
+# MintLens submission package
 
-This is the current delivery package, not an accepted entry.
+Updated December 12, 2026. This is preparation material, not confirmation of an
+accepted entry. The Earn form has not been submitted.
 
 **Title:** MintLens — evidence-grounded Solana liquidity investigations
 
-**Short description:** MintLens helps a Solana researcher investigate a liquidity claim:
-compare identical pools, let an AI client choose relevant follow-ups, inspect supported
-removal records, and save a cited memo with explicit uncertainty.
+**Short description:** A bounded AI investigation workflow for Solana liquidity
+claims, with a live token explorer, source-backed price history, indicative swap
+quotes and attributed forensic evidence.
 
-**Problem and intended user:** a Solana community or research operator needs to check
-whether a reported liquidity change is comparable, what evidence exists, and what can
-honestly be said about it. Changing first-page pool lists and USD valuations can be
-mistaken for capital movements. Target-user usefulness remains a hypothesis; no formal
-user-study or time-saving claim is made.
+## Problem and intended user
 
-**What is distinct:** a persistent question-to-memo workflow, exact pool identity checks,
-matched-sample comparisons, evidence-bound numerical observations, host-AI selection
-reasons, bounded event pages and a revision-checked incident review ledger. Historical
-occurrence, retrieval time, missing coverage and local resolution have separate meanings.
+Solana researchers and community operators need to distinguish reported pool
+balances, changing samples, migration evidence and unsupported explanations. MintLens
+keeps exact mint/pool identities and source receipts attached to its findings. We have
+not measured user time savings or established product demand through a formal study.
 
-**AI role:** the existing Codex or compatible client receives the goal, selects useful
-tools and closes with checked fact IDs. MintLens is the evidence/tool runtime. The UI
-hands a saved question to that client; it does not contain a new model or unattended AI
-service. The demonstrated live route is CLI; native MCP activation in this build chat
-remains unverified despite passing protocol/discovery checks.
+## What the AI actually does
 
-**CoinGecko role:** token information, market and first-page pool responses drive the
-investigation. The selected pool is verified separately. Authenticated liquidity-event
-reads for PumpSwap and Meteora DAMM v2 can add dated provider-reported removals. A free
-keyless snapshot path completed a fresh clean-copy investigation.
+An existing Codex or compatible AI client reads the goal and tool results, chooses
+relevant follow-ups, records its reasons, selects validated fact IDs and closes a cited
+memo. MintLens supplies tools, persistence, identity checks and the six-read/fifteen-
+minute investigation budget. A local browser question is handed to that client through
+the CLI or MCP. The demonstrated route uses Codex with the CLI; stdio MCP discovery
+passes, but native MintLens tool activation in this build chat has not been verified.
 
-**Solana role:** exact Solana mint and pool identities, verified token relationships,
-onchain pool observations and bounded read-only transaction checks. Pinned Pump
-instruction decoders support conditional operation findings; the real historical case
-returned no transaction, so its independent confirmation remains unavailable. No
-funded wallet or signing is required. A positive mainnet decode remains unverified.
+The public explorer performs deterministic, server-proxied research reads. It does
+not run a hosted language model or promise unattended monitoring. The Investigations
+view contains explicitly dated, read-only recordings of actual agent runs.
 
-**New work:** this project began December 6, 2026. The research core, bounded agent tools,
-durable sessions, event normalization, incident lifecycle, local UI, question queue,
-recorded walkthrough, live public token/pool explorer, interface redesign, transaction
-verification, bounded migration observation, promotion context and reviewer checks
-were built during the hackathon period.
+## Data and Solana integration
 
-## Delivery state
+CoinGecko is central: token information, market data, exact pool samples, selected-pool
+verification, hourly OHLCV and supported liquidity-event observations provide the
+research evidence. The explorer also shows read-only Jupiter V2 route quotes, public
+Solana RPC authorities, RugCheck reports and neutral DEX Screener promotion context.
+All quote sizes use captured input-token USD prices and explicit decimals. Quote
+impact, execution-versus-spot differences and fees are separate.
 
-| Item | State |
+Solana integration includes mint/pool identity checks, confirmed mint-account reads,
+pinned Pump.fun migrate/migrate_v2 decoders and a scoped Raydium AMM v4 pool-account
+check. Positive mainnet migration receipts were captured on December 10; these are
+dated evidence, not guarantees that a public RPC can retrieve the same transaction
+today. Missing RPC history remains missing. No wallet, deposit, signing or swap
+execution is required.
+
+RugCheck LP percentages remain provider-reported, per matching pool. Burn percentage
+and creator ownership percentage are not inferred. Holder accounts can include pool
+vaults. Risk flags are attributed provider findings, not MintLens safety verdicts.
+
+## New work during the hackathon
+
+Work began December 6, 2026: research tools, persistent sessions, browser question
+queue, host-AI follow-ups, event evidence, incident review state, dated walkthroughs,
+transaction decoders, public server proxy, cache fallback, candle charts, progressive
+quote ladder, forensic panels and secret-scanned public source were built during the
+hackathon. The tool and UI implementation is original project work, not a reskinned
+Builder Kit recipe.
+
+## Delivery checklist
+
+| Item | Current status |
 | --- | --- |
-| Participant | Verified Earn profile @jeffrey-loyal-25 |
-| Public repository | Published: https://github.com/javohiryusujanov-max/mintlens — complete 120-file source, tests and reviewer assets; anonymous clone verified |
-| App/demo URL | Public: https://mintlens-solana-research.redlatte4.chatgpt.site |
-| Video, at most three minutes | Captioned 2:32 MP4 at docs/mintlens-demo.mp4; verified H.264, 900×1200; hosted file included; YouTube/Loom/X upload still pending |
-| Screenshots | Four selected current captures under docs/ui-v06 |
-| README and blank .env.example | Present |
-| Reproduction | Doctor discovers 15 tools; offline integrity suite, clean-copy keyless proof and local browser checks; v0.7 evidence in evidence/capabilities/supplemental-v07.json |
-| Progress post | Draft below; not sent; user's X identity unverified |
-| Final form and submission | Still needs signed-in inspection; nothing submitted |
+| Participant | Earn profile @jeffrey-loyal-25 |
+| Public source | https://github.com/javohiryusujanov-max/mintlens — verified release 8edc793; documentation/media refresh in progress |
+| Public app | https://mintlens-solana-research.redlatte4.chatgpt.site/#explorer |
+| Setup | Node 24+, npm ci, npm test, npm run doctor, npm run dev; blank .env.example included |
+| Latest verified checks | 123 offline tests; public preset lookups/history/quotes/RPC/RugCheck returned HTTP 200; no exposed configured key in release/history scan |
+| Screenshots | December 12 captures being prepared; replace the older ui-v06 selections |
+| Video | New actual-agent recording being prepared; older 152-second MP4 retained until replacement passes review |
+| Video-platform URL | YouTube/Loom/X upload pending |
+| Progress post | Draft below; not posted |
+| Final Earn form | Signed-in inspection and submission pending |
 
-December 9 v0.7 update: the public demo now includes a third completed host-AI case
-with the historical RPC result explicitly marked `not_found`. All 92 offline checks
-pass in both the working project and a sanitized source copy; doctor discovers 15 tools.
-The refreshed source package has 120 reviewed files. The complete implementation
-commit is `7de7dfcd3bd7283cf5b4e49b8af968b6b625e834`; an anonymous HTTPS clone matched
-every reviewed file byte for byte. The existing video remains
-a dated walkthrough of the earlier cases, not a recording of the new transaction check.
+## New demo requirements
 
-## Video sequence
+Keep the edited video under three minutes. Show a real question, the actual host-AI
+pickup, a follow-up chosen after inspecting returned evidence, and the final cited
+memo with uncertainty. Show current explorer charts briefly as supporting tools.
+Retain the recording date, source times and CoinGecko attribution. Do not simulate
+agent typing, invented progress, a successful RPC result or a predetermined verdict.
+Editing may remove waits; any time compression and recorded footage must be labeled.
+Record the actual case ID, provider-read count and final finding after the run.
 
-The silent captioned video uses actual December 8 UI captures of December 7 investigations and keeps the recording label visible.
-It shows original AI selection reasons, with no simulated live typing or agent-progress
-animation. Its verified duration is 152 seconds, below the three-minute limit.
+## Upload copy
 
-| Time | Actual build to show | Message |
-| --- | --- | --- |
-| 0:00–0:18 | Recorded investigation list | A researcher needs to check a liquidity claim. |
-| 0:18–0:44 | USDC case and memo | Compare identical pools separately from changed sample membership. |
-| 0:44–1:04 | AI decisions | The host AI chose a declining matched pool after reading the observations. |
-| 1:04–1:24 | Selected source reference | Inspect endpoint, capture time and response fingerprint behind checked figures. |
-| 1:24–1:48 | Historical PumpSwap case | A dated removal record supports an observation, with explicit causal limits. |
-| 1:48–2:06 | Incident inbox | Occurrence, retrieval and local review states stay separate. |
-| 2:06–2:22 | Local setup/reviewer path | Run the full agent in an existing AI client; a fresh keyless case completed in four reads. |
-| 2:22–2:32 | Limits and conclusion | No broad user-validation or unattended-service claim. |
+**Title:** MintLens — an actual AI investigation with CoinGecko and Solana evidence
 
-## Video upload copy
+**Description draft:** MintLens gives an existing AI client bounded research tools.
+This recording shows the client inspecting real Solana evidence, choosing a useful
+follow-up and closing a source-cited memo. The public explorer adds CoinGecko candles,
+indicative Jupiter routes, RPC authorities and attributed RugCheck findings. It does
+not run hosted inference, trade or establish token safety. Source capture times and
+missing coverage are preserved. Recording date, case ID and final duration will be
+added after the new clip is verified.
 
-**Title:** MintLens — evidence-grounded Solana liquidity investigations
-
-**File:** `docs/mintlens-demo.mp4` — 152 seconds, silent with captions.
-
-**Suggested visibility:** Unlisted on YouTube, so anyone with the link can watch.
-The actual video-platform upload is still pending.
-
-**Description:**
-
-MintLens helps a Solana researcher investigate a liquidity claim with CoinGecko data.
-The local AI client selects relevant pool checks, and the evidence runtime validates
-identities, enforces query limits and saves a cited memo with explicit uncertainty.
-
-This video shows recorded December 7 investigations in the December 8 interface.
-Provider-reported removals do not establish fraud or explain all net liquidity changes.
-Fresh AI investigations use the local Codex or compatible client workflow. The public
-workspace also provides live keyless token and pool lookups.
-
-App: https://mintlens-solana-research.redlatte4.chatgpt.site
-Data: https://www.coingecko.com/en/api
-Built for the Long Tail AI Agents track. MintLens is independent of CoinGecko.
-
+App: https://mintlens-solana-research.redlatte4.chatgpt.site/#explorer
 Source: https://github.com/javohiryusujanov-max/mintlens
+Data: https://www.coingecko.com/en/api
 
-## Progress-post draft
+## Progress-post draft — not posted
 
-MintLens: a local AI agent for Solana liquidity investigations, plus a live token explorer. CoinGecko data, checked pool identities, cited findings.
-https://mintlens-solana-research.redlatte4.chatgpt.site
+MintLens: a bounded AI workflow for Solana liquidity investigations. Real CoinGecko
+evidence, AI-selected follow-ups and cited findings; live charts and forensic context.
+https://mintlens-solana-research.redlatte4.chatgpt.site/#explorer
 @coingecko_api @superteam
 
-This draft has not been posted. Publishing it requires the user's explicit instruction.
+## Remaining delivery actions
 
-## Next delivery steps
+1. Finish the current screenshots and new actual-agent video; verify its duration and
+   viewability, then upload to YouTube, Loom or X.
+2. Publish the reviewed X progress post with the required tags when explicitly authorized.
+3. Inspect the signed-in Earn form, reconcile every field, review the links and submit
+   the single AI Agents entry when authorized.
 
-1. Upload the prepared video to YouTube, Loom or X and verify link access.
-2. Publish the reviewed progress post with the required sponsor tags.
-3. Inspect the signed-in Earn submission form, prepare every field, review all links,
-   and submit the final entry.
-
-The source publication gate is complete. Private environment files, raw provider
-responses and local runtime state are excluded. No contest submission is claimed.
+Submission cutoff: December 15, 2026, 23:59 UTC; December 16, 04:59 in Uzbekistan.

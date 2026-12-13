@@ -1,50 +1,33 @@
-# MintLens quality review — December 9, 2026
+# MintLens quality review — December 12, 2026
 
-The listing asks for useful work, meaningful CoinGecko data use, reproducible execution,
-Solana relevance and clear UX/demo presentation. This track particularly asks whether
-the agent acts reliably and grounds its answers. It prescribes no particular dashboard
-layout and publishes no scoring weights. [Published judging criteria](https://superteam.fun/earn/listing/long-tail-ai-agents-with-coingecko-data).
+The official criteria are usefulness, meaningful CoinGecko use, reproducible execution,
+Solana relevance and clear presentation. The AI Agents track emphasizes reliable,
+data-grounded agent behavior; it does not prescribe a chart library, hosted model,
+trading system, Rust module or particular interface.
 
-| Criterion | Evidence now | Remaining limit or delivery work |
+| Criterion | Current evidence | Remaining work or limitation |
 | --- | --- | --- |
-| Useful problem | Exact-mint liquidity investigations; matched-pool comparison separates sample membership from reported reserve changes; dated removal records have a deduplicated review inbox. | Target-user demand and time saved remain hypotheses. Formal user observation is deferred by the owner. |
-| Data drives decisions | Real CoinGecko responses changed which pool the host AI selected. Quantitative memo observations come from a checked fact registry and cite sources. | Provider values are not independently confirmed balances. A reported removal cannot explain every net USD change or establish fraud. |
-| Execution | Working local UI, CLI, durable queue, MCP protocol, restart/budget/identity/failure checks. A clean copy without the private key completed a fresh keyless investigation. | The actual reasoning host was this existing Codex session. Native MCP tool activation in this running chat remains unverified. |
-| Solana integration | Exact mint/pool relationships, bounded transaction checks and pinned Pump instruction decoders. | Real historical RPC returned no transaction. Positive mainnet decoding remains unverified; no signing is used. |
-| UX and demonstration | Working local agent workspace, complete public source and public browser-based live token/pool explorer, with three dated AI cases and revised video. | Video-platform upload, required progress post and final contest submission remain pending. The video shows the earlier cases. |
-| Autonomy | Once given a goal, the host AI selects useful checks and decides when to close. Code enforces identities, allowed findings and six reads/fifteen minutes. | The browser needs a real host-client handoff. There is no standalone hosted model or unattended monitoring service. |
+| Useful problem | Exact-mint liquidity investigations distinguish pool samples, reported balances, provider events and unresolved causes. | Target-user demand and measured time savings remain unvalidated; no such claims are made. |
+| CoinGecko data at work | Real token/pool responses drive host-AI follow-ups; public candles and market metrics retain source receipts. | Provider data is not independently audited market truth. |
+| Execution | Persistent queue, CLI and MCP protocol, 123 passing offline tests, clean-source builds and public HTTP 200 preset checks. | Native MintLens MCP activation in this chat is unverified; demonstrated reasoning uses Codex through the CLI. |
+| Solana integration | Exact identities, confirmed authority reads, dated positive mainnet migrate/migrate_v2 proofs and scoped Raydium AMM v4 account verification. | A historical receipt does not guarantee current RPC history availability or establish token safety. |
+| UX and demonstration | Public source and live explorer with real charts, quotes, RugCheck findings and source coverage. | Refresh screenshots and record/upload a new actual-agent demo; older media shows an earlier build. |
+| Autonomy | The host AI reads evidence, chooses bounded follow-ups and closes a cited memo. | The public explorer itself does not host inference or continuously monitor markets. |
 
-The interface is intentionally restrained. Its job is to let a researcher inspect a
-claim, a chosen check, supporting observations and the unresolved part of the answer.
-A visually complicated page would not supply missing execution evidence. The first
-version's empty starting state did make reviewer access harder; version 0.5 adds a
-guided, dated recording without pretending to perform new AI work.
+## Submission priorities
 
-The original first visit, browser-to-CLI handoff, clean keyless case and synthetic
-integrity tests are different evidence. Keep those distinctions visible in the video.
-Passing tests does not establish commercial demand or predict a prize.
+1. Show an actual new host-AI investigation with its decision reasons, source-linked
+   facts, read budget and honest final finding. Do not substitute a dashboard tour for
+   the AI workflow or simulate typing/progress.
+2. Publish a video no longer than three minutes on YouTube, Loom or X, and include
+   two to four current interface screenshots/GIFs in the README.
+3. Align reviewer/submission notes with the current implementation and dated evidence.
+4. Publish the sponsor-tagged progress post when authorized, inspect the final Earn
+   form, verify every link and submit the single AI Agents entry when authorized.
 
-## Competition review
+The deadline is December 15, 23:59 UTC (December 16, 04:59 Uzbekistan time). No contest
+submission, video-platform upload or X post has been completed. The local video and
+public Site are separate from the required video-platform link.
 
-The December 9 [competition review](COMPETITION.md) records nine pinned source
-revisions, five inspected live interfaces and a dated implementation order. Evidence
-receipts, MCP, RPC and risk rules already appear elsewhere. MintLens's proposed focus
-is the full liquidity-claim investigation, including comparable pool sets, useful
-AI follow-ups, dated event coverage and an inspectable memo. This is positioning,
-not a measured superiority finding. Complete source is now published; the reviewer
-guide describes the fresh agent workflow. The new cross-check correctly preserves
-missing historical RPC coverage; synthetic decoder success is not a positive mainnet
-demonstration. See [v0.7 sources](SOURCES.md). The review preserves the zero-spend constraint
-and deferred user studies.
-
-## Delivery order
-
-1. Complete the reviewer guide, first-visit walkthrough and demo assets from the actual build.
-2. Publish the reviewed source and a judge-accessible demo/video, after required account access is available.
-3. Inspect the signed-in final entry form and reconcile every field with the published requirements.
-4. Target submission by December 14. The confirmed cutoff is December 15 at 23:59 UTC,
-   December 16 at 04:59 in Tashkent; the later local date gives no extra time.
-
-Use remaining days for problems exposed by the review. There is no feature quota or
-reason to add trading, wallets, a new paid model, multi-chain coverage or cosmetic
-complexity. Watchlist polling remains optional. User studies and portfolio work remain deferred.
+Sources: https://superteam.fun/earn/listing/long-tail-ai-agents-with-coingecko-data
+and https://faint-thicket-5vqq.here.now/start/index.html.

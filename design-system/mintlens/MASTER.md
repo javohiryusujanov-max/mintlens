@@ -1,16 +1,16 @@
 # MintLens interface
 
-Revised December 8, 2026 after the user's request for a clean working interface.
+Revised December 13, 2026 after the user's request for a clean working interface.
 The main product is a bounded Solana liquidity investigation agent, not an onboarding
 page. The public site also provides real, read-only token/pool lookups. Saved AI cases
 are dated recordings; a new AI investigation uses the local workspace and host client.
 A deterministic snapshot must never be described as an AI conclusion.
 
-Use a compact charcoal sidebar, pale cool workspace, white evidence panels, restrained
-green actions, subtle borders and system sans-serif type. Retain the MintLens mark.
+Use a compact obsidian workspace and sidebar, elevated dark evidence panels, restrained
+emerald actions, subtle borders and system sans-serif type. Retain the MintLens mark.
 The UI/UX search verified minimal Swiss grid/layout guidance. Its generic sales-page,
 portfolio and futuristic type recommendations do not fit a working research console;
-we do not apply those. This is a task-first application, with no decorative market charts.
+we do not apply those. This is a task-first application, with observed source-backed market charts.
 
 Navigation: Token explorer, Investigations, Incident inbox. Settings & help sits at the
 bottom. The explorer begins with an exact-mint input. Results have four source-linked
@@ -19,8 +19,8 @@ sources. Exports preserve the actual capture. Investigations show questions, pro
 cited findings, source evidence and recorded AI decisions. Setup belongs in expandable
 help sections. Remove repeated instructional banners and marketing sections.
 
-Tokens live in web/styles.css: charcoal #142A31, text #152D35, muted #566B73,
-background #F6F8F8, primary #0B6E54. Base text 16px, controls and labels 14px,
+Tokens live in web/styles.css: canvas #070B0E, card #0F151A, text #E5EDF3,
+muted #9AABB8, borders #1F2A33 and primary accent #10B981. Base text 16px, controls and labels 14px,
 secondary capture metadata 12–13px. Numeric figures use tabular alignment. Controls
 have 44px targets, visible focus and text status. Support reduced motion. Tables may
 scroll in their own containers; the document must fit 375, 768, 1024 and 1440px widths.
@@ -50,3 +50,14 @@ locked percentage, top-token-account concentration, creator raw balance and attr
 creator/insider/risk flags. Each carries source G1 and a capture fingerprint. Missing
 burn percentages and wallet ownership stay explicitly unestablished. Live confirmed
 PublicNode RPC authority readings remain primary; no Helius credential is needed.
+
+December 13 terminal presentation: compact token hero with a response coverage ring
+(available automatic responses / expected responses, never a safety score), equal-width
+chart grid on desktop, independent three-column forensic cards, and mobile stacking.
+LP locking and token-account concentration have separate denominators and meters.
+Unverified migration nodes are neutral. Jupiter colors use absolute impact magnitude,
+with signed figures retained and separately labeled input cost minus output spot value;
+network fees are excluded. Provider HTTP badges appear only when recorded. Receipts
+retain exact ISO capture times and copyable original hashes. The header pulses only
+during requests and labels completed observations as snapshots. Skeletons honor reduced
+motion. No provider, cache, math, hash or test logic changed in this presentation pass.
