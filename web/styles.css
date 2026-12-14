@@ -124,3 +124,31 @@ code,.mono,.metric strong,.quote-row,.capture-time,.schema-field strong,.summary
 @media(max-width:1200px){.source-ribbon{padding:10px 26px}}
 @media(max-width:700px){.guide-panel{left:12px;right:12px;grid-template-columns:minmax(0,1fr);max-height:calc(100dvh - 210px)}.guide-tools{padding:18px 12px}.guide-feature{border-left:0;border-top:1px solid var(--line);padding:24px;gap:14px}.guide-feature h2{max-width:none;font-size:1.25rem}.guide-case-path{display:none}.guide-trigger{padding:6px;font-size:.8125rem}.source-ribbon{padding:10px 18px;gap:10px;flex-wrap:wrap}.source-ribbon-label{flex:1}.source-ribbon-window{order:3;flex-basis:100%}.ribbon-motion{min-height:44px}.source-ribbon-item{min-width:150px}.topbar-right .local-pill{font-size:.6875rem;padding:3px 5px}.topbar-left,.topbar-right{gap:6px}.topbar{gap:6px}}
 @media(prefers-reduced-motion:reduce){.source-ribbon-track{animation:none;width:auto}.source-ribbon-group{flex-wrap:wrap;gap:12px;padding:0}.source-ribbon-group[aria-hidden=true],.ribbon-motion{display:none}.source-ribbon-window{mask-image:none}.source-ribbon-item{min-width:0}.guide-trigger svg{transition:none}}
+
+/* A report has one active task view; technical readings open on demand. */
+.terminal-hero{grid-template-columns:minmax(0,1fr)}
+.terminal-hero .metrics-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.report-navigation{display:flex;gap:6px;border-bottom:1px solid var(--line);margin:26px 0 22px;padding-bottom:8px;overflow-x:auto}
+.report-section-button{border:1px solid transparent;border-radius:8px;background:transparent;color:var(--muted);padding:10px 16px;min-height:46px;font-weight:550;font-size:.875rem;white-space:nowrap}
+.report-section-button:hover{background:var(--card);color:var(--ink)}
+.report-section-button[aria-pressed=true]{background:#102b23;border-color:#24533f;color:var(--mint)}
+.report-view{min-width:0}.view-intro{font-size:.875rem;max-width:76ch;margin-bottom:20px}
+.report-check-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:16px;margin-bottom:22px}
+.report-disclosure{min-width:0;overflow:hidden}.report-disclosure>summary{padding:22px 24px;min-height:94px;list-style:none;position:relative;display:flex;flex-direction:column;gap:7px;padding-right:54px}
+.report-disclosure>summary::-webkit-details-marker{display:none}
+.report-disclosure>summary::after{content:'+';position:absolute;right:22px;top:23px;color:var(--mint);font-size:1.2rem}
+.report-disclosure[open]>summary::after{content:'−'}
+.report-disclosure>summary strong{font-size:.9375rem;font-weight:600;line-height:1.45}.report-disclosure>summary>span{font-size:.8125rem;color:var(--muted);line-height:1.6}
+.report-disclosure-body{padding:0 24px 24px;min-width:0}.report-disclosure-body>.card{border:0;background:transparent;padding:0;box-shadow:none}.report-disclosure-body .schema-card-heading{display:none}
+.report-disclosure-body .rugcheck-panel,.report-disclosure-body .rugcheck-card{padding:0;border:0;background:transparent}
+.report-disclosure-body .coverage-gauge{max-width:270px;padding:16px 0}
+.report-view>.schema-card{padding:24px;max-width:100%}.report-view>.schema-card .receipt-index{margin-top:15px}
+.report-view>.report-disclosure{margin-top:18px}.pool-list-heading{justify-content:space-between;padding:18px 20px}.pool-list-heading h2{font-size:1rem}
+.overview-market-charts{margin-top:22px}.overview-market-charts>.market-panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+.report-view .evidence-brief{margin-top:0}.sidebar-advanced{padding:20px 12px;color:#aec6cb;font-size:.8125rem}.sidebar-advanced>summary{min-height:44px;display:flex;align-items:center;gap:8px}.sidebar-advanced>summary::before{content:'+';color:var(--mint)}.sidebar-advanced[open]>summary::before{content:'−'}.sidebar-advanced .nav-link{margin:5px -10px 0;font-size:.8125rem}
+@media(max-width:1100px){.overview-market-charts>.market-panels{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:950px){.sidebar-advanced{display:none}.terminal-hero .metrics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.navigation.public-navigation{grid-template-columns:repeat(2,minmax(0,1fr))}.report-navigation{gap:3px;margin:20px 0 18px}.report-section-button{padding:10px 12px;font-size:.8125rem}.report-check-grid{grid-template-columns:minmax(0,1fr);gap:12px}.report-disclosure>summary{padding:18px 45px 18px 18px;min-height:88px}.report-disclosure-body{padding:0 18px 18px}.report-view>.schema-card{padding:18px}.terminal-hero .metrics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.overview-market-charts>.market-panels{gap:16px}.report-view .receipt-index summary{gap:7px;flex-wrap:wrap}}
+.public-navigation .nav-link{gap:8px;padding-inline:10px}.public-navigation .nav-link>span:not(.nav-count){white-space:nowrap;font-size:.8125rem}
+.more-presets>summary{font-size:.8125rem;color:var(--muted);min-height:44px;display:flex;align-items:center;gap:8px}.more-presets>summary::before{content:'+'}.more-presets[open]>summary::before{content:'−'}.more-presets>.evidence-presets{margin-top:0}
+@media(max-width:700px){.topbar-left{min-width:0;flex:1}.topbar-left #terminal-indicator,.topbar-left>.divider{display:none}.topbar-right{flex-shrink:0}.report-section-button{padding-inline:7px}.report-navigation{max-width:100%}}

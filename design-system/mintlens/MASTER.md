@@ -142,3 +142,17 @@ or endorsement list. Motion has a pause/resume control, pauses on hover/focus an
 becomes a static wrapping list under reduced motion. Duplicated decorative items
 are hidden from assistive technology. Desktop panel columns stack and scroll within
 the viewport on narrow screens. No provider reads, report math or receipts change.
+
+December 14 report simplification: public primary navigation is Token explorer and
+AI case studies. Recorded alerts live under Advanced examples and the guide. The
+source marquee and repeated AI instruction banner no longer occupy every page.
+Each report has one active view: Overview, Pools & charts, Checks, Sources. The hero
+shows four measured figures; coverage and extra market details are expandable.
+Checks use plain research questions with collapsed provider details. Sources has
+one receipt index, with raw endpoints, exact timestamps and hashes on expansion.
+Source links switch to Sources and open the correct original receipt. No provider
+calls, cache rules, prices, quote math, migration checks or fingerprint scopes change.
+AI case studies retain their original questions and decisions, with simpler display
+titles and one set of controls for Why the AI checked, Evidence and Conclusion.
+Focused UI/UX searches found no matching progressive-disclosure guidance; this
+reorganization follows the user's screenshots and existing task-first design rules.

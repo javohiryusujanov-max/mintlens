@@ -108,8 +108,8 @@ function workspaceGuide() {
   guide.append(trigger, el('div', { class: 'guide-panel', id: 'workspace-guide-panel' },
     el('nav', { class: 'guide-tools', 'aria-label': 'Explore MintLens' }, el('p', { class: 'eyebrow', text: 'What do you want to check?' }),
       link('#explorer', 'lens', 'Inspect a token', 'Compare pools, price history, indicative buy quotes and source evidence.'),
-      link('#investigations', 'cases', 'Follow the AI investigation', recorded ? 'Read original questions, agent decisions and source-cited memos.' : 'Queue a research question and follow the host AI’s evidence checks.'),
-      link('#incidents', 'inbox', 'Review the incident inbox', recorded ? 'Browse dated example alerts and their unresolved evidence.' : 'Review saved liquidity alerts and their evidence.'),
+      link('#investigations', 'cases', recorded ? 'AI case studies' : 'Investigations', recorded ? 'See what the AI checked, why it checked it and what it concluded.' : 'Queue a research question and follow the host AI’s evidence checks.'),
+      link('#incidents', 'inbox', recorded ? 'Recorded alert example' : 'Incident inbox', recorded ? 'Advanced example: inspect a saved liquidity alert and its review.' : 'Review saved liquidity alerts and their evidence.'),
       link('#connection', 'plug', 'Setup & help', 'Understand the data, coverage limits and local agent workflow.'),
       el('a', { class: 'guide-about', href: '/about.html', text: 'About MintLens and its evidence' })),
     el('aside', { class: 'guide-feature', 'aria-label': 'Featured recorded investigation' },
@@ -124,43 +124,26 @@ function workspaceGuide() {
   });
   return guide;
 }
-function sourceRibbon() {
-  const sources = [
-    ['CoinGecko API', 'Market data & candles'], ['Jupiter', 'Indicative buy quotes'],
-    ['Solana RPC', 'Accounts & transactions'], ['RugCheck', 'Provider risk report'], ['DEX Screener', 'Promotion order context'],
-  ];
-  const group = duplicate => el('div', { class: 'source-ribbon-group', ...(duplicate ? { 'aria-hidden': 'true' } : { role: 'list', 'aria-label': 'Report data sources' }) },
-    ...sources.map(([name, role]) => el('div', { class: 'source-ribbon-item', ...(duplicate ? {} : { role: 'listitem' }) }, el('strong', { text: name }), el('span', { text: role }))));
-  const track = el('div', { class: 'source-ribbon-track' }, group(false), group(true));
-  const control = button('Pause motion', () => {
-    const paused = ribbon.classList.toggle('is-paused');
-    control.textContent = paused ? 'Resume motion' : 'Pause motion';
-    control.setAttribute('aria-pressed', String(paused));
-  }, 'ribbon-motion');
-  control.setAttribute('aria-pressed', 'false');
-  const ribbon = el('section', { class: 'source-ribbon', 'aria-label': 'Data source guide' },
-    el('div', { class: 'source-ribbon-label' }, el('strong', { text: 'Source guide' }), el('span', { text: 'Availability in each report' })),
-    el('div', { class: 'source-ribbon-window' }, track), control);
-  return ribbon;
-}
 function shell() {
-  const navigation = el('nav', { class: 'navigation', 'aria-label': 'Workspace' });
-  for (const [route, name, glyph] of [['explorer', 'Token explorer', 'lens'], ['investigations', 'Investigations', 'cases'], ['incidents', 'Incident inbox', 'inbox']]) {
+  const navigation = el('nav', { class: 'navigation' + (recorded ? ' public-navigation' : ''), 'aria-label': 'Workspace' });
+  const routes = [['explorer', 'Token explorer', 'lens'], ['investigations', recorded ? 'AI case studies' : 'Investigations', 'cases'], ...(!recorded ? [['incidents', 'Incident inbox', 'inbox']] : [])];
+  for (const [route, name, glyph] of routes) {
     navigation.append(el('a', { href: `#${route}`, class: 'nav-link', id: `nav-${route}` }, icon(glyph), el('span', { text: name }), route === 'explorer' ? null : el('span', { class: 'nav-count', id: `count-${route}`, text: '0' })));
   }
   $('#app').replaceChildren(el('div', { class: 'shell' },
     el('aside', { class: 'sidebar' }, el('a', { href: '#explorer', class: 'brand' }, el('img', { src: '/mark.svg', alt: '', width: '34', height: '34' }), el('strong', { text: 'MintLens' })), el('span', { class: 'brand-sub', text: 'Solana research' }), navigation,
+      recorded ? el('details', { class: 'sidebar-advanced' }, el('summary', { text: 'Advanced examples' }), el('a', { href: '#incidents', class: 'nav-link', id: 'nav-incidents' }, icon('inbox'), el('span', { text: 'Recorded alerts' }), el('span', { class: 'nav-count', id: 'count-incidents', text: '0' }))) : null,
       el('div', { class: 'sidebar-bottom' }, el('a', { href: '#connection', class: 'nav-link', id: 'nav-connection', 'aria-label': 'Settings & help' }, icon('settings'), el('span', { text: 'Settings & help' })), el('div', { class: 'sidebar-provider' }, icon('data', 15), 'CoinGecko onchain data'))),
     el('div', { class: 'workspace' }, el('header', { class: 'topbar' }, el('div', { class: 'topbar-left' }, workspaceGuide(), el('span', { class: 'divider' }), el('span', { id: 'terminal-indicator', class: 'terminal-indicator', text: 'SOLANA MAINNET · ON DEMAND', title: 'On-demand evidence snapshots; no continuous market stream.' })),
       el('div', { class: 'topbar-right' }, el('span', { class: 'local-pill', text: hosted ? 'Public workspace' : recorded ? 'Offline examples' : 'Local workspace' }), el('span', { id: 'synced', class: 'small muted', text: '' }), el('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Refresh saved evidence', onClick: () => refresh(true) }, icon('refresh', 18)))),
-      sourceRibbon(), el('div', { id: 'connection-error', hidden: true }), el('main', { class: 'main', id: 'main', tabIndex: '-1' }))));
+      el('div', { id: 'connection-error', hidden: true }), el('main', { class: 'main', id: 'main', tabIndex: '-1' }))));
 }
 function updateCounts() {
   $('#count-investigations').textContent = state.workspace.investigations.length;
   $('#count-incidents').textContent = state.workspace.incidents.incidents.filter(item => ['open', 'needs_review'].includes(item.status)).length;
   for (const route of ['explorer', 'investigations', 'incidents', 'connection']) {
     const current = state.route.startsWith('case/') ? 'investigations' : state.route;
-    if (route === current) $(`#nav-${route}`).setAttribute('aria-current', 'page'); else $(`#nav-${route}`).removeAttribute('aria-current');
+    if (route === current) { $(`#nav-${route}`).setAttribute('aria-current', 'page'); const group = $(`#nav-${route}`).closest('details'); if (group) group.open = true; } else $(`#nav-${route}`).removeAttribute('aria-current');
   }
 }
 const statusBadge = run => run.status === 'completed' ? pill('Memo ready', 'green') : run.status === 'queued' ? pill('Waiting for AI', 'amber')
@@ -209,17 +192,23 @@ function renderHome() {
   $('.toolbar select').value = state.filter; renderCaseList();
 }
 function caseToolbar() {
-  return el('div', { class: 'toolbar case-toolbar' }, el('input', { type: 'search', value: state.search, placeholder: 'Search by question or mint', 'aria-label': 'Search investigations', onInput: event => { state.search = event.target.value; renderCaseList(); } }),
-    el('select', { 'aria-label': 'Filter investigations', onChange: event => { state.filter = event.target.value; renderCaseList(); } }, ...[['all', 'All investigations'], ['waiting', 'Needs AI review'], ['completed', 'Memo ready']].map(([value, text]) => el('option', { value, text }))), el('span', { class: 'small muted', id: 'case-count' }));
+  return el('div', { class: 'toolbar case-toolbar' }, el('input', { type: 'search', value: state.search, placeholder: 'Search by question or mint', 'aria-label': recorded ? 'Search AI case studies' : 'Search investigations', onInput: event => { state.search = event.target.value; renderCaseList(); } }),
+    recorded ? null : el('select', { 'aria-label': 'Filter investigations', onChange: event => { state.filter = event.target.value; renderCaseList(); } }, ...[['all', 'All investigations'], ['waiting', 'Needs AI review'], ['completed', 'Memo ready']].map(([value, text]) => el('option', { value, text }))), el('span', { class: 'small muted', id: 'case-count' }));
 }
 function renderDemoHome() {
-  $('#main').replaceChildren(el('div', { class: 'page-heading' }, el('div', {}, el('p', { class: 'eyebrow', text: 'Workspace / Investigations' }), el('h1', { text: 'Investigations' }), el('p', { class: 'muted', text: 'Recorded agent runs. Original decisions and checked sources.' })), pill(`Recorded · ${date(state.workspace.demo.recordedAt)}`)),
-    el('section', { class: 'card investigation-guide', 'aria-label': 'How the recorded agent workflow works' }, el('h2', { text: 'Follow the question to its evidence' }),
-      el('p', { text: 'Open a case to read the original question, follow the AI’s recorded decisions, inspect its sources and read the cited memo.' }),
-      el('p', { class: 'small muted', text: 'These are dated recordings of real investigations. They do not run a new model or fetch current prices.' })),
+  $('#main').replaceChildren(el('div', { class: 'page-heading' }, el('div', {}, el('h1', { text: 'AI case studies' }), el('p', { class: 'muted', text: 'See what the AI checked and concluded. These are saved runs using dated evidence, not new live analyses.' }))),
     caseToolbar(), el('div', { class: 'case-list', id: 'case-list' }),
     el('div', { class: 'archive-note' }, icon('clock', 16), el('span', { text: 'Saved cases are read-only. New AI investigations run in the local workspace.' }), el('a', { href: '#connection', text: 'Open local workspace' })), footer());
-  $('.toolbar select').value = state.filter; renderCaseList();
+  renderCaseList();
+}
+function caseStudyStory(run) {
+  const original = state.workspace.demo?.stories.find(story => story.id === run.id);
+  const plain = {
+    '3097245a-e160-46c8-9387-a9237c222b51': { title: 'Did USDC liquidity really leave?', description: 'The AI compares matching pools and explains why a changed pool sample cannot prove a withdrawal.' },
+    'd4698f84-ed6d-48f5-ae52-edbe00c10b7e': { title: 'Can this removal report be verified on-chain?', description: 'The AI checks a historical transaction and records what remains unproven when RPC history is unavailable.' },
+    'df35e80a-18b2-44bd-902c-b815ee959591': { title: 'What does a liquidity removal record actually show?', description: 'The AI examines a dated provider record and separates the observed removal from an explanation of the overall liquidity change.' },
+  };
+  return recorded && plain[run.id] ? { ...original, ...plain[run.id] } : original;
 }
 function renderCaseList() {
   if (!$('#case-list')) return;
@@ -228,7 +217,7 @@ function renderCaseList() {
     && `${run.goal} ${run.address}`.toLowerCase().includes(state.search.toLowerCase()));
   $('#case-count').textContent = `${rows.length} ${rows.length === 1 ? 'case' : 'cases'}${state.workspace.omitted ? ` · ${state.workspace.omitted} older omitted` : ''}`;
   $('#case-list').replaceChildren(...(rows.length ? rows.map(run => {
-    const story = state.workspace.demo?.stories.find(story => story.id === run.id);
+    const story = caseStudyStory(run);
     return el('a', { class: 'card case-row', href: `#case/${run.id}` }, el('div', { class: 'case-row-icon' }, icon('file', 22)),
       el('div', { class: 'case-info' }, el('p', { class: 'case-title', text: story?.title ?? run.goal }), story ? el('p', { class: 'case-description', text: story.description }) : null,
         el('div', { class: 'case-meta' }, el('span', { class: 'mono', title: run.address, text: short(run.address) }), timestamp(run.createdAt))),
@@ -264,20 +253,20 @@ function renderCase(run) {
     : !completed ? notice((run.stopReasons ?? []).length ? 'Ready for an honest conclusion' : 'Evidence collected · AI review needed', (run.stopReasons ?? []).length ? 'Further checks have stopped. Your AI client can still read the saved facts and close a memo without making more requests.' : 'Your AI client chooses the next useful check. The page shows saved progress; it does not run a model in the background.') : null;
   const header = el('div', { class: 'page-heading case-heading' },
     el('div', {}, el('div', { class: 'coverage' }, statusBadge(run), pill(queued ? 'Data collection not started' : evidenceMode(run.mode)),
-      (run.eventQueries ?? []).some(query => query.historical) ? pill('Historical event window', 'amber') : null), el('h1', { text: state.workspace.demo?.stories.find(story => story.id === run.id)?.title ?? run.goal }),
+      (run.eventQueries ?? []).some(query => query.historical) ? pill('Historical event window', 'amber') : null), el('h1', { text: caseStudyStory(run)?.title ?? run.goal }),
       recorded ? el('p', { class: 'case-recorded-date', text: `Recorded ${date(run.recordedAt ?? state.workspace.demo.recordedAt)} · Original AI run` }) : null,
       el('div', { class: 'address-line' }, el('code', { text: run.address }), el('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Copy mint address', onClick: () => copyText(run.address) }, icon('copy', 16)))),
     el('div', { class: 'case-actions' }, button('Copy investigation link', () => copyText(new URL(location.pathname + '#case/' + run.id, location.origin).href), '', 'copy'), completed ? el('a', { class: 'btn primary', href: run.result.memoUrl }, icon('file', 16), 'Download memo') : button('Copy Codex prompt', () => copyPrompt(run.id), 'primary', 'copy')));
   const followups = run.decisions?.filter(d => !['goal','finish'].includes(d.kind)).length ?? 0;
   const stages = el('section', { class: 'card investigation-stages', 'aria-label': recorded ? 'Recorded AI investigation workflow' : 'AI investigation workflow' },
     el('div', { class: 'investigation-question' }, el('h2', { text: 'Original research question' }), el('p', { text: run.goal })),
-    el('div', { class: 'investigation-stage-actions' }, ...[['decisions', 'AI decisions', `${followups} recorded follow-up${followups === 1 ? '' : 's'}`], ['evidence', 'Checked evidence', `${run.sources?.length ?? 0} source responses`], ['memo', 'Cited memo', completed ? 'Read the conclusion and limits' : 'Conclusion pending']].map(([tab, label, note]) =>
+    el('div', { class: 'investigation-stage-actions' }, ...[['decisions', 'Why the AI checked', `${followups} recorded follow-up${followups === 1 ? '' : 's'}`], ['evidence', 'Evidence', `${run.sources?.length ?? 0} source responses`], ['memo', 'Conclusion', completed ? 'Read the conclusion and limits' : 'Conclusion pending']].map(([tab, label, note]) =>
       el('button', { type: 'button', class: 'stage-action', 'aria-pressed': String(state.tab === tab), onClick: () => { state.tab = tab; renderCase(run); const panel = $('#case-body'); panel.focus({ preventScroll: true }); panel.scrollIntoView({ block: 'start', behavior: 'instant' }); } }, el('strong', { text: label }), el('span', { class: 'small muted', text: note })))));
   body.tabIndex = -1;
-  root.replaceChildren(el('a', { class: 'btn back', href: '#investigations', text: 'All investigations' }), header, ...(callout ? [callout] : []), stages,
+  root.replaceChildren(el('a', { class: 'btn back', href: '#investigations', text: recorded ? 'All AI case studies' : 'All investigations' }), header, ...(callout ? [callout] : []), stages,
     el('dl', { class: 'card summary-grid' }, summaryStat(recorded ? 'Original provider reads' : 'Provider requests', `${run.providerReads} / ${run.maxProviderReads}`, recorded ? 'Replay uses no new reads' : queued ? 'No requests spent while waiting' : 'Includes event pages, stream sessions and failures'),
       summaryStat('Checked sources', String(run.sources?.length ?? 0), 'Available source responses'), summaryStat(queued ? 'Question saved' : 'Investigation started', date(queued ? run.queuedAt ?? run.createdAt : run.startedAt), timezone, true)),
-    el('div', { class: 'case-grid' }, el('section', { class: 'card' }, tabs, body), timeline(run)), footer());
+    el('div', { class: 'case-grid' }, el('section', { class: 'card' }, recorded ? null : tabs, body), timeline(run)), footer());
   if (state.tab === 'memo') renderMemo(body, run);
   else if (state.tab === 'decisions') renderDecisions(body, run);
   else renderEvidence(body, run);
@@ -446,7 +435,7 @@ function renderConnection() {
   $('#main').replaceChildren(...[heading('Workspace / Settings', 'Settings & help', 'Data access and the AI workspace.', 'settings'),
     el('div', { class: 'settings-grid' }, el('section', { class: 'card card-body' }, el('div', { class: 'section-heading' }, el('h2', { text: 'Data connection' }), pill(hosted ? 'Keyless live lookup' : recorded ? 'Recorded examples' : 'Local workspace', hosted || !recorded ? 'green' : 'neutral')),
       el('dl', { class: 'detail-fields' }, ...[['Network', 'Solana mainnet'], ['Provider', 'CoinGecko'], ['Token explorer', hosted || !recorded ? 'Live snapshots · cached up to 2 minutes' : 'Available on the published site'], ['AI investigations', recorded ? 'Recorded examples; new runs use your local AI client' : 'Existing host client · connection unverified']].map(([key, value]) => el('div', {}, el('dt', { text: key }), el('dd', { text: value })))),
-      el('p', { class: 'small muted', text: 'No wallet or deposit required. The public explorer uses keyless data, with shared rate limits.' })),
+      el('p', { class: 'small muted', text: 'No wallet or deposit required. Public lookups use a server-side proxy; any configured API keys stay on the server.' })),
       el('section', { class: 'card card-body' }, el('h2', { text: 'Local agent' }), el('p', { class: 'field-help', text: 'Your existing Codex or compatible client chooses follow-ups and writes cited conclusions.' }),
         details('Run the workspace', el('p', { text: 'From the project repository, with Node.js 24 or newer:' }), el('pre', {}, el('code', { text: 'npm run doctor\nnpm run dev' })), el('p', { class: 'small muted', text: 'Create an investigation, copy its case prompt, and paste it into the Codex chat working in the project.' })),
         details('Connect MCP tools', el('pre', {}, el('code', { text: 'codex mcp add mintlens -- node "$PWD/scripts/mcp.mjs"' })), el('p', { class: 'small muted', text: 'Reconnect your client and verify the tools appear. Registration alone does not verify activation.' })),
@@ -471,7 +460,7 @@ async function route() {
   try {
     const run = await api(`/api/investigations/${state.route.slice(5)}`);
     if (request === pageRequest) { state.tab = run.status === 'completed' ? 'memo' : 'evidence'; renderCase(run); }
-  } catch (error) { if (request === pageRequest) $('#main').replaceChildren(notice('Could not open this case', error.message, 'error'), el('a', { href: '#investigations', class: 'btn', text: 'All investigations' }), footer()); }
+  } catch (error) { if (request === pageRequest) $('#main').replaceChildren(notice('Could not open this case', error.message, 'error'), el('a', { href: '#investigations', class: 'btn', text: recorded ? 'All AI case studies' : 'All investigations' }), footer()); }
 }
 async function refresh(manual = false) {
   if (document.hidden && !manual) return;
