@@ -46,8 +46,8 @@ market data and coverage. **At a glance** shows an established observation, an u
 check and a useful next action. Expand **All observations & limits** for the complete
 deterministic brief; copying it retains the exact mint, original capture times and
 available fingerprints. This is not an AI conclusion or a safety rating.
-The prominent agent entry opens a genuine dated investigation with its original question,
-recorded AI decisions, checked evidence and cited memo. New AI questions still use the
+The Case studies navigation opens genuine dated investigations with their original
+questions, recorded decisions, checked evidence and cited memos. New AI questions still use the
 local workspace and existing host client; the public page does not run model inference.
 
 **Copy live report link** preserves the exact mint and selected pool in
@@ -68,13 +68,16 @@ CoinGecko Pro key stored only as a hosting secret. Without that configuration th
 server uses fixed public GeckoTerminal endpoints. The local AI tools retain their
 existing MCP or authenticated REST paths. A lookup attempts three logical CoinGecko
 reads, followed by fixed Solana RPC and DEX Screener context reads. An individual
-pool check uses one logical read. Upstream requests retry at most once with bounded
-backoff, so retries can double actual attempts.
+pool check uses one logical read. Hosted CoinGecko requests make at most three attempts with bounded exponential
+backoff, respecting Retry-After. The generic keyless client defaults to two attempts.
 
-Concurrent requests coalesce. Fresh snapshots last two minutes; on an upstream
-failure a successful same-mint snapshot can be retained up to one hour, explicitly
-labeled with its original timestamp. This bounded in-memory cache is per server
-instance and does not survive cold starts. The throttle allows twelve market and
+Concurrent requests coalesce. Hosted market snapshots are fresh for up to five minutes
+(two minutes in the generic keyless API). Shared edge caching indexes sanitized reports
+by mint and report ID across server instances. Upstream failures may retain a successful
+same-mint capture for up to one hour. All five named presets also have genuine bundled
+market and default-pool candle captures, explicitly labeled as archived with original
+timestamps when used as fallback. Availability of the platform cache can vary; bundled
+preset captures survive cold starts. The throttle allows twelve market and
 thirty-six supplementary logical reads per minute in the hosted server (eight in the generic keyless API), with six concurrent
 jobs; it is not a global durable quota. No sample values replace failed sources.
 Wrapped SOL loads automatically on the first hosted explorer visit. The public

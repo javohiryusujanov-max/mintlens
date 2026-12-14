@@ -1,6 +1,6 @@
 # MintLens submission package
 
-Updated December 14, 2026. This is preparation material, not confirmation of an
+Updated December 15, 2026. This is preparation material, not confirmation of an
 accepted entry. The Earn form has not been submitted.
 
 **Title:** MintLens — evidence-grounded Solana liquidity investigations
@@ -26,7 +26,7 @@ the CLI or MCP. The demonstrated route uses Codex with the CLI; stdio MCP discov
 passes, but native MintLens tool activation in this build chat has not been verified.
 
 The public explorer performs deterministic, server-proxied research reads. It does
-not run a hosted language model or promise unattended monitoring. The Investigations
+not run a hosted language model or promise unattended monitoring. The Case studies
 view contains explicitly dated, read-only recordings of actual agent runs.
 
 ## Data and Solana integration
@@ -136,7 +136,7 @@ Public requests never expose server API keys.
 
 The report opens with established and unresolved evidence plus a next useful check.
 The complete brief, provider receipts and plain-language terms remain accessible.
-**Agent investigations** opens original recorded questions, decisions, evidence and
+**Case studies** opens original recorded questions, decisions, evidence and
 memos. New AI work remains client-hosted; the public explorer is rules-based.
 **Copy live report link** retains the exact mint and selected pool but requests current
 evidence on open; **Export snapshot** preserves the dated captured content. A shared
