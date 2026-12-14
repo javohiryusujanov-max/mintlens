@@ -132,3 +132,13 @@ Connection, waiting, stale, stopped, unavailable and completed states stay disti
 No timer changes a market price. A brief highlight reflects a real received value and
 honors reduced motion. Rotating partner logos are not treated as a live data feed.
 Production streaming remains off until the deployment's explicit server flag is set.
+
+December 14 navigation upgrade: the global Explore MintLens disclosure pairs actual
+workspace routes and short task descriptions with a dated USDC AI investigation.
+It opens by click, Enter or Space, closes on Escape with focus restored, and closes
+on outside pointer/focus or route changes. The source guide names five implemented
+providers and their roles; it is not a provider availability indicator, price ticker
+or endorsement list. Motion has a pause/resume control, pauses on hover/focus and
+becomes a static wrapping list under reduced motion. Duplicated decorative items
+are hidden from assistive technology. Desktop panel columns stack and scroll within
+the viewport on narrow screens. No provider reads, report math or receipts change.

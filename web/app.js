@@ -20,6 +20,7 @@ const paths = {
   data: ['M3 4h18v16H3z', 'M3 9h18', 'M9 9v11'],
   plus: ['M12 5v14', 'M5 12h14'],
   settings: ['M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8', 'm9 3 1-1h4l1 3 3 1 3 2v4l-3 2-1 3-2 3h-4l-2-3-3-1-1-2V8l3-2z'],
+  chevron: ['m6 9 6 6 6-6'],
 };
 const icon = (name, size = 20) => {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -98,6 +99,50 @@ function investigationEntry() {
     el('div', { class: 'agent-entry-actions' }, el('a', { class: 'btn primary', href: story ? `#case/${story.id}` : '#investigations' }, icon('cases', 17), story ? 'Open recorded investigation' : 'Open investigations'),
       el('a', { class: 'btn', href: recorded ? '#connection' : '#investigations', text: recorded ? 'Run your own locally' : 'New investigation' })));
 }
+function workspaceGuide() {
+  const guide = el('details', { class: 'workspace-guide', id: 'workspace-guide' });
+  const trigger = el('summary', { class: 'guide-trigger', 'aria-controls': 'workspace-guide-panel' }, 'Explore MintLens', icon('chevron', 15));
+  const close = (focus = false) => { guide.open = false; if (focus) trigger.focus(); };
+  const link = (href, glyph, title, description) => el('a', { href, class: 'guide-link', onClick: () => close() },
+    el('span', { class: 'guide-icon' }, icon(glyph, 21)), el('span', {}, el('strong', { text: title }), el('span', { text: description })));
+  guide.append(trigger, el('div', { class: 'guide-panel', id: 'workspace-guide-panel' },
+    el('nav', { class: 'guide-tools', 'aria-label': 'Explore MintLens' }, el('p', { class: 'eyebrow', text: 'What do you want to check?' }),
+      link('#explorer', 'lens', 'Inspect a token', 'Compare pools, price history, indicative buy quotes and source evidence.'),
+      link('#investigations', 'cases', 'Follow the AI investigation', recorded ? 'Read original questions, agent decisions and source-cited memos.' : 'Queue a research question and follow the host AI’s evidence checks.'),
+      link('#incidents', 'inbox', 'Review the incident inbox', recorded ? 'Browse dated example alerts and their unresolved evidence.' : 'Review saved liquidity alerts and their evidence.'),
+      link('#connection', 'plug', 'Setup & help', 'Understand the data, coverage limits and local agent workflow.'),
+      el('a', { class: 'guide-about', href: '/about.html', text: 'About MintLens and its evidence' })),
+    el('aside', { class: 'guide-feature', 'aria-label': 'Featured recorded investigation' },
+      pill('Recorded AI investigation'),
+      el('div', { class: 'guide-case-path', 'aria-hidden': 'true' }, icon('question', 23), el('span', { text: '→' }), icon('data', 23), el('span', { text: '→' }), icon('file', 23)),
+      el('h2', { text: 'A different pool sample. A different conclusion.' }),
+      el('p', { text: 'Follow a real USDC investigation: the agent checks pool identities before interpreting a change in reported liquidity.' }),
+      el('a', { class: 'btn', href: '#case/3097245a-e160-46c8-9387-a9237c222b51', onClick: () => close() }, 'Follow the investigation'),
+      el('span', { class: 'small muted', text: 'Dated evidence · Original AI decisions · Cited memo' }))));
+  guide.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && guide.open) { event.preventDefault(); close(true); }
+  });
+  return guide;
+}
+function sourceRibbon() {
+  const sources = [
+    ['CoinGecko API', 'Market data & candles'], ['Jupiter', 'Indicative buy quotes'],
+    ['Solana RPC', 'Accounts & transactions'], ['RugCheck', 'Provider risk report'], ['DEX Screener', 'Promotion order context'],
+  ];
+  const group = duplicate => el('div', { class: 'source-ribbon-group', ...(duplicate ? { 'aria-hidden': 'true' } : { role: 'list', 'aria-label': 'Report data sources' }) },
+    ...sources.map(([name, role]) => el('div', { class: 'source-ribbon-item', ...(duplicate ? {} : { role: 'listitem' }) }, el('strong', { text: name }), el('span', { text: role }))));
+  const track = el('div', { class: 'source-ribbon-track' }, group(false), group(true));
+  const control = button('Pause motion', () => {
+    const paused = ribbon.classList.toggle('is-paused');
+    control.textContent = paused ? 'Resume motion' : 'Pause motion';
+    control.setAttribute('aria-pressed', String(paused));
+  }, 'ribbon-motion');
+  control.setAttribute('aria-pressed', 'false');
+  const ribbon = el('section', { class: 'source-ribbon', 'aria-label': 'Data source guide' },
+    el('div', { class: 'source-ribbon-label' }, el('strong', { text: 'Source guide' }), el('span', { text: 'Availability in each report' })),
+    el('div', { class: 'source-ribbon-window' }, track), control);
+  return ribbon;
+}
 function shell() {
   const navigation = el('nav', { class: 'navigation', 'aria-label': 'Workspace' });
   for (const [route, name, glyph] of [['explorer', 'Token explorer', 'lens'], ['investigations', 'Investigations', 'cases'], ['incidents', 'Incident inbox', 'inbox']]) {
@@ -106,9 +151,9 @@ function shell() {
   $('#app').replaceChildren(el('div', { class: 'shell' },
     el('aside', { class: 'sidebar' }, el('a', { href: '#explorer', class: 'brand' }, el('img', { src: '/mark.svg', alt: '', width: '34', height: '34' }), el('strong', { text: 'MintLens' })), el('span', { class: 'brand-sub', text: 'Solana research' }), navigation,
       el('div', { class: 'sidebar-bottom' }, el('a', { href: '#connection', class: 'nav-link', id: 'nav-connection', 'aria-label': 'Settings & help' }, icon('settings'), el('span', { text: 'Settings & help' })), el('div', { class: 'sidebar-provider' }, icon('data', 15), 'CoinGecko onchain data'))),
-    el('div', { class: 'workspace' }, el('header', { class: 'topbar' }, el('div', { class: 'topbar-left' }, el('b', { text: 'Workspace' }), el('span', { class: 'divider' }), el('span', { id: 'terminal-indicator', class: 'terminal-indicator', text: 'SOLANA MAINNET · ON DEMAND', title: 'On-demand evidence snapshots; no continuous market stream.' })),
+    el('div', { class: 'workspace' }, el('header', { class: 'topbar' }, el('div', { class: 'topbar-left' }, workspaceGuide(), el('span', { class: 'divider' }), el('span', { id: 'terminal-indicator', class: 'terminal-indicator', text: 'SOLANA MAINNET · ON DEMAND', title: 'On-demand evidence snapshots; no continuous market stream.' })),
       el('div', { class: 'topbar-right' }, el('span', { class: 'local-pill', text: hosted ? 'Public workspace' : recorded ? 'Offline examples' : 'Local workspace' }), el('span', { id: 'synced', class: 'small muted', text: '' }), el('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Refresh saved evidence', onClick: () => refresh(true) }, icon('refresh', 18)))),
-      el('div', { id: 'connection-error', hidden: true }), el('main', { class: 'main', id: 'main', tabIndex: '-1' }))));
+      sourceRibbon(), el('div', { id: 'connection-error', hidden: true }), el('main', { class: 'main', id: 'main', tabIndex: '-1' }))));
 }
 function updateCounts() {
   $('#count-investigations').textContent = state.workspace.investigations.length;
@@ -409,6 +454,7 @@ function renderConnection() {
     recorded && state.workspace.demo.videoUrl ? el('a', { class: 'btn video-link', href: state.workspace.demo.videoUrl }, icon('file', 18), 'Watch recorded agent walkthrough (2:32)') : null, footer()].filter(Boolean));
 }
 async function route() {
+  const guide = $('#workspace-guide'); if (guide) guide.open = false;
   const request = ++pageRequest;
   const hash = location.hash.slice(1);
   if (hash === 'main') { $('#main').focus(); return; }
@@ -451,3 +497,11 @@ async function boot() {
   } catch (error) { $('#app').replaceChildren(el('main', { class: 'boot', id: 'main' }, notice('The local workspace could not open', error.message, 'error'), button('Try again', boot, 'primary'))); }
 }
 boot();
+document.addEventListener('pointerdown', event => {
+  const guide = $('#workspace-guide');
+  if (guide?.open && !guide.contains(event.target)) guide.open = false;
+});
+document.addEventListener('focusin', event => {
+  const guide = $('#workspace-guide');
+  if (guide?.open && !guide.contains(event.target)) guide.open = false;
+});
