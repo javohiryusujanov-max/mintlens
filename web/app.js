@@ -415,6 +415,7 @@ async function route() {
   const routeName = hash.split('?')[0];
   state.route = /^(explorer|investigations|incidents|connection|case\/[0-9a-f-]{36})$/.test(routeName) ? routeName : (hosted ? 'explorer' : 'investigations');
   updateCounts();
+  if (state.route !== 'explorer') explorer.stopLive();
   if (state.route === 'explorer') { await explorer.open($('#main'), routeName === 'explorer' ? '#' + hash : '#explorer'); return; }
   if (state.route === 'incidents') { renderIncidents(); return; }
   if (state.route === 'connection') { renderConnection(); return; }

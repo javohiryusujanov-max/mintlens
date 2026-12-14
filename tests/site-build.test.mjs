@@ -32,6 +32,9 @@ test('public Worker packages the browser allowlist, preserves recordings and nev
   }
   assert.equal((await worker.fetch(new Request('https://mintlens.test/.env'))).status,404);
   assert.equal((await worker.fetch(new Request('https://mintlens.test/migration-receipt.mjs'))).status,404);
+  assert.equal((await worker.fetch(new Request('https://mintlens.test/live-price.mjs'))).status,404);
+  const liveClient = await worker.fetch(new Request('https://mintlens.test/live-price.js'));
+  assert.equal(liveClient.status,200); assert.doesNotMatch(await liveClient.text(),/stream\.coingecko\.com|COINGECKO_PRO_API_KEY/);
   assert.equal((await worker.fetch(new Request('https://mintlens.test/evidence/capabilities/migration-finalized-rpc-receipt.json'))).status,404);
   assert.equal((await worker.fetch(new Request('https://mintlens.test/api/workspace'))).status,404);
   const record = await (await worker.fetch(new Request('https://mintlens.test/recording.json'))).json();

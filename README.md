@@ -553,3 +553,35 @@ a contradictory returned transaction suppresses green and records a source confl
 The raw receipt is in `evidence/capabilities/migration-finalized-rpc-receipt.json`.
 `npm run capture:migration` captures a new finalized response to ignored local storage
 for review; it never silently replaces the published receipt.
+
+### Optional bounded live price watch
+
+With `MINTLENS_LIVE_PRICE_ENABLED=1` set **only on the server**, and confirmed access
+for the existing CoinGecko key at `stream.coingecko.com`, the explorer offers an
+explicit **Watch live · 30 seconds** action. It subscribes to the exact inspected
+Solana mint through CoinGecko's OnchainSimpleTokenPrice channel. A same-origin POST
+requires a recent matching report binding; no key, provider session ID or raw exception
+enters the browser. The browser asset contains no direct provider WebSocket URL.
+The flag is off by default. Enabling it on a public deployment is a separate operating
+choice because real messages consume the existing API credit allowance.
+
+Each window ends after 30 seconds, 20 matching updates or 80 total incoming frames,
+whichever comes first. The bridge permits at most two concurrent watches and two starts
+per minute **per server instance**. These are not global durable limits. Cancellation,
+leaving the explorer and hidden tabs close the upstream connection; there is no
+automatic reconnect loop. Missing, wrong-mint, stale, future and duplicate frames are
+not invented prices. The UI displays provider and receipt timestamps, and it stops
+marking an old observation fresh when either timestamp ages beyond 15 seconds.
+
+The watch has its own normalized SHA-256 receipt and a recent-update strip. It never
+rewrites the captured market report, OHLCV history, Jupiter reference price or memo.
+Actual changing prices may briefly highlight; no interpolation or simulated ticks are
+used. Numeric values use cyan, terminology lavender, and secondary labels slate;
+statuses retain explicit text and their existing semantic colors.
+
+CoinGecko documents token-price updates as fast as approximately one second for
+active tokens, rather than a delivery guarantee. The December 14 local access and
+browser tests received a matching update; the bounded window did not demonstrate a
+continuous one-second stream. No millisecond price, whole-chain indexer, Helius plan,
+AWS service or trade execution is claimed. See the
+[official price-stream documentation](https://docs.coingecko.com/websocket/onchainsimpletokenprice).

@@ -11,6 +11,7 @@ const uiRoot = fileURLToPath(new URL('../web/', import.meta.url));
 const assets = new Map([['/', ['index.html', 'text/html; charset=utf-8']], ['/app.js', ['app.js', 'text/javascript; charset=utf-8']],
   ['/api.js', ['api.js', 'text/javascript; charset=utf-8']],
   ['/explorer.js', ['explorer.js', 'text/javascript; charset=utf-8']],
+  ['/live-price.js', ['live-price.js', 'text/javascript; charset=utf-8']],
   ['/market-charts.js', ['market-charts.js', 'text/javascript; charset=utf-8']],
   ['/chart-vendor.js', ['../node_modules/lightweight-charts/dist/lightweight-charts.standalone.production.mjs', 'text/javascript; charset=utf-8']],
   ['/styles.css', ['styles.css', 'text/css; charset=utf-8']], ['/mark.svg', ['mark.svg', 'image/svg+xml']]]);
@@ -57,12 +58,17 @@ export function createWebServer({ root, workspace, investigator, access, mode = 
     }
     if (!url.pathname.startsWith('/api/') || url.search) { send(404, { error: 'Route not found.' }); return; }
     if (!['GET', 'POST'].includes(request.method)) { response.setHeader('Allow', 'GET, POST'); send(405, { error: 'Method not allowed.' }); return; }
-    if (['/api/research', '/api/pool', '/api/context', '/api/migrations', '/api/migration-transaction', '/api/migration-reference', '/api/boosts', '/api/raydium-pool', '/api/raydium-pool-reference', '/api/history', '/api/quotes', '/api/rugcheck'].includes(url.pathname)) {
+    if (['/api/research', '/api/pool', '/api/context', '/api/migrations', '/api/migration-transaction', '/api/migration-reference', '/api/boosts', '/api/raydium-pool', '/api/raydium-pool-reference', '/api/history', '/api/quotes', '/api/rugcheck', '/api/live-price'].includes(url.pathname)) {
       if (request.method !== 'POST') { send(405, { error: 'Use POST for an explicit lookup.' }); return; }
       try {
         const args = await bodyJson(request);
         const result = await publicApi(new Request(url, { method: request.method, headers: request.headers, body: JSON.stringify(args) }));
-        send(result.status, await result.json());
+        if (result.headers.get('content-type')?.startsWith('application/x-ndjson')) {
+          response.writeHead(result.status, Object.fromEntries(result.headers)); const reader = result.body.getReader();
+          const cancel = () => reader.cancel().catch(() => {}); response.once('close', cancel);
+          try { for (;;) { const { value, done } = await reader.read(); if (done) break; if (!response.destroyed) response.write(Buffer.from(value)); } }
+          finally { response.removeListener('close', cancel); await reader.cancel().catch(() => {}); reader.releaseLock(); response.end(); }
+        } else send(result.status, await result.json());
       } catch { send(400, { error: 'Send a valid JSON lookup from the MintLens workspace.' }); }
       return;
     }

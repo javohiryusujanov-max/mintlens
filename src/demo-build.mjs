@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { validateRecording } from '../web/api.js';
 
 const projectRoot = fileURLToPath(new URL('..', import.meta.url));
-const names = ['app.js', 'api.js', 'explorer.js', 'market-charts.js', 'styles.css', 'mark.svg', 'about.html'];
+const names = ['app.js', 'api.js', 'explorer.js', 'market-charts.js', 'live-price.js', 'styles.css', 'mark.svg', 'about.html'];
 export async function buildDemo({ root = projectRoot, output = join(root, 'dist') } = {}) {
   // Never package the local server, .env, raw provider payloads, or private state.
   if (resolve(output) !== resolve(root, 'dist')) throw new Error('Demo output must be this project\'s dist directory.');

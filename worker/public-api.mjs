@@ -5,7 +5,7 @@ import { transactionSignature } from '../src/liquidity-events.mjs';
 
 // The public workspace uses fixed keyless onchain REST reads. It has no access to
 // local state, the private Pro key, an AI session, arbitrary tools, or a wallet.
-export function createPublicResearchApi({ researcher = researchPublic, inspector = inspectPublicPool, forensicReaders = createPublicForensicReaders(), now = Date.now, clientOrigin = null, marketPanels = null, extraReadLimit = 8, rugcheckReader = null, historicalMigrationReader = null, sharedRugCache = globalThis.caches?.default, sharedReportCache = globalThis.caches?.default, sharedMigrationCache = globalThis.caches?.default } = {}) {
+export function createPublicResearchApi({ researcher = researchPublic, inspector = inspectPublicPool, forensicReaders = createPublicForensicReaders(), now = Date.now, clientOrigin = null, marketPanels = null, extraReadLimit = 8, rugcheckReader = null, historicalMigrationReader = null, livePriceStream = null, sharedRugCache = globalThis.caches?.default, sharedReportCache = globalThis.caches?.default, sharedMigrationCache = globalThis.caches?.default } = {}) {
   const panelCache = new Map();
   const reports = new Map(), reportVersions = new Map(), pools = new Map(), pending = new Map(), contexts = new Map(), migrations = new Map(), verifications = new Map(), referenceChecks = new Map();
   const reportKey = (origin, id) => new Request(`${origin}/__mintlens_internal_cache/report-v1/${encodeURIComponent(id)}`);
@@ -24,7 +24,7 @@ export function createPublicResearchApi({ researcher = researchPublic, inspector
     if (extra) extraReads += cost; else reads += cost; return true;
   };
   const trim = map => { while (map.size > 50) map.delete(map.keys().next().value); };
-  const envelope = (report, hit, reason = null) => ({ report, cache: { hit, maxAgeSeconds: 120, stale: !!reason, reason, capturedAt: report.completedAt }, providerReads: hit ? 0 : 3, aiGenerated: false });
+  const envelope = (report, hit, reason = null) => ({ report, cache: { hit, maxAgeSeconds: 120, stale: !!reason, reason, capturedAt: report.completedAt }, providerReads: hit ? 0 : 3, aiGenerated: false, capabilities: { livePrice: !!livePriceStream } });
   const fallback = (address, reason) => {
     const entry = reports.get(address);
     if (!entry || now() - entry.at > 3600000) return null;
@@ -32,7 +32,7 @@ export function createPublicResearchApi({ researcher = researchPublic, inspector
   };
   return async function publicApi(request) {
     const url = new URL(request.url);
-    const supplementary = ['/api/context', '/api/migrations', '/api/migration-transaction', '/api/migration-reference', '/api/migration-reference-live', '/api/boosts', '/api/raydium-pool', '/api/raydium-pool-reference', '/api/history', '/api/quotes', '/api/rugcheck'].includes(url.pathname);
+    const supplementary = ['/api/context', '/api/migrations', '/api/migration-transaction', '/api/migration-reference', '/api/migration-reference-live', '/api/boosts', '/api/raydium-pool', '/api/raydium-pool-reference', '/api/history', '/api/quotes', '/api/rugcheck', '/api/live-price'].includes(url.pathname);
     if (!['/api/research', '/api/pool'].includes(url.pathname) && !supplementary) return null;
     if (request.method !== 'POST') return json({ error: 'Use POST for an explicit lookup.' }, 405, { Allow: 'POST' });
     // Browser-only calls are in-process, with their document origin supplied by
@@ -55,6 +55,11 @@ export function createPublicResearchApi({ researcher = researchPublic, inspector
     if (supplementary) {
       const entry = await boundReport(args, url.origin);
       if (!entry) return json({ error: 'This evidence binding expired.', code: 'report_expired' }, 409);
+      if (url.pathname === '/api/live-price') {
+        if (!livePriceStream) return json({ error: 'Live price watching is not enabled on this deployment.' }, 503);
+        if (!take(1, true)) return json({ error: 'Live watch read budget is busy. Try again in a minute.' }, 429, { 'Retry-After': '60' });
+        return livePriceStream.open(args.address, { signal: request.signal });
+      }
       if (url.pathname === '/api/rugcheck') {
         if (!rugcheckReader) return json({ error: 'RugCheck is available through the hosted server route.' }, 503);
         const key = `rugcheck:${args.address}`, sharedKey = new Request(`${url.origin}/__mintlens_internal_cache/rugcheck-v2/${args.address}`);

@@ -122,3 +122,13 @@ sample retains its reported value and warns beside that headline. Returning from
 case to the explorer restores the exact mint/pool URL without extra reads. The current
 submission documents describe 157 passing tests and distinguish completed application
 work from pending current media, the progress post and the Earn submission.
+
+December 14 bounded live-watch candidate: cyan #8DD9F2 identifies displayed numeric
+values, lavender #C4B5FD terms, and slate #A9BAC9 secondary labels. These have greater
+than 9:1 contrast on the card surface; status still uses words as well as color.
+A user-started 30-second CoinGecko price watch is separate from immutable captured
+report values and quote comparisons. Only genuine exact-mint updates enter its tape.
+Connection, waiting, stale, stopped, unavailable and completed states stay distinct.
+No timer changes a market price. A brief highlight reflects a real received value and
+honors reduced motion. Rotating partner logos are not treated as a live data feed.
+Production streaming remains off until the deployment's explicit server flag is set.

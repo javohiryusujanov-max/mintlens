@@ -8,5 +8,9 @@ export default async function handler(req, res) {
   if (!response) { res.status(404).end(); return; }
   res.status(response.status);
   for (const [key, value] of response.headers) res.setHeader(key, value);
-  res.end(Buffer.from(await response.arrayBuffer()));
+  if (response.headers.get('content-type')?.startsWith('application/x-ndjson')) {
+    const reader = response.body.getReader(); const cancel = () => reader.cancel().catch(() => {}); res.once('close', cancel);
+    try { for (;;) { const { value, done } = await reader.read(); if (done) break; if (!res.destroyed) res.write(Buffer.from(value)); } }
+    finally { res.removeListener('close', cancel); await reader.cancel().catch(() => {}); reader.releaseLock(); res.end(); }
+  } else res.end(Buffer.from(await response.arrayBuffer()));
 }

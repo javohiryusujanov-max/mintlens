@@ -1,4 +1,5 @@
 import { mountPriceChart } from './market-charts.js';
+import { readLivePrice, livePriceFresh } from './live-price.js';
 // All figures come from a returned snapshot. This view never invents AI output.
 export const MIGRATION_EXAMPLE = Object.freeze({
   "mint": "3EjkXRVdvrkJ8TXnD2dB4xKLnsGBigErncxmhGynpump",
@@ -119,6 +120,64 @@ export function createExplorer(ui, { live, browserData = false, autoLoad = false
   const money = value => currency(value);
   const compactMoney = value => typeof value === 'number' && Math.abs(value) >= 1_000_000 ? new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', notation: 'compact', maximumFractionDigits: 2 }).format(value) : money(value);
   const price = value => value === null || value === undefined ? 'Unknown' : value > 0 && value < 1e-8 ? `${value.toExponential(4)} USD` : new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 8, minimumFractionDigits: 2 }).format(value);
+  const watch = { active: false, status: 'idle', latest: null, samples: [], error: '', controller: null, clock: null };
+  const watchLabels = { idle: 'Ready to watch', connecting: 'Connecting to CoinGecko', waiting_for_price: 'Waiting for a matching price update', price: 'Receiving provider updates', window_complete: 'Watch window complete', update_limit: 'Update limit reached', message_limit: 'Message limit reached', no_matching_update: 'No matching price update in this window', unavailable: 'Live source unavailable', disconnected: 'Connection ended', provider_rejected: 'Provider declined the subscription', cancelled: 'Watch stopped' };
+  const liveTime = value => new Date(value).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  function stopLive() {
+    watch.controller?.abort(); watch.controller = null; clearInterval(watch.clock); watch.clock = null;
+    if (watch.active) { watch.active = false; watch.status = 'cancelled'; updateLivePanel(); }
+  }
+  globalThis.addEventListener?.('pagehide', stopLive);
+  function updateLivePanel(event = null) {
+    const panel = root?.querySelector('.live-price-panel'); if (!panel) return;
+    const status = panel.querySelector('[data-live-status]');
+    const stale = watch.latest && !livePriceFresh(watch.latest);
+    const statusText = watch.error || (watch.active && stale ? 'Waiting for a newer provider update' : watchLabels[watch.status] ?? 'Watch ended');
+    if (status.textContent !== statusText) status.textContent = statusText;
+    status.className = 'badge' + (watch.active && watch.latest && !stale ? ' green' : '');
+    const toggle = panel.querySelector('[data-live-toggle]'); toggle.textContent = watch.active ? 'Stop live watch' : 'Watch live · 30 seconds';
+    const value = panel.querySelector('[data-live-price]'); value.textContent = watch.latest ? price(watch.latest.priceUsd) : 'Waiting for data';
+    panel.querySelector('[data-live-updated]').textContent = watch.latest ? `Provider time ${liveTime(watch.latest.providerUpdatedAt)} · received ${liveTime(watch.latest.receivedAt)}` : 'A connection alone is not a price observation.';
+    panel.querySelector('[data-live-updated]').title = watch.latest ? `Provider ${watch.latest.providerUpdatedAt}; received ${watch.latest.receivedAt}` : '';
+    panel.querySelector('[data-live-count]').textContent = `${watch.samples.length ? Math.min(watch.samples.length, 6) : 0} recent received updates shown`;
+    const fingerprint = watch.latest?.sha256 ?? '';
+    if (panel.dataset.liveFingerprint !== fingerprint) {
+      panel.dataset.liveFingerprint = fingerprint;
+      panel.querySelector('[data-live-tape]').replaceChildren(...watch.samples.slice(0, 6).map(row => el('div', { class: 'live-update-chip' }, el('strong', { class: 'mono', text: price(row.priceUsd) }), el('time', { dateTime: row.providerUpdatedAt, title: row.providerUpdatedAt, text: liveTime(row.providerUpdatedAt) }))));
+    }
+    panel.querySelector('[data-live-receipt]').textContent = watch.latest ? `CoinGecko · OnchainSimpleTokenPrice\nMint ${watch.latest.address}\nProvider time ${watch.latest.providerUpdatedAt}\nReceived ${watch.latest.receivedAt}\nNormalized update SHA-256 ${watch.latest.sha256}` : 'No matching update has been received.';
+    if (event && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const previous = watch.samples[1]; const up = previous && event.priceUsd > previous.priceUsd, down = previous && event.priceUsd < previous.priceUsd;
+      value.getAnimations?.().forEach(animation => animation.cancel());
+      value.animate?.([{ backgroundColor: up ? '#174332' : down ? '#48222d' : '#183441' }, { backgroundColor: 'transparent' }], { duration: 500 });
+    }
+  }
+  async function startLive() {
+    if (!state.response?.capabilities?.livePrice || state.pending || watch.active) return;
+    stopLive(); const controller = new AbortController(), report = state.response.report;
+    Object.assign(watch, { controller, active: true, status: 'connecting', latest: null, samples: [], error: '' }); updateLivePanel();
+    watch.clock = setInterval(() => { if (!ui.isActive() || document.hidden) stopLive(); else updateLivePanel(); }, 1000);
+    try {
+      const response = await fetcher('/api/live-price', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ address: report.facts.address, reportId: report.id }), signal: controller.signal });
+      await readLivePrice(response, report.facts.address, event => {
+        if (watch.controller !== controller || controller.signal.aborted) return;
+        if (event.kind === 'price') { watch.latest = event; watch.samples.unshift(event); watch.samples = watch.samples.slice(0, 6); watch.status = 'price'; }
+        else { watch.status = event.status; if (event.kind === 'ended') watch.active = false; }
+        updateLivePanel(event.kind === 'price' ? event : null);
+      });
+    } catch (error) { if (watch.controller === controller && !controller.signal.aborted) { watch.error = error.message; watch.status = 'unavailable'; } }
+    finally { if (watch.controller === controller) { watch.active = false; watch.controller = null; clearInterval(watch.clock); watch.clock = null; updateLivePanel(); } }
+  }
+  function livePricePanel(report) {
+    const panel = el('section', { class: 'card live-price-panel', 'aria-label': 'Live token price watch' },
+      el('div', { class: 'row' }, el('div', {}, el('p', { class: 'eyebrow', text: 'CoinGecko · live market watch' }), el('h2', { text: report.facts.symbol + ' · streamed token price' })), el('span', { 'data-live-status': '', class: 'badge', role: 'status' })),
+      el('div', { class: 'live-price-main' }, tokenAvatar({ symbol: report.facts.symbol, imageUrl: report.facts.imageUrl }), el('strong', { class: 'live-price-value mono', 'data-live-price': '', text: 'Waiting for data' }),
+        el('button', { type: 'button', class: 'btn primary', 'data-live-toggle': '', disabled: state.pending, onClick: () => watch.active ? stopLive() : startLive(), text: 'Watch live · 30 seconds' })),
+      el('p', { class: 'small muted', 'data-live-updated': '' }), el('p', { class: 'small muted', text: 'Starts a bounded provider stream. This live price stays separate from the captured report, candles and quote comparison below. No swap is executed.' }),
+      el('div', { class: 'live-update-tape', 'data-live-tape': '', 'aria-label': 'Recent received live prices' }), el('p', { class: 'small muted', 'data-live-count': '' }),
+      el('details', {}, el('summary', { text: 'Inspect latest streamed update' }), el('pre', { 'data-live-receipt': '' })));
+    return panel;
+  }
   const post = async (path, body) => {
     let response;
     if (browserData) {
@@ -152,6 +211,7 @@ export function createExplorer(ui, { live, browserData = false, autoLoad = false
   }
   async function lookup(address, signature = '', { requestedPool = '', fromRoute = false } = {}) {
     if (state.pending && !fromRoute || !live) return;
+    stopLive(); Object.assign(watch, { latest: null, samples: [], status: 'idle', error: '' });
     const request = ++generation;
     state.requestedPool = requestedPool; state.missingSharedPool = ''; started = true;
     Object.assign(state, { rugcheck: null, rugcheckError: '', rugcheckPending: false, history: null, historyError: '', historyPending: false, quotes: null, quotesError: '', quotesPending: false, chartPool: '' });
@@ -254,6 +314,7 @@ export function createExplorer(ui, { live, browserData = false, autoLoad = false
     let selection;
     try { selection = parseExplorerRoute(hash); }
     catch (error) {
+      stopLive();
       generation++; poolSelection++; started = true;
       state.response = null; state.pending = false; state.address = ''; state.error = error.message;
       for (const kind of ['context','history','quotes','rugcheck','migration','verification','boosts','raydium','pool']) state[kind + 'Pending'] = false;
@@ -428,6 +489,7 @@ export function createExplorer(ui, { live, browserData = false, autoLoad = false
         heroStatuses(report),
         el('div', { class: 'metrics-grid' }, metric('Token price', price(report.facts.priceUsd), 'E2', 'CoinGecko reported USD price'), metric('Market cap', compactMoney(report.facts.marketCapUsd), 'E2', 'FDV kept separate', money(report.facts.marketCapUsd)), metric('Sampled liquidity', compactMoney(report.facts.sampledLiquidityUsd), 'E3', `${report.facts.poolCount} returned pools${report.facts.pools.some(pool => poolLiquidityWarning(pool)) ? ' · includes flagged CLMM balances' : ''}`, money(report.facts.sampledLiquidityUsd)), metric('24h sampled volume', compactMoney(report.facts.sampledVolume24hUsd), 'E3', 'Returned pools only', money(report.facts.sampledVolume24hUsd)), metric('Largest pool', compactMoney(report.facts.deepestPoolUsd), 'E3', 'Reported USD liquidity', money(report.facts.deepestPoolUsd)), metric('Pool tracking age', report.facts.pools[0]?.createdAt && Date.parse(report.completedAt) >= Date.parse(report.facts.pools[0].createdAt) ? `${Math.floor((Date.parse(report.completedAt) - Date.parse(report.facts.pools[0].createdAt))/86400000)} days` : 'Unknown', 'E3', 'Largest reported pool; not token age'))), coverageGauge(report)),
         evidenceBrief(report),
+        state.response.capabilities?.livePrice ? livePricePanel(report) : null,
         el('p', { class: 'share-scope small muted', text: 'Live report links reopen this mint and pool with current evidence. Export snapshot preserves this dated capture.' }),
         state.missingSharedPool ? el('div', { class: 'notice shared-pool-notice', role: 'status' }, el('strong', { text: 'Shared pool is outside the returned sample' }), el('p', { text: 'No other pool has been substituted in the chart. Choose a returned pool to continue.' }), el('code', { text: state.missingSharedPool })) : null,
         el('div', { class: 'explorer-market-workspace' }, resultsPanel(report), el('aside', { class: 'charts-column', 'aria-label': 'Selected pool charts and token routes' }, marketPanelsView(report))),
@@ -437,6 +499,7 @@ export function createExplorer(ui, { live, browserData = false, autoLoad = false
     root.replaceChildren(...[el('div', { class: 'page-heading' }, el('div', {}, el('p', { class: 'eyebrow', text: 'Research / Solana' }), el('h1', { text: 'Token explorer' }), el('p', { class: 'muted', text: 'Check Solana token liquidity and migration claims against source-linked evidence.' })), el('a', { class: 'btn', href: '#investigations' }, icon('cases', 17), 'Agent investigations')), main, ui.investigationEntry?.(),
       !live ? el('p', { class: 'panel-note', text: 'Live lookup is available on the published site and local workspace. This offline walkthrough contains saved investigations.' }) : null, content, ui.footer()].filter(Boolean));
     for (const node of root.querySelectorAll('details')) if (disclosures.has(detailKey(node))) node.open = disclosures.get(detailKey(node));
+    updateLivePanel();
     for (const [selector, top] of scrollPositions) { const node = root.querySelector(selector); if (node) node.scrollTop = top; }
     if (focusedKey) {
       const replacement = [...root.querySelectorAll('input,textarea,select,button,summary,a,[tabindex]')].find(node => focusKey(node) === focusedKey && !node.disabled);
@@ -599,5 +662,5 @@ export function createExplorer(ui, { live, browserData = false, autoLoad = false
           el('p', { class: 'small muted', text: 'Fingerprints bind captured content; they do not prove provider accuracy.' }))),
       el('div', { class: 'schema-data-limits' }, icon('data', 17), el('span', { text: 'Historical candles describe the selected pool. Jupiter quotes describe aggregated routes. Neither proves token safety.' })));
   }
-  return { render, open };
+  return { render, open, stopLive };
 }
