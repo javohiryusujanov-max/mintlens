@@ -178,21 +178,34 @@ reads, including after a process restart. Competing pickups are locked. Use the 
 investigation commands below for its follow-ups and final memo. Queued questions,
 investigations and incidents remain under ignored `.local/` storage; the UI is local-only.
 
-Current interface captures are in [docs/ui-v06](docs/ui-v06). The
+Current interface captures are in [docs/ui-dec15](docs/ui-dec15). The
 [workspace verification record](evidence/capabilities/local-workspace.json) distinguishes
 the live client workflow, synthetic checks and clean-source setup.
 
 ## Interface preview
 
-These captures show dated observations from the actual build. They are not current
-market quotes.
+Captured from the public dark-terminal build on December 15, 2026. Provider values
+retain their original timestamps; these images are not current market quotes.
 
-![Token explorer with returned pool evidence](docs/ui-v06/01-token-explorer.jpg)
+**CoinGecko candles and Jupiter indicative quotes.** Real observed intervals and
+four USD-equivalent buy sizes; quote impact is separate from execution drift.
 
-![Specific-pool source behind a checked investigation](docs/ui-v06/03-source-evidence.jpg)
+![CoinGecko market candles and Jupiter route quotes](docs/ui-dec15/01-market-charts.jpg)
 
-[Completed investigation](docs/ui-v06/02-investigation.jpg) ·
-[Mobile explorer](docs/ui-v06/04-mobile-explorer.jpg)
+**Historical migration verification.** A matching finalized Pump.fun → PumpSwap
+receipt retains its December 13 capture time and is explicitly labeled historical.
+
+![Verified historical PumpSwap migration trail](docs/ui-dec15/02-verified-migration.jpg)
+
+**Readable source coverage.** Raw requests and fingerprints stay in a collapsed
+Raw Proof drawer; unavailable or unconfigured providers remain disclosed.
+
+![Source coverage with Raw Proof collapsed](docs/ui-dec15/03-source-coverage.jpg)
+
+**Recorded investigation.** The original USDC memo includes the question, checked
+finding, human-readable source references, limits and a CLMM liquidity warning.
+
+[View the complete recorded memo capture](docs/ui-dec15/04-recorded-memo.jpg).
 
 To verify an issued complimentary key saved privately in `.env`, run `npm run check:api`.
 This calls only the official Pro API, checks authentication and limits, and verifies a
@@ -515,8 +528,9 @@ available responses, never token safety. Unverified migration steps remain neutr
 Impact bars retain Jupiter's signed values and color their absolute magnitude.
 LP lock and account concentration stay separate; missing fields stay explicit.
 The December 13 checkpoint passed 130 offline tests. The latest December 14 verified release passes 157 tests, including report-link validation, exact-pool restoration and existing provider/decoder integrity checks. Core calculations and the pinned instruction decoder remain unchanged.
-The screenshots and captioned video linked above show an earlier interface; replacement
-captures and a recording of an actual host-AI investigation are being prepared.
+The screenshots above show the December 15 public interface. The existing captioned
+video shows an earlier interface; a replacement recording of an actual host-AI
+investigation is still being prepared.
 
 December 13 quality audit: migration cards distinguish not checked, checking, unavailable
 RPC history and verified instructions. The example has a direct transaction-check action.
