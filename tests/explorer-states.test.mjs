@@ -1,6 +1,42 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { migrationStatus, buildEvidenceBrief, evidenceBriefText } from '../web/explorer.js';
+import { migrationStatus, buildEvidenceBrief, evidenceBriefText, parseExplorerRoute, explorerHash, explorerShareUrl, resolveChartPool, MIGRATION_EXAMPLE } from '../web/explorer.js';
+
+const solMint = 'So11111111111111111111111111111111111111112';
+test('live report links round-trip the exact mint and pool without an arbitrary signature or endpoint', () => {
+  const hash = explorerHash(MIGRATION_EXAMPLE.mint, MIGRATION_EXAMPLE.destinationPool);
+  assert.deepEqual(parseExplorerRoute(hash), { mint: MIGRATION_EXAMPLE.mint, pool: MIGRATION_EXAMPLE.destinationPool });
+  assert.deepEqual(parseExplorerRoute('#explorer'), { mint: null, pool: null });
+  assert.deepEqual(parseExplorerRoute(explorerHash(solMint)), { mint: solMint, pool: null });
+});
+test('invalid and ambiguous share links fail before a default lookup can replace the intended mint', () => {
+  for (const hash of ['#explorer?mint=USDC', '#explorer?mint=', '#explorer?mint=%3Cscript%3E', '#explorer?pool=' + solMint,
+    '#explorer?mint=' + solMint + '&pool=wrong', '#explorer?mint=' + solMint + '&mint=' + MIGRATION_EXAMPLE.mint,
+    '#explorer?mint=' + solMint + '&pool=' + solMint + '&pool=' + MIGRATION_EXAMPLE.destinationPool,
+    '#explorer?mint=' + solMint + '&endpoint=https://example.com', '#explorer?mint=' + solMint + '&signature=untrusted',
+    '#case/anything', '#explorer?mint=' + solMint + '?pool=' + solMint, '#explorer?' + 'x'.repeat(513)]) assert.throws(() => parseExplorerRoute(hash));
+});
+test('copied report links discard credentials, search tokens and unrelated hash fields', () => {
+  const link = explorerShareUrl('https://username:DO-NOT-COPY@mintlens.test/workspace?access_token=DO-NOT-COPY#case/private', solMint, MIGRATION_EXAMPLE.destinationPool);
+  const url = new URL(link);
+  assert.equal(url.origin, 'https://mintlens.test'); assert.equal(url.pathname, '/workspace'); assert.equal(url.search, ''); assert.equal(url.username, ''); assert.equal(url.password, '');
+  assert.deepEqual(parseExplorerRoute(url.hash), { mint: solMint, pool: MIGRATION_EXAMPLE.destinationPool });
+  assert.doesNotMatch(link, /DO-NOT-COPY|private|access_token/);
+  assert.throws(() => explorerShareUrl('javascript:alert(1)', solMint));
+});
+test('an explicit shared pool never substitutes the activity leader or migration destination', () => {
+  const pools = [{ address: solMint, name: 'Leader', volume24hUsd: 100 }, { address: MIGRATION_EXAMPLE.destinationPool, name: 'Shared', volume24hUsd: 1 }];
+  assert.deepEqual(resolveChartPool(pools, MIGRATION_EXAMPLE.destinationPool, solMint), { pool: MIGRATION_EXAMPLE.destinationPool, missing: false });
+  assert.deepEqual(resolveChartPool(pools, MIGRATION_EXAMPLE.mint, solMint), { pool: '', missing: true });
+  assert.deepEqual(resolveChartPool([], MIGRATION_EXAMPLE.destinationPool), { pool: '', missing: true });
+  assert.equal(pools[0].volume24hUsd, 100);
+});
+test('unshared lookups retain the preferred migration pool and the existing activity ordering', () => {
+  const pools = [{ address: solMint, name: 'Leader', volume24hUsd: 100 }, { address: MIGRATION_EXAMPLE.destinationPool, name: 'Migration', volume24hUsd: 1 }];
+  assert.equal(resolveChartPool(pools).pool, solMint);
+  assert.equal(resolveChartPool(pools, '', MIGRATION_EXAMPLE.destinationPool).pool, MIGRATION_EXAMPLE.destinationPool);
+  assert.deepEqual(resolveChartPool([]), { pool: '', missing: false });
+});
 
 test('migration presentation distinguishes an unrun check from unavailable RPC history', () => {
   assert.equal(migrationStatus().label, 'Not checked');

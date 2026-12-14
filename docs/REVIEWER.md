@@ -8,6 +8,19 @@ keyless GeckoTerminal transport when no key is configured. The browser receives 
 The **Investigations** and **Incident inbox** views contain dated, read-only agent runs.
 For a new AI question, use the local workspace workflow below.
 
+The explorer's **Agent investigations** entry and **Open recorded investigation** action
+make the original AI workflow directly accessible. A case shows its original question,
+recorded follow-up choices, source evidence and cited memo; these are not new model runs.
+The compact **At a glance** report keeps an established observation and an unresolved
+check visible, with the full brief available under **All observations & limits**.
+
+Use **Copy live report link** to share the exact mint and selected pool. Opening this
+link requests current evidence under the existing cache rules. It is different from
+**Export snapshot**, which preserves the dated capture. A shared pool absent from the
+current sample produces an explicit notice and no substituted chart. Recorded cases
+have a separate **Copy investigation link** action. Local-only case links require the
+same local workspace; they do not publish private investigations.
+
 The explorer also fetches a confirmed mint account from PublicNode Solana RPC and
 promotion-order context from DEX Screener. **Migration Evidence** and **DEX Screener
 Context** appear above the pool table, with expandable source receipts. Only approved

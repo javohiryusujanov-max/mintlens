@@ -98,3 +98,18 @@ the exact original timestamp. A separate Recheck live RPC action reports current
 availability. Missing history cannot erase the dated fact; contradictory returned
 evidence suppresses green. Never label this cached result as a live RPC reading
 or infer present liquidity or safety.
+
+December 14 report clarity and sharing: the default rules-based overview shows one
+established observation, one unresolved check and a relevant next action. Its complete
+brief and source links remain in a disclosure. Advanced verification tools no longer
+open automatically for the migration preset; verified history stays visible in the
+main trail. Promotion order counts are neutral context, with their meaning explained
+on request. Transaction and captured-receipt links have separate touch targets.
+
+The explorer prominently links to real recorded AI investigations and the local
+question workflow. Case pages expose the original question and direct actions for
+AI decisions, evidence and memo. These controls never imply hosted inference.
+Live report links encode exact mint and selected pool; dated exports remain separate.
+Absent shared pools leave the chart unselected, with an explicit sample-coverage notice.
+Navigation updates the URL without repeating provider reads. The targeted UI/UX search
+returned Navigation / Deep Linking and supports reflecting the selected content in URLs.

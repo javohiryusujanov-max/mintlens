@@ -40,7 +40,24 @@ and stdio discovery; actual client activation and successful investigations are 
 ## Use the token explorer
 
 Paste an exact Solana mint, or choose USDC / Wrapped SOL. Inspect returned liquidity,
-market data and coverage. The deterministic Evidence brief separates returned observations from unresolved checks and copies the exact mint, original source capture times and available fingerprints. It is not an AI conclusion or a safety rating. Pool rows select the adjacent exact-mint candle chart and retrieve a separate checked-pool observation. Expired report bindings refresh automatically once. CoinGecko-provided emblems fall back to letter avatars. CLMM liquidity/volume warnings are transparent heuristics, not spoofing or out-of-range proofs. Filter or sort the pool sample, check a specific pool, inspect
+market data and coverage. **At a glance** shows an established observation, an unresolved
+check and a useful next action. Expand **All observations & limits** for the complete
+deterministic brief; copying it retains the exact mint, original capture times and
+available fingerprints. This is not an AI conclusion or a safety rating.
+The prominent agent entry opens a genuine dated investigation with its original question,
+recorded AI decisions, checked evidence and cited memo. New AI questions still use the
+local workspace and existing host client; the public page does not run model inference.
+
+**Copy live report link** preserves the exact mint and selected pool in
+`#explorer?mint=…&pool=…`. Opening it reads current evidence, subject to the existing
+explicit cache rules. It does not freeze the displayed prices or source timestamps.
+**Export snapshot** downloads the dated captured evidence instead. If the shared pool
+is absent from a later returned sample, MintLens shows that gap and leaves its chart
+unselected rather than substituting another pool. Invalid, duplicated and unsupported
+link fields are rejected. Copied links exclude page query strings and credentials.
+Recorded cases also offer **Copy investigation link**, retaining their original dates.
+
+Pool rows select the adjacent exact-mint candle chart and retrieve a separate checked-pool observation. Expired report bindings refresh automatically once. CoinGecko-provided emblems fall back to letter avatars. CLMM liquidity/volume warnings are transparent heuristics, not spoofing or out-of-range proofs. Filter or sort the pool sample, check a specific pool, inspect
 source references and export the normalized snapshot. Figures come from explicit reads;
 there is no automatic market polling. Missing fields stay unknown.
 
@@ -73,8 +90,9 @@ subscription. Matching provider reports remain unverified until a saved signatur
 checked through RPC with the pinned Pump.fun decoder. This verifies migration to
 PumpSwap. A historical transaction signature can also be submitted without waiting
 for a future stream report; it remains unverified until the exact mint and successful
-migration instruction match. The **Migration example** preset supplies a real reference
-verified on December 10, and always performs fresh requests when checked. An empty window cannot distinguish a
+migration instruction match. The **Migration example** preset uses a real finalized
+RPC receipt captured December 13, decoded again server-side with its original timestamp.
+**Recheck live RPC** is a separate current availability check. An empty window cannot distinguish a
 past migration from missing coverage or establish a rug. Approved DEX Screener order
 records receive the neutral **Paid promotion recorded** label. The payer and complete
 boost/advertising history remain unknown. **Check current boosts** separately reads the

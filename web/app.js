@@ -1,5 +1,5 @@
 import { createWorkspaceApi } from './api.js';
-import { createExplorer } from './explorer.js';
+import { createExplorer, explorerHash } from './explorer.js';
 const $ = selector => document.querySelector(selector);
 const surface = document.querySelector('meta[name="mintlens-mode"]')?.content;
 const hosted = surface === 'hosted';
@@ -73,7 +73,12 @@ let pageRequest = 0;
 let toastTimer;
 function toast(text) { $('#toast').textContent = text; $('#toast').hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { $('#toast').hidden = true; }, 4500); }
 const api = createWorkspaceApi({ recorded, getToken: () => state.csrfToken });
-const explorer = createExplorer({ el, icon, button, pill, short, currency, date, external, copyText, toast, footer, isActive: () => state.route === 'explorer' }, { live: hosted || !recorded, autoLoad: hosted });
+const explorer = createExplorer({ el, icon, button, pill, short, currency, date, external, copyText, toast, footer, investigationEntry,
+  onSelection: (mint, pool, { replace = false } = {}) => {
+    if (state.route !== 'explorer') return;
+    const hash = explorerHash(mint, pool);
+    if (location.hash !== hash) history[replace || !location.hash || location.hash === '#explorer' ? 'replaceState' : 'pushState'](null, '', location.pathname + hash);
+  }, isActive: () => state.route === 'explorer' }, { live: hosted || !recorded, autoLoad: hosted });
 function notice(title, text, style = '') { return el('div', { class: `notice ${style}` }, el('strong', { text: title }), el('p', { text })); }
 function empty(title, text, action) { return el('div', { class: 'empty' }, icon('lens', 28), el('h3', { text: title }), el('p', { text }), action); }
 function heading(kicker, title, subtitle, glyph = 'lens') {
@@ -82,6 +87,16 @@ function heading(kicker, title, subtitle, glyph = 'lens') {
 function footer() {
   return el('footer', { class: 'footer' }, el('span', {}, external('Powered by CoinGecko API', 'https://www.coingecko.com/en/api')),
     el('span', { text: `Solana · ${timezone}` }), recorded ? el('a', { href: '/about.html', text: 'About MintLens' }) : null);
+}
+function investigationEntry() {
+  const stories = state.workspace?.demo?.stories ?? [];
+  const story = stories.find(item => item.id === '3097245a-e160-46c8-9387-a9237c222b51') ?? stories[0];
+  return el('section', { class: 'card agent-entry', 'aria-labelledby': 'agent-entry-title' },
+    el('div', {}, el('div', { class: 'row' }, el('h2', { id: 'agent-entry-title', text: 'See how the AI investigates' }), pill(recorded ? 'Recorded AI runs' : 'Host AI workspace')),
+      el('p', { class: 'agent-entry-flow', text: 'Research question · AI decisions · Checked sources · Cited memo' }),
+      el('p', { class: 'small muted', text: recorded ? 'Explore original agent runs. New questions run in the local workspace; this explorer uses rules-based checks.' : 'Save a question, then let your existing AI client choose checks and record a cited conclusion. No background model runs in this page.' })),
+    el('div', { class: 'agent-entry-actions' }, el('a', { class: 'btn primary', href: story ? `#case/${story.id}` : '#investigations' }, icon('cases', 17), story ? 'Open recorded investigation' : 'Open investigations'),
+      el('a', { class: 'btn', href: recorded ? '#connection' : '#investigations', text: recorded ? 'Run your own locally' : 'New investigation' })));
 }
 function shell() {
   const navigation = el('nav', { class: 'navigation', 'aria-label': 'Workspace' });
@@ -154,6 +169,9 @@ function caseToolbar() {
 }
 function renderDemoHome() {
   $('#main').replaceChildren(el('div', { class: 'page-heading' }, el('div', {}, el('p', { class: 'eyebrow', text: 'Workspace / Investigations' }), el('h1', { text: 'Investigations' }), el('p', { class: 'muted', text: 'Recorded agent runs. Original decisions and checked sources.' })), pill(`Recorded · ${date(state.workspace.demo.recordedAt)}`)),
+    el('section', { class: 'card investigation-guide', 'aria-label': 'How the recorded agent workflow works' }, el('h2', { text: 'Follow the question to its evidence' }),
+      el('p', { text: 'Open a case to read the original question, follow the AI’s recorded decisions, inspect its sources and read the cited memo.' }),
+      el('p', { class: 'small muted', text: 'These are dated recordings of real investigations. They do not run a new model or fetch current prices.' })),
     caseToolbar(), el('div', { class: 'case-list', id: 'case-list' }),
     el('div', { class: 'archive-note' }, icon('clock', 16), el('span', { text: 'Saved cases are read-only. New AI investigations run in the local workspace.' }), el('a', { href: '#connection', text: 'Open local workspace' })), footer());
   $('.toolbar select').value = state.filter; renderCaseList();
@@ -204,8 +222,14 @@ function renderCase(run) {
       (run.eventQueries ?? []).some(query => query.historical) ? pill('Historical event window', 'amber') : null), el('h1', { text: state.workspace.demo?.stories.find(story => story.id === run.id)?.title ?? run.goal }),
       recorded ? el('p', { class: 'case-recorded-date', text: `Recorded ${date(run.recordedAt ?? state.workspace.demo.recordedAt)} · Original AI run` }) : null,
       el('div', { class: 'address-line' }, el('code', { text: run.address }), el('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Copy mint address', onClick: () => copyText(run.address) }, icon('copy', 16)))),
-    el('div', { class: 'case-actions' }, completed ? el('a', { class: 'btn primary', href: run.result.memoUrl }, icon('file', 16), 'Download memo') : button('Copy Codex prompt', () => copyPrompt(run.id), 'primary', 'copy')));
-  root.replaceChildren(el('a', { class: 'btn back', href: '#investigations', text: 'All investigations' }), header, ...(callout ? [callout] : []),
+    el('div', { class: 'case-actions' }, button('Copy investigation link', () => copyText(new URL(location.pathname + '#case/' + run.id, location.origin).href), '', 'copy'), completed ? el('a', { class: 'btn primary', href: run.result.memoUrl }, icon('file', 16), 'Download memo') : button('Copy Codex prompt', () => copyPrompt(run.id), 'primary', 'copy')));
+  const followups = run.decisions?.filter(d => !['goal','finish'].includes(d.kind)).length ?? 0;
+  const stages = el('section', { class: 'card investigation-stages', 'aria-label': recorded ? 'Recorded AI investigation workflow' : 'AI investigation workflow' },
+    el('div', { class: 'investigation-question' }, el('h2', { text: 'Original research question' }), el('p', { text: run.goal })),
+    el('div', { class: 'investigation-stage-actions' }, ...[['decisions', 'AI decisions', `${followups} recorded follow-up${followups === 1 ? '' : 's'}`], ['evidence', 'Checked evidence', `${run.sources?.length ?? 0} source responses`], ['memo', 'Cited memo', completed ? 'Read the conclusion and limits' : 'Conclusion pending']].map(([tab, label, note]) =>
+      el('button', { type: 'button', class: 'stage-action', 'aria-pressed': String(state.tab === tab), onClick: () => { state.tab = tab; renderCase(run); const panel = $('#case-body'); panel.focus({ preventScroll: true }); panel.scrollIntoView({ block: 'start', behavior: 'instant' }); } }, el('strong', { text: label }), el('span', { class: 'small muted', text: note })))));
+  body.tabIndex = -1;
+  root.replaceChildren(el('a', { class: 'btn back', href: '#investigations', text: 'All investigations' }), header, ...(callout ? [callout] : []), stages,
     el('dl', { class: 'card summary-grid' }, summaryStat(recorded ? 'Original provider reads' : 'Provider requests', `${run.providerReads} / ${run.maxProviderReads}`, recorded ? 'Replay uses no new reads' : queued ? 'No requests spent while waiting' : 'Includes event pages, stream sessions and failures'),
       summaryStat('Checked sources', String(run.sources?.length ?? 0), 'Available source responses'), summaryStat(queued ? 'Question saved' : 'Investigation started', date(queued ? run.queuedAt ?? run.createdAt : run.startedAt), timezone, true)),
     el('div', { class: 'case-grid' }, el('section', { class: 'card' }, tabs, body), timeline(run)), footer());
@@ -388,9 +412,10 @@ async function route() {
   const request = ++pageRequest;
   const hash = location.hash.slice(1);
   if (hash === 'main') { $('#main').focus(); return; }
-  state.route = /^(explorer|investigations|incidents|connection|case\/[0-9a-f-]{36})$/.test(hash) ? hash : (hosted ? 'explorer' : 'investigations');
+  const routeName = hash.split('?')[0];
+  state.route = /^(explorer|investigations|incidents|connection|case\/[0-9a-f-]{36})$/.test(routeName) ? routeName : (hosted ? 'explorer' : 'investigations');
   updateCounts();
-  if (state.route === 'explorer') { explorer.render($('#main')); return; }
+  if (state.route === 'explorer') { await explorer.open($('#main'), routeName === 'explorer' ? '#' + hash : '#explorer'); return; }
   if (state.route === 'incidents') { renderIncidents(); return; }
   if (state.route === 'connection') { renderConnection(); return; }
   if (state.route === 'investigations') { renderHome(); return; }
