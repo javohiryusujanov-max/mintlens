@@ -17,7 +17,7 @@ are not implemented. See [the blueprint](BLUEPRINT.md) and
 
 [Source code](https://github.com/javohiryusujanov-max/mintlens) · [Open MintLens](https://mintlens-solana-research.redlatte4.chatgpt.site). The public workspace provides live server-proxied token/pool lookups and three dated AI investigations. The December 9 case shows a real historical transaction check that returned no transaction. New AI investigations run in the local workspace; the public explorer does not generate an AI memo.
 
-**Current tested build: December 14, 2026 — 167 passing offline tests.** The public interface separates Overview, Pools & charts, Checks and Sources. AI case studies contain dated original agent runs; new investigations use the local host AI workflow. Provider checks, quote calculations, migration verification and evidence fingerprints remain separate from presentation changes. Public GitHub synchronization is verified separately from Site publication.
+**Current tested build: December 14, 2026 — 170 passing offline tests.** The public interface separates Overview, Pools & charts, Checks and Sources. Case studies contain dated original agent runs; new investigations use the local host AI workflow. Provider checks, quote calculations, migration verification and evidence fingerprints remain separate from presentation changes. Public GitHub synchronization is verified separately from Site publication.
 
 For a quick review, use the [reviewer guide](docs/REVIEWER.md). `npm run demo` opens a
 guided, explicitly recorded walkthrough of three real investigations without credentials
@@ -585,3 +585,5 @@ browser tests received a matching update; the bounded window did not demonstrate
 continuous one-second stream. No millisecond price, whole-chain indexer, Helius plan,
 AWS service or trade execution is claimed. See the
 [official price-stream documentation](https://docs.coingecko.com/websocket/onchainsimpletokenprice).
+
+Preset reliability: all five built-in mints have genuine, server-only market and candle captures. Upstream failures and shared limits may return these explicitly archived captures with original timestamps. Sparse historical candles remain sparse. Production market cache TTL is five minutes; cross-instance mint lookup uses a shared cache, and the fixed CoinGecko client uses capped backoff respecting Retry-After.

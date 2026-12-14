@@ -3,7 +3,7 @@ import { research, mintAddress, poolObservation } from './core.mjs';
 // Fixed public onchain reads. The local AI tools retain their MCP/Pro transports.
 // Browser requests never select a host, arbitrary path, code, key or SDK operation.
 export class KeylessOnchainClient {
-  constructor(fetcher = (url, init) => globalThis.fetch(url, init), { sleep = ms => new Promise(resolve => setTimeout(resolve, ms)) } = {}) { this.fetcher = fetcher; this.sleep = sleep; }
+  constructor(fetcher = (url, init) => globalThis.fetch(url, init), { sleep = ms => new Promise(resolve => setTimeout(resolve, ms)), retryAttempts = 2 } = {}) { this.fetcher = fetcher; this.sleep = sleep; this.retryAttempts = Math.max(1, Math.min(3, retryAttempts)); }
   requestSpec(path) { return { url: new URL(`https://api.geckoterminal.com/api/v2${path}`), headers: { accept: 'application/json' } }; }
   async get(path, chartMint) {
     if (!/^\/networks\/solana\/(?:tokens\/[1-9A-HJ-NP-Za-km-z]{32,44}(?:\/info|\/pools)?|pools\/[1-9A-HJ-NP-Za-km-z]{32,44}(?:\/ohlcv\/hour)?)$/.test(path)) throw new Error('Unsupported public data route.');
@@ -12,12 +12,12 @@ export class KeylessOnchainClient {
     if (path.endsWith('/pools')) url.search = 'include=base_token,quote_token,dex&page=1';
     else if (path.includes('/pools/') && !path.endsWith('/ohlcv/hour')) url.search = 'include=base_token,quote_token,dex';
     let response;
-    for (let attempt = 0; attempt < 2; attempt++) {
+    for (let attempt = 0; attempt < this.retryAttempts; attempt++) {
       try { response = await this.fetcher(url.href, { redirect: 'manual', signal: AbortSignal.timeout(10000), headers }); }
-      catch (error) { if (attempt === 1) throw error; await this.sleep(600); continue; }
-      if (![429, 502, 503, 504].includes(response.status) || attempt === 1) break;
+      catch (error) { if (attempt === this.retryAttempts - 1) throw error; await this.sleep(600 * 2 ** attempt); continue; }
+      if (![429, 502, 503, 504].includes(response.status) || attempt === this.retryAttempts - 1) break;
       const retry = response.headers.get('retry-after');
-      const delay = retry === null ? 600 : /^\d+$/.test(retry) ? Number(retry) * 1000 : Math.max(0, Date.parse(retry) - Date.now());
+      const delay = retry === null ? 600 * 2 ** attempt : /^\d+$/.test(retry) ? Number(retry) * 1000 : Math.max(0, Date.parse(retry) - Date.now());
       // Never retry earlier than Retry-After; long cooldowns return to the cache.
       if (!Number.isFinite(delay) || delay > 1500) break;
       await response.body?.cancel(); await this.sleep(Math.max(600, delay));

@@ -46,8 +46,8 @@ const pill = (text, color = 'neutral') => el('span', { class: `badge ${color}`, 
 const short = value => typeof value === 'string' && value.length > 19 ? `${value.slice(0, 7)}…${value.slice(-7)}` : value ?? 'Unknown';
 const human = value => (value ?? '').replaceAll('_', ' ');
 const evidenceMode = mode => mode === 'replay' ? 'Recorded API evidence' : mode === 'live' ? 'Live API evidence' : `${human(mode)} evidence`;
-const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-const date = value => value && Number.isFinite(Date.parse(value)) ? new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value)) : 'Not available';
+const timezone = 'UTC';
+const date = value => value && Number.isFinite(Date.parse(value)) ? new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value)) : 'Not available';
 const timestamp = value => el('time', { dateTime: value ?? '', title: value ?? '', text: date(value) });
 const currency = value => typeof value === 'number' && Number.isFinite(value)
   ? new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: value !== 0 && Math.abs(value) < .01 ? 8 : 2 }).format(value) : 'Unknown';
@@ -93,7 +93,7 @@ function investigationEntry() {
   const stories = state.workspace?.demo?.stories ?? [];
   const story = stories.find(item => item.id === '3097245a-e160-46c8-9387-a9237c222b51') ?? stories[0];
   return el('section', { class: 'card agent-entry', 'aria-labelledby': 'agent-entry-title' },
-    el('div', {}, el('div', { class: 'row' }, el('h2', { id: 'agent-entry-title', text: 'See how the AI investigates' }), pill(recorded ? 'Recorded AI runs' : 'Host AI workspace')),
+    el('div', {}, el('div', { class: 'row' }, el('h2', { id: 'agent-entry-title', text: 'Recorded research workflow' }), pill(recorded ? 'Recorded AI runs' : 'Host AI workspace')),
       el('p', { class: 'agent-entry-flow', text: 'Research question · AI decisions · Checked sources · Cited memo' }),
       el('p', { class: 'small muted', text: recorded ? 'Explore original agent runs. New questions run in the local workspace; this explorer uses rules-based checks.' : 'Save a question, then let your existing AI client choose checks and record a cited conclusion. No background model runs in this page.' })),
     el('div', { class: 'agent-entry-actions' }, el('a', { class: 'btn primary', href: story ? `#case/${story.id}` : '#investigations' }, icon('cases', 17), story ? 'Open recorded investigation' : 'Open investigations'),
@@ -108,7 +108,7 @@ function workspaceGuide() {
   guide.append(trigger, el('div', { class: 'guide-panel', id: 'workspace-guide-panel' },
     el('nav', { class: 'guide-tools', 'aria-label': 'Explore MintLens' }, el('p', { class: 'eyebrow', text: 'What do you want to check?' }),
       link('#explorer', 'lens', 'Inspect a token', 'Compare pools, price history, indicative buy quotes and source evidence.'),
-      link('#investigations', 'cases', recorded ? 'AI case studies' : 'Investigations', recorded ? 'See what the AI checked, why it checked it and what it concluded.' : 'Queue a research question and follow the host AI’s evidence checks.'),
+      link('#investigations', 'cases', recorded ? 'Case studies' : 'Investigations', recorded ? 'Read historical checks, evidence and conclusions.' : 'Queue a research question and follow the host AI’s evidence checks.'),
       link('#incidents', 'inbox', recorded ? 'Recorded alert example' : 'Incident inbox', recorded ? 'Advanced example: inspect a saved liquidity alert and its review.' : 'Review saved liquidity alerts and their evidence.'),
       link('#connection', 'plug', 'Setup & help', 'Understand the data, coverage limits and local agent workflow.'),
       el('a', { class: 'guide-about', href: '/about.html', text: 'About MintLens and its evidence' })),
@@ -118,7 +118,7 @@ function workspaceGuide() {
       el('h2', { text: 'A different pool sample. A different conclusion.' }),
       el('p', { text: 'Follow a real USDC investigation: the agent checks pool identities before interpreting a change in reported liquidity.' }),
       el('a', { class: 'btn', href: '#case/3097245a-e160-46c8-9387-a9237c222b51', onClick: () => close() }, 'Follow the investigation'),
-      el('span', { class: 'small muted', text: 'Dated evidence · Original AI decisions · Cited memo' }))));
+      el('span', { class: 'small muted', text: 'Dated evidence · Recorded decisions · Cited memo' }))));
   guide.addEventListener('keydown', event => {
     if (event.key === 'Escape' && guide.open) { event.preventDefault(); close(true); }
   });
@@ -126,7 +126,7 @@ function workspaceGuide() {
 }
 function shell() {
   const navigation = el('nav', { class: 'navigation' + (recorded ? ' public-navigation' : ''), 'aria-label': 'Workspace' });
-  const routes = [['explorer', 'Token explorer', 'lens'], ['investigations', recorded ? 'AI case studies' : 'Investigations', 'cases'], ...(!recorded ? [['incidents', 'Incident inbox', 'inbox']] : [])];
+  const routes = [['explorer', 'Token explorer', 'lens'], ['investigations', recorded ? 'Case studies' : 'Investigations', 'cases'], ...(!recorded ? [['incidents', 'Incident inbox', 'inbox']] : [])];
   for (const [route, name, glyph] of routes) {
     navigation.append(el('a', { href: `#${route}`, class: 'nav-link', id: `nav-${route}` }, icon(glyph), el('span', { text: name }), route === 'explorer' ? null : el('span', { class: 'nav-count', id: `count-${route}`, text: '0' })));
   }
@@ -192,21 +192,21 @@ function renderHome() {
   $('.toolbar select').value = state.filter; renderCaseList();
 }
 function caseToolbar() {
-  return el('div', { class: 'toolbar case-toolbar' }, el('input', { type: 'search', value: state.search, placeholder: 'Search by question or mint', 'aria-label': recorded ? 'Search AI case studies' : 'Search investigations', onInput: event => { state.search = event.target.value; renderCaseList(); } }),
+  return el('div', { class: 'toolbar case-toolbar' }, el('input', { type: 'search', value: state.search, placeholder: 'Search by question or mint', 'aria-label': recorded ? 'Search Case studies' : 'Search investigations', onInput: event => { state.search = event.target.value; renderCaseList(); } }),
     recorded ? null : el('select', { 'aria-label': 'Filter investigations', onChange: event => { state.filter = event.target.value; renderCaseList(); } }, ...[['all', 'All investigations'], ['waiting', 'Needs AI review'], ['completed', 'Memo ready']].map(([value, text]) => el('option', { value, text }))), el('span', { class: 'small muted', id: 'case-count' }));
 }
 function renderDemoHome() {
-  $('#main').replaceChildren(el('div', { class: 'page-heading' }, el('div', {}, el('h1', { text: 'AI case studies' }), el('p', { class: 'muted', text: 'See what the AI checked and concluded. These are saved runs using dated evidence, not new live analyses.' }))),
+  $('#main').replaceChildren(el('div', { class: 'page-heading' }, el('div', {}, el('h1', { text: 'Case studies' }), el('p', { class: 'muted', text: 'Historical checks, supporting evidence and conclusions. Captures retain their original dates.' }))),
     caseToolbar(), el('div', { class: 'case-list', id: 'case-list' }),
-    el('div', { class: 'archive-note' }, icon('clock', 16), el('span', { text: 'Saved cases are read-only. New AI investigations run in the local workspace.' }), el('a', { href: '#connection', text: 'Open local workspace' })), footer());
+    el('p', { class: 'archive-note muted', text: 'Read-only historical records. Values retain their original capture dates.' }), footer());
   renderCaseList();
 }
 function caseStudyStory(run) {
   const original = state.workspace.demo?.stories.find(story => story.id === run.id);
   const plain = {
-    '3097245a-e160-46c8-9387-a9237c222b51': { title: 'Did USDC liquidity really leave?', description: 'The AI compares matching pools and explains why a changed pool sample cannot prove a withdrawal.' },
-    'd4698f84-ed6d-48f5-ae52-edbe00c10b7e': { title: 'Can this removal report be verified on-chain?', description: 'The AI checks a historical transaction and records what remains unproven when RPC history is unavailable.' },
-    'df35e80a-18b2-44bd-902c-b815ee959591': { title: 'What does a liquidity removal record actually show?', description: 'The AI examines a dated provider record and separates the observed removal from an explanation of the overall liquidity change.' },
+    '3097245a-e160-46c8-9387-a9237c222b51': { title: 'Did USDC liquidity really leave?', description: 'Compared matching pool identities; sample changes alone do not establish withdrawals.' },
+    'd4698f84-ed6d-48f5-ae52-edbe00c10b7e': { title: 'Can this removal report be verified on-chain?', description: 'Cross-checked a historical transaction reference; unavailable RPC history leaves confirmation unresolved.' },
+    'df35e80a-18b2-44bd-902c-b815ee959591': { title: 'What does a liquidity removal record actually show?', description: 'Examined a dated removal record; its effect on overall liquidity remains unresolved.' },
   };
   return recorded && plain[run.id] ? { ...original, ...plain[run.id] } : original;
 }
@@ -254,16 +254,16 @@ function renderCase(run) {
   const header = el('div', { class: 'page-heading case-heading' },
     el('div', {}, el('div', { class: 'coverage' }, statusBadge(run), pill(queued ? 'Data collection not started' : evidenceMode(run.mode)),
       (run.eventQueries ?? []).some(query => query.historical) ? pill('Historical event window', 'amber') : null), el('h1', { text: caseStudyStory(run)?.title ?? run.goal }),
-      recorded ? el('p', { class: 'case-recorded-date', text: `Recorded ${date(run.recordedAt ?? state.workspace.demo.recordedAt)} · Original AI run` }) : null,
+      recorded ? el('p', { class: 'case-recorded-date', text: `Recorded ${date(run.recordedAt ?? state.workspace.demo.recordedAt)} · Original recorded run` }) : null,
       el('div', { class: 'address-line' }, el('code', { text: run.address }), el('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Copy mint address', onClick: () => copyText(run.address) }, icon('copy', 16)))),
     el('div', { class: 'case-actions' }, button('Copy investigation link', () => copyText(new URL(location.pathname + '#case/' + run.id, location.origin).href), '', 'copy'), completed ? el('a', { class: 'btn primary', href: run.result.memoUrl }, icon('file', 16), 'Download memo') : button('Copy Codex prompt', () => copyPrompt(run.id), 'primary', 'copy')));
   const followups = run.decisions?.filter(d => !['goal','finish'].includes(d.kind)).length ?? 0;
   const stages = el('section', { class: 'card investigation-stages', 'aria-label': recorded ? 'Recorded AI investigation workflow' : 'AI investigation workflow' },
     el('div', { class: 'investigation-question' }, el('h2', { text: 'Original research question' }), el('p', { text: run.goal })),
-    el('div', { class: 'investigation-stage-actions' }, ...[['decisions', 'Why the AI checked', `${followups} recorded follow-up${followups === 1 ? '' : 's'}`], ['evidence', 'Evidence', `${run.sources?.length ?? 0} source responses`], ['memo', 'Conclusion', completed ? 'Read the conclusion and limits' : 'Conclusion pending']].map(([tab, label, note]) =>
+    el('div', { class: 'investigation-stage-actions' }, ...[['decisions', 'Check rationale', `${followups} recorded follow-up${followups === 1 ? '' : 's'}`], ['evidence', 'Evidence', `${run.sources?.length ?? 0} source responses`], ['memo', 'Conclusion', completed ? 'Read the conclusion and limits' : 'Conclusion pending']].map(([tab, label, note]) =>
       el('button', { type: 'button', class: 'stage-action', 'aria-pressed': String(state.tab === tab), onClick: () => { state.tab = tab; renderCase(run); const panel = $('#case-body'); panel.focus({ preventScroll: true }); panel.scrollIntoView({ block: 'start', behavior: 'instant' }); } }, el('strong', { text: label }), el('span', { class: 'small muted', text: note })))));
   body.tabIndex = -1;
-  root.replaceChildren(el('a', { class: 'btn back', href: '#investigations', text: recorded ? 'All AI case studies' : 'All investigations' }), header, ...(callout ? [callout] : []), stages,
+  root.replaceChildren(el('a', { class: 'btn back', href: '#investigations', text: recorded ? 'All Case studies' : 'All investigations' }), header, ...(callout ? [callout] : []), stages,
     el('dl', { class: 'card summary-grid' }, summaryStat(recorded ? 'Original provider reads' : 'Provider requests', `${run.providerReads} / ${run.maxProviderReads}`, recorded ? 'Replay uses no new reads' : queued ? 'No requests spent while waiting' : 'Includes event pages, stream sessions and failures'),
       summaryStat('Checked sources', String(run.sources?.length ?? 0), 'Available source responses'), summaryStat(queued ? 'Question saved' : 'Investigation started', date(queued ? run.queuedAt ?? run.createdAt : run.startedAt), timezone, true)),
     el('div', { class: 'case-grid' }, el('section', { class: 'card' }, recorded ? null : tabs, body), timeline(run)), footer());
@@ -282,13 +282,17 @@ function timeline(run) {
   return el('aside', { class: 'card timeline-card' }, el('h2', { text: 'Case activity' }), el('ol', { class: 'timeline' }, ...items), el('details', { class: 'case-question' }, el('summary', { text: 'Original research question' }), el('p', { text: run.goal })));
 }
 function activity(title, text, at, pending = false) { return el('li', { class: pending ? 'pending' : '' }, el('strong', { text: title }), el('p', { text }), at ? timestamp(at) : null); }
+function humanSource(id) {
+  const names = { E1:'CoinGecko Metadata', E2:'CoinGecko Market', E3:'CoinGecko Pools', B3:'CoinGecko Previous Snapshot', F1:'CoinGecko Checked Pool', C1:'CoinGecko Candles', J1:'Jupiter', G1:'RugCheck', R1:'Solana RPC', R2:'Solana RPC Migration', D1:'DEX Screener', L1:'CoinGecko Liquidity Events', M1:'PumpPortal' };
+  return names[id] ?? 'Provider evidence';
+}
 function factTable(facts) {
   if (!facts.length) return empty('No checked figures yet', 'Missing values remain unknown. They are never replaced with zero.');
   return el('div', { class: 'table-wrap', tabIndex: '0', 'aria-label': 'Checked observations, scroll horizontally if needed' }, el('table', {},
     el('thead', {}, el('tr', {}, ...['Observation', 'Reported value', 'Source'].map(text => el('th', { scope: 'col', text })))),
     el('tbody', {}, ...facts.map(fact => el('tr', {},
-      el('td', {}, el('span', { class: 'fact-label', title: fact.label, text: fact.label.replace(/[1-9A-HJ-NP-Za-km-z]{32,44}/g, short) })), el('td', { class: 'value', text: factValue(fact) }),
-      el('td', {}, ...[...new Set(fact.refs.map(ref => ref.sourceId))].map(id => el('button', { type: 'button', class: 'source-ref', 'aria-label': `View source ${id}`, onClick: () => showSource(id) }, id))))))));
+      el('td', {}, el('span', { class: 'fact-label', title: fact.label, text: fact.label.replace(/[1-9A-HJ-NP-Za-km-z]{32,44}/g, short) })), el('td', { class: 'value' }, factValue(fact), fact.unit === 'USD' && /liquidity/i.test(fact.label) && fact.value > 1000000000 ? el('span', { class: 'badge amber liquidity-anomaly', text: state.run?.pools?.some(p => p.dex?.includes('clmm') && p.liquidityUsd > 1000000000) ? 'Inflated CLMM liquidity · depth unverified' : 'Reported liquidity anomaly · depth unverified', title: 'Exceptionally large provider-reported balance. Executable depth and active CLMM tick ranges are not established.' }) : null),
+      el('td', {}, ...[...new Set(fact.refs.map(ref => ref.sourceId))].map(id => el('button', { type: 'button', class: 'source-ref', 'aria-label': `View ${humanSource(id)}`, onClick: () => showSource(id) }, humanSource(id)))))))));
 }
 function showSource(id) {
   if (state.tab !== 'evidence') { state.tab = 'evidence'; renderCase(state.run); }
@@ -297,10 +301,10 @@ function showSource(id) {
 }
 function sourcesPanel(sources) {
   return el('section', {}, el('h3', { text: 'Sources you can inspect' }), ...sources.map(source => el('details', { class: 'source-card', id: `source-${source.id}` },
-    el('summary', { text: `${source.id} · ${source.name}` }), el('p', {}, 'Captured ', timestamp(source.capturedAt)), el('p', {}, el('code', { text: source.endpoint })),
+    el('summary', { text: humanSource(source.id) }), el('p', {}, 'Captured ', timestamp(source.capturedAt)), el('p', {}, el('code', { text: source.endpoint })),
     external('Open provider reference', source.url), el('p', {}, 'Response fingerprint · ', el('code', { text: source.sha256 ?? 'Unavailable' })))));
 }
-function limitsPanel(limits) { return el('section', {}, el('h3', { text: 'Limits and unanswered questions' }), el('ul', { class: 'limit-list' }, ...limits.map(text => el('li', { text })))); }
+function limitsPanel(limits) { return el('section', {}, el('h3', { text: 'Limits and unanswered questions' }), el('ul', { class: 'limit-list' }, ...limits.map(text => el('li', { text: text.replace(/\b(?:E[123]|B3|F1|C1|J1|G1|R[123]|D1|L1|M1)\b/g, humanSource) })))); }
 function renderEvidence(body, run) {
   if (run.status === 'queued') { body.append(empty('Evidence starts with your AI client', 'Copy the case prompt into Codex. It will collect the first sources, decide which checks help, and save its conclusion. Refreshing this page makes no provider requests.', button('Copy Codex prompt', () => copyPrompt(run.id), 'primary', 'copy'))); return; }
   if (run.initialError) body.append(notice('Initial evidence unavailable', run.initialError, 'amber'));
@@ -320,13 +324,13 @@ function renderEvidence(body, run) {
       const followup = run.followups.find(item => item.poolAddress === pool.address);
       const supported = ['pumpswap', 'meteora-damm-v2'].includes(pool.dex);
       return el('div', { class: 'pool-row' }, el('div', { class: 'row' }, el('strong', { text: pool.name ?? short(pool.address) }), pill(followup?.status === 'available' ? 'Pool checked' : 'Sample only', followup?.status === 'available' ? 'green' : 'neutral')),
-        el('code', { class: 'mono', text: pool.address }), el('div', { class: 'row' }, el('span', { class: 'muted', text: `${pool.dex ?? 'Unknown venue'} · ${supported ? 'Event venue supported' : 'Event venue unsupported'}` }), el('span', { class: 'small', text: currency(pool.liquidityUsd) })));
+        el('code', { class: 'mono', text: pool.address }), el('div', { class: 'row' }, el('span', { class: 'muted', text: `${pool.dex ?? 'Unknown venue'} · ${supported ? 'Event venue supported' : 'Event venue unsupported'}` }), el('span', { class: 'small', text: currency(pool.liquidityUsd) }), pool.dex?.includes('clmm') && pool.liquidityUsd > 100000000 ? pill('Inflated CLMM liquidity · reported balance', 'amber') : null));
     }))));
   body.append(sourcesPanel(run.sources ?? []), limitsPanel(run.limitations ?? []));
 }
 function eventQuery(query) {
   const report = query.report;
-  return el('div', { class: 'pool-row' }, el('div', { class: 'coverage' }, pill(`${query.id} · ${human(query.status)}`, report?.coverage.complete ? 'green' : 'amber'), query.historical ? pill('Historical interval', 'amber') : null),
+  return el('div', { class: 'pool-row' }, el('div', { class: 'coverage' }, pill(human(query.status), report?.coverage.complete ? 'green' : 'amber'), query.historical ? pill('Historical interval', 'amber') : null),
     el('p', { class: 'small', text: `${date(query.window.since)} to ${date(query.window.until)}` }), el('code', { class: 'mono', text: query.poolAddress }),
     report ? el('div', {}, el('p', { class: 'small', text: `${report.summary.removals} removal records · ${report.summary.additions} addition records in validated returned data.` }),
       el('p', { class: 'muted', text: report.coverage.complete ? 'Provider pagination ended. This describes returned provider records.' : 'Partial coverage. These counts cannot rule out unseen events.' }),
@@ -336,7 +340,7 @@ function eventQuery(query) {
 }
 function additionalChecks(run) {
   const sections = [];
-  const sourceButton = entry => entry.report?.source ? el('button', { type: 'button', class: 'source-ref', 'aria-label': `View source ${entry.id}`, onClick: () => showSource(entry.id) }, entry.id) : null;
+  const sourceButton = entry => entry.report?.source ? el('button', { type: 'button', class: 'source-ref', 'aria-label': `View ${humanSource(entry.id)}`, onClick: () => showSource(entry.id) }, humanSource(entry.id)) : null;
   const unavailable = entry => el('p', { class: 'muted', text: entry.status === 'pending' ? 'The source check is in progress.' : 'No usable response. This attempt remains in the request count.' });
   if (run.transactionChecks?.length) sections.push(el('section', {}, el('h3', { text: 'Onchain transaction checks' }), ...run.transactionChecks.map(entry => {
     const report = entry.report;
@@ -375,7 +379,7 @@ function renderMemo(body, run) {
   if (run.status !== 'completed') { body.append(empty('The memo is waiting for AI review', 'Your AI client needs to select checked facts and a supported finding before the memo is available.', button('Copy Codex prompt', () => copyPrompt(run.id), 'primary', 'copy'))); return; }
   const result = run.result;
   body.append(el('section', { class: 'finding' }, el('p', { class: 'eyebrow', text: 'Checked finding' }), el('h2', { text: findingTitles[result.finding] ?? human(result.finding) }), el('p', { text: findingDescriptions[result.finding] }), pill('Cause unresolved', 'neutral')),
-    el('section', { class: 'reason' }, el('h3', { text: 'AI interpretation' }), el('p', { text: result.rationale }), null),
+    el('section', { class: 'reason' }, el('h3', { text: 'Interpretation' }), el('p', { text: result.rationale }), null),
     el('section', {}, el('h3', { text: 'Observations supporting this memo' }), factTable((run.facts ?? []).filter(fact => result.factIds.includes(fact.id)))),
     ...((run.eventQueries ?? []).length ? [el('section', {}, el('h3', { text: 'Event windows and returned records' }), ...run.eventQueries.map(eventQuery))] : []),
     ...additionalChecks(run),
@@ -432,7 +436,7 @@ function reviewDialog(incident) {
 function renderConnection() {
   const details = (title, ...children) => el('details', { class: 'settings-section' }, el('summary', { text: title }), ...children);
   const access = state.workspace.access;
-  $('#main').replaceChildren(...[heading('Workspace / Settings', 'Settings & help', 'Data access and the AI workspace.', 'settings'),
+  $('#main').replaceChildren(...[heading('Workspace / Settings', 'Settings & help', 'Data access and research workspace.', 'settings'),
     el('div', { class: 'settings-grid' }, el('section', { class: 'card card-body' }, el('div', { class: 'section-heading' }, el('h2', { text: 'Data connection' }), pill(hosted ? 'Keyless live lookup' : recorded ? 'Recorded examples' : 'Local workspace', hosted || !recorded ? 'green' : 'neutral')),
       el('dl', { class: 'detail-fields' }, ...[['Network', 'Solana mainnet'], ['Provider', 'CoinGecko'], ['Token explorer', hosted || !recorded ? 'Live snapshots · cached up to 2 minutes' : 'Available on the published site'], ['AI investigations', recorded ? 'Recorded examples; new runs use your local AI client' : 'Existing host client · connection unverified']].map(([key, value]) => el('div', {}, el('dt', { text: key }), el('dd', { text: value })))),
       el('p', { class: 'small muted', text: 'No wallet or deposit required. Public lookups use a server-side proxy; any configured API keys stay on the server.' })),
@@ -460,7 +464,7 @@ async function route() {
   try {
     const run = await api(`/api/investigations/${state.route.slice(5)}`);
     if (request === pageRequest) { state.tab = run.status === 'completed' ? 'memo' : 'evidence'; renderCase(run); }
-  } catch (error) { if (request === pageRequest) $('#main').replaceChildren(notice('Could not open this case', error.message, 'error'), el('a', { href: '#investigations', class: 'btn', text: recorded ? 'All AI case studies' : 'All investigations' }), footer()); }
+  } catch (error) { if (request === pageRequest) $('#main').replaceChildren(notice('Could not open this case', error.message, 'error'), el('a', { href: '#investigations', class: 'btn', text: recorded ? 'All Case studies' : 'All investigations' }), footer()); }
 }
 async function refresh(manual = false) {
   if (document.hidden && !manual) return;
@@ -480,8 +484,7 @@ async function refresh(manual = false) {
 }
 async function boot() {
   try {
-    state.workspace = await api('/api/workspace'); state.csrfToken = state.workspace.csrfToken; shell(); await route();
-    window.addEventListener('hashchange', route);
+    state.workspace = await api('/api/workspace'); state.csrfToken = state.workspace.csrfToken; shell(); window.addEventListener('hashchange', route); await route();
     if (!recorded) { setInterval(() => refresh(), 5000); document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); }); }
   } catch (error) { $('#app').replaceChildren(el('main', { class: 'boot', id: 'main' }, notice('The local workspace could not open', error.message, 'error'), button('Try again', boot, 'primary'))); }
 }

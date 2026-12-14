@@ -5,7 +5,7 @@ import { transactionSignature } from '../src/liquidity-events.mjs';
 
 // The public workspace uses fixed keyless onchain REST reads. It has no access to
 // local state, the private Pro key, an AI session, arbitrary tools, or a wallet.
-export function createPublicResearchApi({ researcher = researchPublic, inspector = inspectPublicPool, forensicReaders = createPublicForensicReaders(), now = Date.now, clientOrigin = null, marketPanels = null, extraReadLimit = 8, rugcheckReader = null, historicalMigrationReader = null, livePriceStream = null, sharedRugCache = globalThis.caches?.default, sharedReportCache = globalThis.caches?.default, sharedMigrationCache = globalThis.caches?.default } = {}) {
+export function createPublicResearchApi({ presetReader = null, freshTtlMs = 120000, researcher = researchPublic, inspector = inspectPublicPool, forensicReaders = createPublicForensicReaders(), now = Date.now, clientOrigin = null, marketPanels = null, extraReadLimit = 8, rugcheckReader = null, historicalMigrationReader = null, livePriceStream = null, sharedRugCache = globalThis.caches?.default, sharedReportCache = globalThis.caches?.default, sharedMigrationCache = globalThis.caches?.default } = {}) {
   const panelCache = new Map();
   const reports = new Map(), reportVersions = new Map(), pools = new Map(), pending = new Map(), contexts = new Map(), migrations = new Map(), verifications = new Map(), referenceChecks = new Map();
   const reportKey = (origin, id) => new Request(`${origin}/__mintlens_internal_cache/report-v1/${encodeURIComponent(id)}`);
@@ -24,11 +24,15 @@ export function createPublicResearchApi({ researcher = researchPublic, inspector
     if (extra) extraReads += cost; else reads += cost; return true;
   };
   const trim = map => { while (map.size > 50) map.delete(map.keys().next().value); };
-  const envelope = (report, hit, reason = null) => ({ report, cache: { hit, maxAgeSeconds: 120, stale: !!reason, reason, capturedAt: report.completedAt }, providerReads: hit ? 0 : 3, aiGenerated: false, capabilities: { livePrice: !!livePriceStream } });
-  const fallback = (address, reason) => {
+  const envelope = (report, hit, reason = null) => ({ report, cache: { hit, maxAgeSeconds: freshTtlMs / 1000, stale: !!reason, reason, capturedAt: report.completedAt }, providerReads: hit ? 0 : 3, aiGenerated: false, capabilities: { livePrice: !!livePriceStream } });
+  const fallback = async (address, reason, origin) => {
     const entry = reports.get(address);
-    if (!entry || now() - entry.at > 3600000) return null;
-    return envelope(entry.report, true, reason);
+    if (entry && now() - entry.at <= 3600000) return envelope(entry.report, true, reason);
+    const report = presetReader && await presetReader(address);
+    if (!report || report.facts.address !== address) return null;
+    const binding = { report, at: now() }; reportVersions.set(report.id, binding); trim(reportVersions);
+    if (sharedReportCache) { try { await sharedReportCache.put(reportKey(origin, report.id), Response.json(binding, { headers: { 'Cache-Control':'public, max-age=600' } })); } catch {} }
+    const value = envelope(report, true, reason); value.cache.archivedExample = true; return value;
   };
   return async function publicApi(request) {
     const url = new URL(request.url);
@@ -92,11 +96,13 @@ export function createPublicResearchApi({ researcher = researchPublic, inspector
         const key = `${url.pathname}:${args.reportId}:${args.poolAddress ?? args.size}`, cached = panelCache.get(key);
         if (cached && now() - cached.at < (history ? 120000 : 15000)) return json({ result: cached.result, cached: true });
         if (pending.has(key)) { try { return json({ result: await pending.get(key), cached: true }); } catch { return json({ error: 'This panel is unavailable; no sample values substituted.' }, 503); } }
-        if (!take(history ? 1 : 2, !history)) return json({ error: 'Panel read budget is busy. Try again in a minute.' }, 429, { 'Retry-After': '60' });
+        if (!take(history ? 1 : 2, !history)) { const preset = history && presetReader && await presetReader(args.address, args.poolAddress); if (preset) return json({ result: preset, cached: true, stale: true, archivedExample: true, reason: 'rate_limit' }); return json({ error: 'Panel read budget is busy. Try again in a minute.' }, 429, { 'Retry-After': '60' }); }
         const job = history ? marketPanels.history(args.address, args.poolAddress) : marketPanels.quotes(entry.report, Number(args.size));
         pending.set(key, job);
         try { const result = await job; panelCache.set(key, { at: now(), result }); trim(panelCache); return json({ result, cached: false }); }
         catch (error) {
+          const preset = history && presetReader && await presetReader(args.address, args.poolAddress);
+          if (preset) return json({ result: preset, cached: true, stale: true, archivedExample: true, reason: error.status === 429 ? 'rate_limit' : 'upstream_unavailable' });
           if (history && cached && now() - cached.at < 3600000) return json({ result: cached.result, cached: true, stale: true, reason: error.status === 429 ? 'rate_limit' : 'upstream_unavailable' });
           return json({ error: history ? 'Price history is unavailable for this checked pool. No candles were fabricated.' : 'Quote ladder unavailable. No execution prices were fabricated.' }, 503);
         } finally { pending.delete(key); }
@@ -169,21 +175,22 @@ export function createPublicResearchApi({ researcher = researchPublic, inspector
       const entry = await boundReport(args, url.origin);
       if (!entry || !entry.report.facts.pools.some(p => p.address === args.poolAddress)) return json({ error: 'This pool evidence binding expired or the pool is outside its sample.', code: 'report_expired' }, 409);
     }
+    if (isResearch && !reports.has(args.address) && sharedReportCache) { try { const response = await sharedReportCache.match(reportKey(url.origin, 'mint-' + args.address)); const stored = response && await response.json(); if (stored?.report?.facts.address === args.address && Number.isFinite(stored.at) && now() >= stored.at && now() - stored.at <= 3600000) reports.set(args.address, stored); } catch {} }
     const cached = isResearch ? reports.get(args.address) : pools.get(key);
-    if (cached && now() - cached.at < 120000) return json(isResearch ? envelope(cached.report, true) : { observation: cached.observation, cached: true, providerReads: 0 });
+    if (cached && now() - cached.at < freshTtlMs) return json(isResearch ? envelope(cached.report, true) : { observation: cached.observation, cached: true, providerReads: 0 });
     if (pending.has(key)) {
       try { const result = await pending.get(key); return json(isResearch ? { ...result, cache: { ...result.cache, hit: true }, providerReads: 0 } : { ...result, cached: true, providerReads: 0 }); }
-      catch { return json({ error: 'CoinGecko could not return usable evidence for this lookup. Try again after a short pause.' }, 503); }
+      catch { const saved = isResearch && await fallback(args.address, 'upstream_unavailable', url.origin); return saved ? json(saved) : json({ error: 'CoinGecko could not return usable evidence for this lookup. Try again after a short pause.' }, 503); }
     }
     if (!take(isResearch ? 3 : 1)) {
-      const saved = isResearch && fallback(args.address, 'rate_limit');
+      const saved = isResearch && await fallback(args.address, 'rate_limit', url.origin);
       return saved ? json(saved) : json({ error: 'The shared lookup limit is busy. No verified snapshot is cached for this mint. Try again in a minute.', code: 'rate_limit' }, 429, { 'Retry-After': '60' });
     }
     const job = (async () => {
       if (isResearch) {
         const original = await researcher(args.address);
         const rateLimited = original.sources?.some(source => source.httpStatus === 429);
-        if (rateLimited) { const saved = fallback(args.address, 'rate_limit'); if (saved) return saved; }
+        if (rateLimited) { const saved = await fallback(args.address, 'rate_limit', url.origin); if (saved) return saved; }
         if (original.mode !== 'live' || original.facts.address !== args.address || original.coverage.available === 0) {
           const error = new Error('unavailable'); error.status = rateLimited ? 429 : 503; error.upstream = original.sources?.map(({ id, httpStatus }) => ({ id, httpStatus })); throw error;
         }
@@ -194,7 +201,7 @@ export function createPublicResearchApi({ researcher = researchPublic, inspector
         // Persist only the sanitized, server-validated snapshot. A different
         // stateless Worker instance can bind the next read without trusting
         // client-supplied facts or weakening mint/pool membership checks.
-        if (sharedReportCache) { try { await sharedReportCache.put(reportKey(url.origin, report.id), Response.json(entry, { headers: { 'Cache-Control': 'public, max-age=600' } })); } catch {} }
+        if (sharedReportCache) { try { await sharedReportCache.put(reportKey(url.origin, report.id), Response.json(entry, { headers: { 'Cache-Control': 'public, max-age=600' } })); await sharedReportCache.put(reportKey(url.origin, 'mint-' + args.address), Response.json(entry, { headers: { 'Cache-Control': 'public, max-age=3600' } })); } catch {} }
         return envelope(report, false);
       }
       const { payload, ...observation } = await inspector(args.address, args.poolAddress);
@@ -205,7 +212,7 @@ export function createPublicResearchApi({ researcher = researchPublic, inspector
     pending.set(key, job);
     try { return json(await job); }
     catch (error) {
-      const saved = isResearch && fallback(args.address, error.status === 429 ? 'rate_limit' : 'upstream_unavailable');
+      const saved = isResearch && await fallback(args.address, error.status === 429 ? 'rate_limit' : 'upstream_unavailable', url.origin);
       if (saved) return json(saved);
       return json({ error: 'CoinGecko is temporarily unavailable. No verified snapshot is cached for this mint; try again shortly.', upstream: error.upstream, code: error.status === 429 ? 'rate_limit' : error.message === 'unavailable' ? 'sources_unavailable' : error.name === 'TypeError' ? 'transport_unavailable' : 'source_validation' }, error.status === 429 ? 429 : 503);
     }

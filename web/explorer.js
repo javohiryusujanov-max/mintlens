@@ -256,7 +256,7 @@ export function createExplorer(ui, { live, browserData = false, autoLoad = false
   function sourceRef(id) { return button(sourceLabel(id).split(' · ')[1], () => {
     state.view = 'sources'; render(root);
     const receipt = [...root.querySelectorAll('.receipt-index details')].find(node => node.dataset.source === id);
-    if (receipt) { receipt.open = true; receipt.querySelector('summary').focus(); receipt.scrollIntoView({ block: 'center' }); }
+    if (receipt) { for (let parent = receipt.parentElement; parent; parent = parent.parentElement) if (parent.tagName === 'DETAILS') parent.open = true; receipt.open = true; receipt.querySelector('summary').focus(); receipt.scrollIntoView({ block: 'center' }); }
   }, 'source-ref'); }
   function evidenceBrief(report) {
     const brief = buildEvidenceBrief(report, { context: state.context?.result, verification: state.verificationPending ? null : state.verification?.result, quotes: state.quotes?.result, cache: state.response.cache });
@@ -486,14 +486,14 @@ export function createExplorer(ui, { live, browserData = false, autoLoad = false
         el('div', { class: 'token-heading' }, el('div', { class: 'token-identity' }, tokenAvatar({ symbol: report.facts.symbol, imageUrl: report.facts.imageUrl }), el('div', {}, el('div', { class: 'token-name' }, el('h2', { id: 'token-title', tabIndex: '-1', text: report.facts.name }), pill(report.facts.symbol)), el('button', { class: 'address-copy', type: 'button', onClick: () => copyText(report.facts.address), 'aria-label': 'Copy inspected mint' }, el('code', { text: short(report.facts.address) }), icon('copy', 14)))),
           el('div', { class: 'snapshot-actions' }, el('span', { class: 'small muted', text: `${state.response.cache.hit ? 'Cached' : 'Retrieved'} ${date(report.completedAt)}` }),
             el('button', { type: 'button', class: 'btn', disabled: state.pending, title: 'Copies this mint and selected pool. Opening the link requests current evidence; it does not freeze these values.', onClick: () => copyText(explorerShareUrl(location.href, report.facts.address, state.chartPool || state.missingSharedPool)) }, icon('copy', 17), 'Copy live report link'), button('Export snapshot', download, '', 'file'))),
-        state.response.cache.stale ? el('div', { class: 'notice', role: 'status' }, el('strong', { text: state.response.cache.reason === 'rate_limit' ? 'Cached snapshot (rate-limit fallback)' : 'Cached snapshot (upstream unavailable)' }), el('p', { text: `Captured ${state.response.cache.capturedAt}. These are earlier observed values, not a new live reading.` })) : null,
+        state.response.cache.stale ? el('div', { class: 'notice', role: 'status' }, el('strong', { text: state.response.cache.archivedExample ? 'Archived example snapshot (upstream fallback)' : state.response.cache.reason === 'rate_limit' ? 'Cached snapshot (rate-limit fallback)' : 'Cached snapshot (upstream unavailable)' }), el('p', { text: `Captured ${state.response.cache.capturedAt}. These are earlier observed values, not a new live reading.` })) : null,
         el('div', { class: 'market-attribution' }, icon('data', 17), external('Powered by CoinGecko API', 'https://www.coingecko.com/en/api'), el('span', { class: 'small muted', text: `${report.sourceBackend === 'pro_rest' ? 'Authenticated onchain API' : 'GeckoTerminal onchain'} · inspectable source receipts` })),
         heroStatuses(report),
         el('div', { class: 'metrics-grid' }, metric('Token price', price(report.facts.priceUsd), 'E2', 'CoinGecko reported USD price'), metric('Market cap', compactMoney(report.facts.marketCapUsd), 'E2', 'FDV kept separate', money(report.facts.marketCapUsd)), metric('Sampled liquidity', compactMoney(report.facts.sampledLiquidityUsd), 'E3', `${report.facts.poolCount} returned pools${report.facts.pools.some(pool => poolLiquidityWarning(pool)) ? ' · includes flagged CLMM balances' : ''}`, money(report.facts.sampledLiquidityUsd)), metric('24h sampled volume', compactMoney(report.facts.sampledVolume24hUsd), 'E3', 'Returned pools only', money(report.facts.sampledVolume24hUsd)))), null),
         state.response.capabilities?.livePrice ? livePricePanel(report) : null,
         state.missingSharedPool ? el('div', { class: 'notice shared-pool-notice', role: 'status' }, el('strong', { text: 'Shared pool is outside the returned sample' }), el('p', { text: 'No other pool has been substituted in the chart. Choose a returned pool to continue.' }), el('code', { text: state.missingSharedPool })) : null,
         reportNavigation(), reportView(report),
-        el('p', { class: 'snapshot-caption', text: 'Fresh cache: 2 minutes. During upstream failures, a previously verified snapshot may be retained for up to 1 hour with its exact timestamp. No sample-data fallback.' }));
+        el('p', { class: 'snapshot-caption', text: 'Fresh cache: up to 5 minutes. During upstream failures, a previously verified snapshot may be retained for up to 1 hour with its exact timestamp. Preset fallbacks use genuine dated captures, labeled as archived.' }));
     root.replaceChildren(...[el('div', { class: 'page-heading' }, el('div', {}, el('h1', { text: 'Token explorer' }), el('p', { class: 'muted', text: 'Paste a mint. Explore its pools, token checks and source evidence.' }))), main,
       !live ? el('p', { class: 'panel-note', text: 'Live lookup is available on the published site and local workspace. This offline walkthrough contains saved investigations.' }) : null, content, ui.footer()].filter(Boolean));
     for (const node of root.querySelectorAll('details')) if (disclosures.has(detailKey(node))) node.open = disclosures.get(detailKey(node));
@@ -556,9 +556,9 @@ export function createExplorer(ui, { live, browserData = false, autoLoad = false
     const original = dashboard(report), main = original.querySelector('.schema-main-grid'), lower = original.querySelector('.schema-bottom-grid');
     const [liquidity, migration] = [...main.children], [controls, promotion, sources] = [...lower.children];
     if (state.view === 'sources') {
-      sources.querySelector('.provider-coverage')?.remove();
+      const providerSummary = sources.querySelector('.provider-coverage'); providerSummary?.remove();
       sources.querySelector(':scope > p')?.remove();
-      view.append(el('p', { class: 'view-intro muted', text: 'Open a receipt to inspect its provider, capture time, request and fingerprint. Missing fields stay unknown.' }), sources,
+      view.append(el('section', { class: 'card source-status-summary' }, el('h2', { text: 'Source coverage' }), providerSummary), el('details', { id: 'raw-proof', class: 'card raw-proof-drawer' }, el('summary', { text: 'Raw Proof · requests, timestamps & fingerprints' }), sources),
         el('details', { class: 'card report-disclosure', id: 'source-coverage' }, el('summary', {}, el('strong', { text: 'Response coverage & optional providers' }), el('span', { text: 'Availability describes returned responses, not token safety' })),
           el('div', { class: 'report-disclosure-body' }, coverageGauge(report),
             el('p', { class: 'small muted', text: `PumpPortal: ${state.migrationPending ? 'observing new events' : state.migration ? state.migration.result?.status ?? 'report returned' : 'optional new-event listener not started'}. Helius: not configured; authority checks use keyless Solana RPC.` }))));

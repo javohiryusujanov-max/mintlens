@@ -12,6 +12,7 @@ test('public Worker packages the browser allowlist, preserves recordings and nev
   for (const name of ['web','worker','demo']) await cp(join(project,name),join(root,name),{recursive:true});
   await mkdir(join(root,'evidence','capabilities'),{recursive:true});
   await cp(join(project,'evidence','capabilities','migration-finalized-rpc-receipt.json'),join(root,'evidence','capabilities','migration-finalized-rpc-receipt.json'));
+  await cp(join(project,'evidence','preset-snapshots.json'),join(root,'evidence','preset-snapshots.json'));
   await mkdir(join(root,'src'));
   for (const name of ['liquidity-events.mjs','promotion-context.mjs','migration-observer.mjs','solana-verification.mjs','raydium-verification.mjs']) await cp(join(project,'src',name),join(root,'src',name));
   await writeFile(join(root,'.env'),'PRIVATE_BUILD_CANARY=never-include-this'); await mkdir(join(root,'.local')); await writeFile(join(root,'.local','raw.json'),'RAW_BUILD_CANARY');
@@ -31,6 +32,8 @@ test('public Worker packages the browser allowlist, preserves recordings and nev
     for (const [, path] of text.matchAll(/from ['"]([^'"]+)['"]/g)) assert.equal((await worker.fetch(new Request(new URL(path, `https://mintlens.test/${name}`)))).status,200);
   }
   assert.equal((await worker.fetch(new Request('https://mintlens.test/.env'))).status,404);
+  assert.equal((await worker.fetch(new Request('https://mintlens.test/preset-snapshots.json'))).status,404);
+  assert.equal((await worker.fetch(new Request('https://mintlens.test/preset-snapshots.mjs'))).status,404);
   assert.equal((await worker.fetch(new Request('https://mintlens.test/migration-receipt.mjs'))).status,404);
   assert.equal((await worker.fetch(new Request('https://mintlens.test/live-price.mjs'))).status,404);
   const liveClient = await worker.fetch(new Request('https://mintlens.test/live-price.js'));

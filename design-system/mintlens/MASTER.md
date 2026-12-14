@@ -156,3 +156,14 @@ AI case studies retain their original questions and decisions, with simpler disp
 titles and one set of controls for Why the AI checked, Evidence and Conclusion.
 Focused UI/UX searches found no matching progressive-disclosure guidance; this
 reorganization follows the user's screenshots and existing task-first design rules.
+
+Strict cleanup: Case studies uses neutral forensic copy and English UTC dates.
+Visible source references use provider names; evidence IDs remain unchanged in
+machine records to preserve citations and fingerprints. Oversized recorded CLMM
+balances carry a reported-liquidity anomaly warning, not an independently proven
+spoofing verdict. HTTP status details and fingerprints are inside a collapsed Raw
+Proof drawer; source-reference actions open the matching receipt and drawer.
+Xray's app.postcss and modal components informed compact bordered surfaces;
+Photon's globals.css informed neutral borders and smaller radii. Watchtower's
+style.ts is terminal color formatting, not a browser UI reference. No framework
+or dependencies were changed.
