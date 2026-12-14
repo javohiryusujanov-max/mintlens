@@ -23,13 +23,17 @@ same local workspace; they do not publish private investigations.
 
 The explorer also fetches a confirmed mint account from PublicNode Solana RPC and
 promotion-order context from DEX Screener. **Migration Evidence** and **DEX Screener
-Context** appear above the pool table, with expandable source receipts. Only approved
-order records receive **Paid promotion recorded**; the payer remains unknown. An
+Context** are available in the forensic cards and expandable verification tools, with
+source receipts. The promotion panel separates approved order counts from current
+boost snapshots; the payer remains unknown. An
 optional ten-second PumpPortal window can save matching reports, and a selected
 signature can be checked through the pinned Pump.fun-to-PumpSwap RPC decoder.
 No report does not establish a rug or rule out earlier migration. The explorer provides
 a **Migration example** preset and historical-reference form, with a real mainnet
-positive receipt at slot 479701124. Current boost snapshots and Raydium AMM v4 pool
+finalized receipt captured December 13 at slot 480996131. The server checks its hash and
+decodes it again for the exact mint and destination. The UI labels it **Cached finalized
+receipt** with the original capture time; **Recheck live RPC** is a separate fresh
+availability check. Current boost snapshots and Raydium AMM v4 pool
 account checks are available separately; neither promises complete historical coverage
 or proof of a Raydium migration's origin. These public checks use their own bounded request budget;
 they are separate from the host AI's six-request investigation workflow.
@@ -39,8 +43,9 @@ pool, progressively loaded Jupiter V2 route quotes and server-side RugCheck repo
 Quote prices are indicative; fees and execution-versus-spot differences are separate.
 RugCheck LP percentages are per matching pool, and holder-account concentration can
 include vaults. Missing coverage, unknown burn percentage and provider attribution
-remain visible. The verified December 12 release passed 123 offline tests and live
-checks of all three presets. See README for caching and provider-budget limits.
+remain visible. The latest verified December 14 release passed 157 offline tests, with
+all three public preset lookups checked. Provider success is specific to each recorded
+attempt; availability is not guaranteed. See README for caching and provider budgets.
 
 # Run and inspect MintLens
 

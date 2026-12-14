@@ -1,6 +1,6 @@
 # Long Tail AI Agents requirements audit
 
-Full audit December 6; delivery status reconciled December 12, 2026. A working local
+Full audit December 6; delivery status reconciled December 14, 2026. A working local
 host-AI investigation workflow and public server-proxied research explorer are built
 and published. Documentation/media refresh and final submission remain pending.
 This audit supersedes the earlier Steve Capital challenge requirements.
@@ -145,3 +145,22 @@ in inspection/submission of the Earn form. The older video exists but does not s
 the current build. The public explorer is not hosted AI inference; that distinction
 must remain clear in the submission. Rust, Helius, trading and a new model API are not
 track requirements. See docs/SUBMISSION.md for the current package status.
+
+
+## December 14 current delivery status
+
+The public app and repository are synchronized at the reviewed release, with 157
+offline tests passing and no configured secret found in reviewed source, the compiled
+Worker or reachable history. Exact mint/pool links, the compact evidence overview and
+prominent original recorded AI investigations are available. The current clarity pass
+adds plain-language terms and makes migration-source wording conditional on a verified
+transaction for the inspected mint. Provider endpoints, calculations and decoders are
+unchanged. The migration preset uses a genuine finalized RPC receipt, hash-checked and
+decoded again server-side, labeled with its original December 13 capture timestamp.
+A current RPC recheck is separate.
+
+Current screenshots, the new actual-agent video and its YouTube/Loom/X link, tagged X
+progress post and signed-in Earn entry remain unfinished. Existing screenshots and the
+152-second captioned MP4 depict an earlier interface; their presence does not establish
+completion of the refreshed submission package. See docs/SUBMISSION.md for the live
+checklist. No user study, measured time savings or guaranteed prize is claimed.

@@ -113,3 +113,12 @@ Live report links encode exact mint and selected pool; dated exports remain sepa
 Absent shared pools leave the chart unselected, with an explicit sample-coverage notice.
 Navigation updates the URL without repeating provider reads. The targeted UI/UX search
 returned Navigation / Deep Linking and supports reflecting the selected content in URLs.
+
+
+December 14 clarity fixes: state the liquidity/migration investigation purpose in the
+intro, explain technical terms in an accessible report disclosure, and make the source
+explanation conditional on the inspected mint's verified transaction. A flagged CLMM
+sample retains its reported value and warns beside that headline. Returning from a
+case to the explorer restores the exact mint/pool URL without extra reads. The current
+submission documents describe 157 passing tests and distinguish completed application
+work from pending current media, the progress post and the Earn submission.

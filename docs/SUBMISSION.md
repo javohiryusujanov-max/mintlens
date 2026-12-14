@@ -1,6 +1,6 @@
 # MintLens submission package
 
-Updated December 12, 2026. This is preparation material, not confirmation of an
+Updated December 14, 2026. This is preparation material, not confirmation of an
 accepted entry. The Earn form has not been submitted.
 
 **Title:** MintLens — evidence-grounded Solana liquidity investigations
@@ -66,8 +66,8 @@ Builder Kit recipe.
 | Public source | https://github.com/javohiryusujanov-max/mintlens — current source; updated submission media is still in progress |
 | Public app | https://mintlens-solana-research.redlatte4.chatgpt.site/#explorer |
 | Setup | Node 24+, npm ci, npm test, npm run doctor, npm run dev; blank .env.example included |
-| Latest verified checks | 130 offline tests (including presentation and RPC resilience regressions); public preset lookups/history/quotes/RPC/RugCheck returned HTTP 200; no exposed configured key in release/history scan |
-| Screenshots | December 12 captures being prepared; replace the older ui-v06 selections |
+| Latest verified checks | 157 offline tests passed; public app and GitHub source matched; configured-secret scan clean. Provider coverage remains explicitly source- and capture-specific. |
+| Screenshots | Older ui-v06 captures exist; 2–4 current-build replacements remain pending |
 | Video | New actual-agent recording being prepared; older 152-second MP4 retained until replacement passes review |
 | Video-platform URL | YouTube/Loom/X upload pending |
 | Progress post | Draft below; not posted |
@@ -116,17 +116,31 @@ https://mintlens-solana-research.redlatte4.chatgpt.site/#explorer
 
 Submission cutoff: December 15, 2026, 23:59 UTC; December 16, 04:59 in Uzbekistan.
 
-### December 13 preset verification
+### Current migration and provider behavior
 
-The current Migration example uses a recent, live-retrievable Pump.fun `migrate_v2`
-(11:46:25 UTC, December 13) and automatically verifies its exact mint and PumpSwap
-destination on selection. CoinGecko independently returned the same pool/mint relation.
-This is separate from the older dated investigation recordings and December 10 proofs.
-The current keyless RugCheck report supplies LP locked percentage, holder-account rows
-and attributed risk flags. Its separate burn percentage remains unreported.
-Use `npm run check:migration` before submitting to check current RPC availability.
+The migration preset checks a real Pump.fun `migrate_v2` operation at 11:46:25 UTC,
+December 13, with a genuine finalized RPC receipt captured at 18:48:24.690 UTC that
+day. The backend checks its SHA-256 and reruns the pinned decoder against the exact
+mint, signature and PumpSwap destination. The label is **Cached finalized receipt**;
+its timestamp is not rewritten as a new live reading. CoinGecko pool corroboration is
+reported separately. **Recheck live RPC** makes a fresh bounded request. Missing RPC
+history stays unavailable; contradictory returned evidence suppresses a verified
+verdict. Other mints need their own matching transaction evidence.
 
-Migration transport handles intermittent RPC reads through one fixed official public
-RPC fallback. It preserves source attribution, strict instruction verification and
-request budgets, and does not cache transient unavailability as a completed result.
-The current full offline suite contains 130 tests.
+Keyless RugCheck is server-proxied, with a five-minute cache and bounded exponential
+cooldown honoring Retry-After. Optional missing sections remain absent. LP locking,
+separate burn percentages, holder accounts and creator ownership are not interchangeable.
+Public requests never expose server API keys.
+
+### Current interface and delivery scope
+
+The report opens with established and unresolved evidence plus a next useful check.
+The complete brief, provider receipts and plain-language terms remain accessible.
+**Agent investigations** opens original recorded questions, decisions, evidence and
+memos. New AI work remains client-hosted; the public explorer is rules-based.
+**Copy live report link** retains the exact mint and selected pool but requests current
+evidence on open; **Export snapshot** preserves the dated captured content. A shared
+pool absent from the returned sample is not replaced by another chart.
+
+The next screenshots and video must show this current interface. Recording and upload
+have not been completed. No X post or final Earn submission is claimed.

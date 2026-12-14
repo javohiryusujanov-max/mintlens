@@ -17,6 +17,8 @@ are not implemented. See [the blueprint](BLUEPRINT.md) and
 
 [Source code](https://github.com/javohiryusujanov-max/mintlens) · [Open MintLens](https://mintlens-solana-research.redlatte4.chatgpt.site). The public workspace provides live server-proxied token/pool lookups and three dated AI investigations. The December 9 case shows a real historical transaction check that returned no transaction. New AI investigations run in the local workspace; the public explorer does not generate an AI memo.
 
+**Latest verified release: December 14, 2026 — 157 passing offline tests.** The public repository and deployed application were compared, with no configured secrets found in source, build or reachable Git history. The interface provides a compact evidence overview, plain-language term explanations, original recorded AI decisions and exact mint/pool report links.
+
 For a quick review, use the [reviewer guide](docs/REVIEWER.md). `npm run demo` opens a
 guided, explicitly recorded walkthrough of three real investigations without credentials
 or live calls. `npm run dev` opens the full local question-to-AI workflow.
@@ -509,9 +511,7 @@ ring, adjacent source-backed charts and separate forensic cards. Coverage counts
 available responses, never token safety. Unverified migration steps remain neutral.
 Impact bars retain Jupiter's signed values and color their absolute magnitude.
 LP lock and account concentration stay separate; missing fields stay explicit.
-All 123 original tests, four presentation regressions and three RPC resilience
-regressions pass (130 total). Core calculations and the pinned instruction decoder
-remain unchanged. Migration transport now has one fixed keyless RPC fallback.
+The December 13 checkpoint passed 130 offline tests. The latest December 14 verified release passes 157 tests, including report-link validation, exact-pool restoration and existing provider/decoder integrity checks. Core calculations and the pinned instruction decoder remain unchanged.
 The screenshots and captioned video linked above show an earlier interface; replacement
 captures and a recording of an actual host-AI investigation are being prepared.
 
@@ -522,13 +522,7 @@ page describes the deployed server proxy and shared cache accurately.
 
 ### Current migration preset
 
-The Migration example now checks a Pump.fun `migrate_v2` recorded on December 13, 2026
-at 11:46:25 UTC. Selecting the preset starts fresh RPC verification automatically and
-selects the matching CoinGecko PumpSwap pool for candles when it is returned. The green
-verdict requires a successful decoded mint/destination match; it is never a saved score.
-Run `npm run check:migration` as an explicit live pre-submission check. It fails if RPC
-cannot retrieve the reference or CoinGecko cannot corroborate the destination.
-The dated proof is in `evidence/capabilities/verified-mainnet-migration-dec13.json`.
+The Migration example checks a Pump.fun `migrate_v2` recorded on December 13, 2026 at 11:46:25 UTC. Selection automatically verifies its genuine cached finalized RPC receipt and selects the matching CoinGecko destination pool when returned. The server rechecks the receipt hash and exact mint, signature and decoded destination; it does not trust a saved green flag. The interface retains the original capture time. **Recheck live RPC** is a separate fresh request; current RPC unavailability does not turn the historical receipt into live evidence. The live diagnostic `npm run check:migration` may fail during provider outages even while the dated receipt remains verifiable. See `evidence/capabilities/migration-finalized-rpc-receipt.json` and the dated audit.
 
 Keyless RugCheck is active through the server proxy. The current migration token's
 report returned a matching LP locked reading, twenty token-account rows and creator/risk
