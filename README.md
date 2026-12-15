@@ -17,7 +17,7 @@ are not implemented. See [the blueprint](BLUEPRINT.md) and
 
 [Source code](https://github.com/javohiryusujanov-max/mintlens) · [Open MintLens](https://mintlens-solana-research.redlatte4.chatgpt.site). The public workspace provides live server-proxied token/pool lookups and three dated AI investigations. The December 9 case shows a real historical transaction check that returned no transaction. New AI investigations run in the local workspace; the public explorer does not generate an AI memo.
 
-**Current tested build: December 14, 2026 — 170 passing offline tests.** The public interface separates Overview, Pools & charts, Checks and Sources. Case studies contain dated original agent runs; new investigations use the local host AI workflow. Provider checks, quote calculations, migration verification and evidence fingerprints remain separate from presentation changes. Public GitHub synchronization is verified separately from Site publication.
+**Current tested build: December 15, 2026 — 170 passing offline tests.** The public interface separates Overview, Pools & charts, Checks and Sources. Investigations → Recorded cases contains dated original agent runs; new investigations use the local host AI workflow. Provider checks, quote calculations, migration verification and evidence fingerprints remain separate from presentation changes. Public GitHub synchronization is verified separately from Site publication.
 
 For a quick review, use the [reviewer guide](docs/REVIEWER.md). `npm run demo` opens a
 guided, explicitly recorded walkthrough of three real investigations without credentials
@@ -46,7 +46,7 @@ market data and coverage. **At a glance** shows an established observation, an u
 check and a useful next action. Expand **All observations & limits** for the complete
 deterministic brief; copying it retains the exact mint, original capture times and
 available fingerprints. This is not an AI conclusion or a safety rating.
-The Case studies navigation opens genuine dated investigations with their original
+Investigations → Recorded cases opens genuine dated investigations with their original
 questions, recorded decisions, checked evidence and cited memos. New AI questions still use the
 local workspace and existing host client; the public page does not run model inference.
 
@@ -132,8 +132,10 @@ inspect the memo, AI decisions and sources, then view the read-only incident inb
 This is a dated recording of completed live runs. Its figures are not current market
 data, and the walkthrough runs no AI or provider requests. The full agent is below.
 
-The [captioned demo video](docs/mintlens-demo.mp4) is 2 minutes 32 seconds and uses actual
-interface captures. A bundled video is linked from the walkthrough when available.
+The [current captioned agent demo](docs/mintlens-agent-demo-dec15.mp4) is approximately
+2 minutes 45 seconds at 1080p. It shows actual browser footage and a new local Codex
+investigation using four real provider requests. A clearly labeled current-UI insert
+explains Investigations → Recorded cases versus New investigation. [Subtitles](docs/mintlens-agent-demo-dec15.srt) and the [recording report](docs/DEMO-RECORDING-REPORT.md) are included. The earlier bundled 152-second capture walkthrough is retained as an archive.
 
 `npm run build:demo` emits the static walkthrough under `dist/`. It packages only browser
 assets, three curated result views and memos. Raw provider payloads and private state are
@@ -441,8 +443,9 @@ the local question queue, evidence/decision/memo views, incident review interfac
 durable browser-to-host-client handoff. Version 0.3 introduced bounded liquidity-event
 inspection and persistent incident tracking. The participant's supplied Earn handle
 is **@jeffrey-loyal-25**. The public workspace and captioned video file are published.
-The complete source is published on GitHub. The video-platform upload, the required
-progress post and the final Earn entry remain pending. Current delivery status is in
+The complete source is published on GitHub. The captioned actual-agent demo is
+available on [YouTube](https://youtu.be/ArIiV4jAFtM) as an unlisted video. The required
+progress post and final Earn entry remain pending. Current delivery status is in
 [docs/SUBMISSION.md](docs/SUBMISSION.md).
 
 Data provided by [CoinGecko](https://www.coingecko.com/en/api). MintLens is an independent
@@ -528,9 +531,10 @@ available responses, never token safety. Unverified migration steps remain neutr
 Impact bars retain Jupiter's signed values and color their absolute magnitude.
 LP lock and account concentration stay separate; missing fields stay explicit.
 The December 13 checkpoint passed 130 offline tests. The latest December 14 verified release passes 157 tests, including report-link validation, exact-pool restoration and existing provider/decoder integrity checks. Core calculations and the pinned instruction decoder remain unchanged.
-The screenshots above show the December 15 public interface. The existing captioned
-video shows an earlier interface; a replacement recording of an actual host-AI
-investigation is still being prepared.
+The screenshots show the December 15 public interface before a navigation wording refinement.
+The current captioned video includes a labeled insert of the unified Investigations
+navigation and an actual local host-AI run. Public records are labeled Recorded cases;
+the local workspace retains New investigation. Data behavior is unchanged.
 
 December 13 quality audit: migration cards distinguish not checked, checking, unavailable
 RPC history and verified instructions. The example has a direct transaction-check action.
