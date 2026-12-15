@@ -26,7 +26,7 @@ the CLI or MCP. The demonstrated route uses Codex with the CLI; stdio MCP discov
 passes, but native MintLens tool activation in this build chat has not been verified.
 
 The public explorer performs deterministic, server-proxied research reads. It does
-not run a hosted language model or promise unattended monitoring. The Case studies
+not run a hosted language model or promise unattended monitoring. The Investigations → Recorded cases
 view contains explicitly dated, read-only recordings of actual agent runs.
 
 ## Data and Solana integration
@@ -66,9 +66,9 @@ Builder Kit recipe.
 | Public source | https://github.com/javohiryusujanov-max/mintlens — current source; updated submission media is still in progress |
 | Public app | https://mintlens-solana-research.redlatte4.chatgpt.site/#explorer |
 | Setup | Node 24+, npm ci, npm test, npm run doctor, npm run dev; blank .env.example included |
-| Latest verified checks | 157 offline tests passed; public app and GitHub source matched; configured-secret scan clean. Provider coverage remains explicitly source- and capture-specific. |
-| Screenshots | Older ui-v06 captures exist; 2–4 current-build replacements remain pending |
-| Video | New actual-agent recording being prepared; older 152-second MP4 retained until replacement passes review |
+| Latest verified checks | 170 offline tests passed; public app and GitHub source matched; configured-secret scan clean. Provider coverage remains explicitly source- and capture-specific. |
+| Screenshots | Four reviewed December 15 captures are in docs/ui-dec15 |
+| Video | Reviewed 2:45 actual-agent recording with burned-in captions and SRT: docs/mintlens-agent-demo-dec15.mp4 |
 | Video-platform URL | YouTube/Loom/X upload pending |
 | Progress post | Draft below; not posted |
 | Final Earn form | Signed-in inspection and submission pending |
@@ -108,8 +108,7 @@ https://mintlens-solana-research.redlatte4.chatgpt.site/#explorer
 
 ## Remaining delivery actions
 
-1. Finish the current screenshots and new actual-agent video; verify its duration and
-   viewability, then upload to YouTube, Loom or X.
+1. Upload the reviewed 2:45 actual-agent video to YouTube, Loom or X and verify anonymous playback.
 2. Publish the reviewed X progress post with the required tags when explicitly authorized.
 3. Inspect the signed-in Earn form, reconcile every field, review the links and submit
    the single AI Agents entry when authorized.
@@ -136,11 +135,12 @@ Public requests never expose server API keys.
 
 The report opens with established and unresolved evidence plus a next useful check.
 The complete brief, provider receipts and plain-language terms remain accessible.
-**Case studies** opens original recorded questions, decisions, evidence and
+**Investigations → Recorded cases** opens original recorded questions, decisions, evidence and
 memos. New AI work remains client-hosted; the public explorer is rules-based.
 **Copy live report link** retains the exact mint and selected pool but requests current
 evidence on open; **Export snapshot** preserves the dated captured content. A shared
 pool absent from the returned sample is not replaced by another chart.
 
-The next screenshots and video must show this current interface. Recording and upload
-have not been completed. No X post or final Earn submission is claimed.
+Current screenshots and the reviewed actual-agent video are complete. The video includes
+a labeled current-navigation insert and original dated footage. Video-platform upload
+is still pending. No X post or final Earn submission is claimed.

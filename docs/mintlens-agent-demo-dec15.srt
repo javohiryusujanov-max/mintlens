@@ -1,0 +1,74 @@
+1
+00:00:00,000 --> 00:00:18,000
+1 · Inspect an exact Solana mint
+CoinGecko provides market observations and pool samples. Capture times stay visible; reported liquidity is not executable depth.
+
+2
+00:00:18,000 --> 00:00:27,000
+2 · Choose the pool you want to inspect
+Pools have separate identities, balances and activity. Flagged CLMM balances are kept separate from trusted execution depth.
+
+3
+00:00:27,000 --> 00:00:38,000
+3 · Switch pools and inspect its own candles
+The selected row and CoinGecko OHLCV update together. Gaps are not filled and trading volume is not liquidity.
+
+4
+00:00:38,000 --> 00:00:50,000
+4 · Compare four trade sizes
+Jupiter's signed price impact and dollar drift versus CoinGecko spot are separate readings. Network fees are excluded; no swap is sent.
+
+5
+00:00:50,000 --> 00:01:01,000
+5 · Verify where liquidity migrated
+A genuine finalized transaction matches this mint and PumpSwap pool. The receipt was captured December 13; this is not live RPC evidence.
+
+6
+00:01:01,000 --> 00:01:10,000
+6 · Inspect authorities, LP and holders
+Solana RPC and RugCheck readings retain their source. LP lock fields, holder concentration and token safety are different claims.
+
+7
+00:01:10,000 --> 00:01:19,000
+7 · Inspect the source behind a finding
+Open Raw Proof for requests, original capture times and fingerprints. A hash binds captured content; it does not prove provider accuracy.
+
+8
+00:01:19,000 --> 00:01:26,000
+8 · Share the lookup or export its snapshot
+A report link requests evidence for the same mint and pool. An exported snapshot preserves its captured observations.
+
+9
+00:01:26,000 --> 00:01:33,000
+9 · Keep paid promotion in context
+DEX Screener order records do not identify the payer or establish developer payment, organic demand or fraud.
+
+10
+00:01:33,000 --> 00:01:40,000
+10 · Investigations: recorded cases and new research
+The current navigation now uses Investigations in both workspaces. Recorded cases are read-only; New investigation belongs to the local agent workspace.
+
+11
+00:01:40,000 --> 00:01:55,000
+11 · Submit a new focused question
+Can USDC pool balances establish executable depth? This new question is queued locally with zero API reads until the host agent starts.
+
+12
+00:01:55,000 --> 00:02:06,000
+12 · Collect evidence within a fixed budget
+Codex starts that same saved case and reads the returned sources. The workspace displays saved progress; it does not run a background model.
+
+13
+00:02:06,000 --> 00:02:23,000
+13 · Choose a check because the evidence warrants it
+The host agent selects an unusually large Raydium CLMM balance and checks that exact pool. Its rationale and four-of-six request budget are recorded.
+
+14
+00:02:23,000 --> 00:02:35,000
+14 · State what the evidence can establish
+The pool-specific response confirms the reported figures, but executable depth remains unproven. The memo cites the facts and explains the missing evidence.
+
+15
+00:02:35,000 --> 00:02:45,000
+Evidence first. Clear limits. No invented safety verdict.
+Public explorer + local host-agent workflow · Powered by CoinGecko API · github.com/javohiryusujanov-max/mintlens
