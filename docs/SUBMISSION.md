@@ -69,7 +69,7 @@ Builder Kit recipe.
 | Latest verified checks | 170 offline tests passed; public app and GitHub source matched; configured-secret scan clean. Provider coverage remains explicitly source- and capture-specific. |
 | Screenshots | Four reviewed December 15 captures are in docs/ui-dec15 |
 | Video | Reviewed 2:45 actual-agent recording with burned-in captions and SRT: docs/mintlens-agent-demo-dec15.mp4 |
-| Video-platform URL | YouTube/Loom/X upload pending |
+| Video-platform URL | https://youtu.be/ArIiV4jAFtM |
 | Progress post | Draft below; not posted |
 | Final Earn form | Signed-in inspection and submission pending |
 
@@ -108,9 +108,8 @@ https://mintlens-solana-research.redlatte4.chatgpt.site/#explorer
 
 ## Remaining delivery actions
 
-1. Upload the reviewed 2:45 actual-agent video to YouTube, Loom or X and verify anonymous playback.
-2. Publish the reviewed X progress post with the required tags when explicitly authorized.
-3. Inspect the signed-in Earn form, reconcile every field, review the links and submit
+1. Publish the reviewed X progress post with the required tags when explicitly authorized.
+2. Inspect the signed-in Earn form, reconcile every field, review the links and submit
    the single AI Agents entry when authorized.
 
 Submission cutoff: December 15, 2026, 23:59 UTC; December 16, 04:59 in Uzbekistan.
@@ -142,5 +141,5 @@ evidence on open; **Export snapshot** preserves the dated captured content. A sh
 pool absent from the returned sample is not replaced by another chart.
 
 Current screenshots and the reviewed actual-agent video are complete. The video includes
-a labeled current-navigation insert and original dated footage. Video-platform upload
-is still pending. No X post or final Earn submission is claimed.
+a labeled current-navigation insert and original dated footage. The video is published
+as unlisted on YouTube with burned-in and selectable English captions. No X post or final Earn submission is claimed.

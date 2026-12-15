@@ -54,5 +54,7 @@ burned directly onto decoded original video frames. The final cut removes a resi
 artifact at the end. Review covers framing, readability, historical/local labels,
 CoinGecko attribution, actual reasoning and conclusion, and a duration below three minutes.
 
-A public YouTube/Loom/X upload and the final submission-form video link remain pending.
+The video is published as unlisted on YouTube: https://youtu.be/ArIiV4jAFtM
+English captions are burned in and also available as a selectable uploaded SRT track.
+YouTube reported processing complete and no issues found. Final Earn submission remains pending.
 The earlier captioned still-image video is preserved separately.
