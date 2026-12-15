@@ -108,7 +108,7 @@ function workspaceGuide() {
   guide.append(trigger, el('div', { class: 'guide-panel', id: 'workspace-guide-panel' },
     el('nav', { class: 'guide-tools', 'aria-label': 'Explore MintLens' }, el('p', { class: 'eyebrow', text: 'What do you want to check?' }),
       link('#explorer', 'lens', 'Inspect a token', 'Compare pools, price history, indicative buy quotes and source evidence.'),
-      link('#investigations', 'cases', recorded ? 'Case studies' : 'Investigations', recorded ? 'Read historical checks, evidence and conclusions.' : 'Queue a research question and follow the host AI’s evidence checks.'),
+      link('#investigations', 'cases', 'Investigations', recorded ? 'Read historical checks, evidence and conclusions.' : 'Queue a research question and follow the host AI’s evidence checks.'),
       link('#incidents', 'inbox', recorded ? 'Recorded alert example' : 'Incident inbox', recorded ? 'Advanced example: inspect a saved liquidity alert and its review.' : 'Review saved liquidity alerts and their evidence.'),
       link('#connection', 'plug', 'Setup & help', 'Understand the data, coverage limits and local agent workflow.'),
       el('a', { class: 'guide-about', href: '/about.html', text: 'About MintLens and its evidence' })),
@@ -126,7 +126,7 @@ function workspaceGuide() {
 }
 function shell() {
   const navigation = el('nav', { class: 'navigation' + (recorded ? ' public-navigation' : ''), 'aria-label': 'Workspace' });
-  const routes = [['explorer', 'Token explorer', 'lens'], ['investigations', recorded ? 'Case studies' : 'Investigations', 'cases'], ...(!recorded ? [['incidents', 'Incident inbox', 'inbox']] : [])];
+  const routes = [['explorer', 'Token explorer', 'lens'], ['investigations', 'Investigations', 'cases'], ...(!recorded ? [['incidents', 'Incident inbox', 'inbox']] : [])];
   for (const [route, name, glyph] of routes) {
     navigation.append(el('a', { href: `#${route}`, class: 'nav-link', id: `nav-${route}` }, icon(glyph), el('span', { text: name }), route === 'explorer' ? null : el('span', { class: 'nav-count', id: `count-${route}`, text: '0' })));
   }
@@ -192,11 +192,11 @@ function renderHome() {
   $('.toolbar select').value = state.filter; renderCaseList();
 }
 function caseToolbar() {
-  return el('div', { class: 'toolbar case-toolbar' }, el('input', { type: 'search', value: state.search, placeholder: 'Search by question or mint', 'aria-label': recorded ? 'Search Case studies' : 'Search investigations', onInput: event => { state.search = event.target.value; renderCaseList(); } }),
+  return el('div', { class: 'toolbar case-toolbar' }, el('input', { type: 'search', value: state.search, placeholder: 'Search by question or mint', 'aria-label': 'Search investigations', onInput: event => { state.search = event.target.value; renderCaseList(); } }),
     recorded ? null : el('select', { 'aria-label': 'Filter investigations', onChange: event => { state.filter = event.target.value; renderCaseList(); } }, ...[['all', 'All investigations'], ['waiting', 'Needs AI review'], ['completed', 'Memo ready']].map(([value, text]) => el('option', { value, text }))), el('span', { class: 'small muted', id: 'case-count' }));
 }
 function renderDemoHome() {
-  $('#main').replaceChildren(el('div', { class: 'page-heading' }, el('div', {}, el('h1', { text: 'Case studies' }), el('p', { class: 'muted', text: 'Historical checks, supporting evidence and conclusions. Captures retain their original dates.' }))),
+  $('#main').replaceChildren(el('div', { class: 'page-heading' }, el('div', {}, el('p', { class: 'eyebrow', text: 'Recorded cases' }), el('h1', { text: 'Investigations' }), el('p', { class: 'muted', text: 'Recorded questions, checked evidence and conclusions. Original capture dates are preserved.' }))),
     caseToolbar(), el('div', { class: 'case-list', id: 'case-list' }),
     el('p', { class: 'archive-note muted', text: 'Read-only historical records. Values retain their original capture dates.' }), footer());
   renderCaseList();
@@ -263,7 +263,7 @@ function renderCase(run) {
     el('div', { class: 'investigation-stage-actions' }, ...[['decisions', 'Check rationale', `${followups} recorded follow-up${followups === 1 ? '' : 's'}`], ['evidence', 'Evidence', `${run.sources?.length ?? 0} source responses`], ['memo', 'Conclusion', completed ? 'Read the conclusion and limits' : 'Conclusion pending']].map(([tab, label, note]) =>
       el('button', { type: 'button', class: 'stage-action', 'aria-pressed': String(state.tab === tab), onClick: () => { state.tab = tab; renderCase(run); const panel = $('#case-body'); panel.focus({ preventScroll: true }); panel.scrollIntoView({ block: 'start', behavior: 'instant' }); } }, el('strong', { text: label }), el('span', { class: 'small muted', text: note })))));
   body.tabIndex = -1;
-  root.replaceChildren(el('a', { class: 'btn back', href: '#investigations', text: recorded ? 'All Case studies' : 'All investigations' }), header, ...(callout ? [callout] : []), stages,
+  root.replaceChildren(el('a', { class: 'btn back', href: '#investigations', text: 'All investigations' }), header, ...(callout ? [callout] : []), stages,
     el('dl', { class: 'card summary-grid' }, summaryStat(recorded ? 'Original provider reads' : 'Provider requests', `${run.providerReads} / ${run.maxProviderReads}`, recorded ? 'Replay uses no new reads' : queued ? 'No requests spent while waiting' : 'Includes event pages, stream sessions and failures'),
       summaryStat('Checked sources', String(run.sources?.length ?? 0), 'Available source responses'), summaryStat(queued ? 'Question saved' : 'Investigation started', date(queued ? run.queuedAt ?? run.createdAt : run.startedAt), timezone, true)),
     el('div', { class: 'case-grid' }, el('section', { class: 'card' }, recorded ? null : tabs, body), timeline(run)), footer());
@@ -464,7 +464,7 @@ async function route() {
   try {
     const run = await api(`/api/investigations/${state.route.slice(5)}`);
     if (request === pageRequest) { state.tab = run.status === 'completed' ? 'memo' : 'evidence'; renderCase(run); }
-  } catch (error) { if (request === pageRequest) $('#main').replaceChildren(notice('Could not open this case', error.message, 'error'), el('a', { href: '#investigations', class: 'btn', text: recorded ? 'All Case studies' : 'All investigations' }), footer()); }
+  } catch (error) { if (request === pageRequest) $('#main').replaceChildren(notice('Could not open this case', error.message, 'error'), el('a', { href: '#investigations', class: 'btn', text: 'All investigations' }), footer()); }
 }
 async function refresh(manual = false) {
   if (document.hidden && !manual) return;
